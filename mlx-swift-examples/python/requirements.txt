@@ -3,3 +3,4 @@ huggingface_hub
 jinja2
 pandas
 pyarrow
+matplotlib

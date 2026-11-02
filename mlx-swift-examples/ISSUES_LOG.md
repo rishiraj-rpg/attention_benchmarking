@@ -94,6 +94,14 @@ Status key: **Resolved** · **Pending** (fix applied, waiting on a test) · **Op
 - **Status:** Pending. Replies and stats haven't been compared with 0.6B yet.
 - **Decision needed:** Making 1.7B the main model changes the model decision in CLAUDE.md. Expect roughly 2–3× slower generation and about 1 GB more peak memory.
 
+## 11. Dense baseline run on the iPhone (run conditions)
+- **Run:** `results/bench_Qwen3-1.7B-4bit_dense_2026-11-02T215645.csv`, 2026-11-02 21:57–23:13 UTC (76 min, of which 59 min was cooling waits).
+- **Setup:** iPhone 13 Pro, Qwen3-1.7B-4bit, dense attention, fp16 KV cache. Replies decoded sequentially, 3 × 60 tokens with `ignoreEOS`, seeded sampler (seed 1000 + thread index), temperature 0.7 / top-p 0.8 / top-k 20. 10 DailyDialog test threads per bucket (128–4096), one warmup run first.
+- **Conditions:** phone plugged in, started at 58% battery. Before each thread, the app waited for nominal thermal state (10 s polls, 600 s cap), plus a 30 s pause between buckets. Build configuration was not recorded in the CSV.
+- **Checks:** all 60 rows passed (`tokens_match`, `gen_tokens` = 180, no `<think>`, all started at nominal, no cap hit). 27 rows ended at fair, none at serious.
+- **Thermal caveat:** at 256–1024, rows that ended at fair have 7–13% higher TTFT than rows that ended at nominal, even when their prompts are no longer. At 2048/4096 there is no gap. Reported per bucket in `summary_*_thermal.csv`.
+- **Summary:** `python/summarize.py` writes `results/summary_<run>.csv`, `results/summary_<run>_thermal.csv` and `results/summary_<run>.png`.
+
 ---
 
 ## Temporary or debug items to clean up

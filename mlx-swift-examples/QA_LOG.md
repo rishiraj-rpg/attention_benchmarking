@@ -23,6 +23,9 @@ Questions asked while building the iPhone attention benchmark, with the answers 
 | Q17 | Should I remove the charging cable? | Answered: keep it in, start at 100% | 2026-11-02 |
 | Q18 | The full run started at 58% battery. Do I restart? | Answered: no, keep it running | 2026-11-02 |
 | Q19 | How does the cooling wait work, and how reliable is it? | Answered; to be checked on the full run | 2026-11-02 |
+| Q20 | What is the maximum cooling wait? | Answered: 600 s per thread | 2026-11-02 |
+| Q21 | Is the full-run CSV valid? | Valid: 60/60 rows pass all checks | 2026-11-02 |
+| Q22 | Step 5: how is the run summarized? | Done: `python/summarize.py` | 2026-11-02 |
 
 ---
 
@@ -335,16 +338,80 @@ The app never reads a temperature. iOS doesn't let apps read chip temperature or
 
 **Check on the full run:** within each bucket, compare TTFT and ITL for long-wait vs no-wait rows, and for rows ending fair/serious vs nominal. If they match, the cooling works; if not, rerun just the affected rows.
 
+## Q20: What is the maximum cooling wait?
+
+**Answer:** **600 s (10 min) per thread.**
+
+- The app checks every 10 s. It starts as soon as iOS reports nominal; after 600 s it runs the thread anyway. Because it sleeps in 10 s steps, the actual maximum can be a few seconds over 600.
+- It applies per thread; there's no total cap. In the worst case (all 60 threads capped) waiting alone would add about 10 h. The smoke tests waited 0–151 s.
+- The 30 s pause between buckets is separate and always happens.
+- A capped thread shows `cool_wait_s` ≈ 600 and `thermal_start` ≠ nominal in the CSV. Flag those rows.
+- Set by `maxWait: Duration = .seconds(600)` in `waitUntilNominal()` in `LLMEvaluator.swift`.
+
+## Q21: Is the full-run CSV valid?
+
+File: `results/bench_Qwen3-1.7B-4bit_dense_2026-11-02T215645.csv` (21:57 to 23:13 UTC, 76 min).
+
+**Checks: all passed.**
+- 60 rows, 10 per bucket.
+- `tokens_match` true for all rows, `gen_tokens` = 180 for all, `think_leaked` false for all.
+- `thermal_start` nominal for all 60. No thread hit the 600 s cap; the longest wait was 401 s. Total cooling wait was 59 min.
+- `thermal_end`: 33 nominal, 27 fair, none serious (the first smoke test reached serious).
+- The 4096 bucket matches the seeded smoke tests (TTFT 18.0 s vs 18.1–18.7 s), so starting at 58% battery had no visible effect.
+
+**Per-bucket medians:**
+
+| Bucket | TTFT | Prefill tok/s | ITL p50 | ITL p95 | Decode tok/s | Total (3 replies) | KV cache | Peak mem |
+|---|---|---|---|---|---|---|---|---|
+| 128 | 0.78 s | 173 | 42.9 ms | 45.0 ms | 22.6 | 8.6 s | 15 MB | 1.12 GB |
+| 256 | 1.33 s | 194 | 43.3 ms | 45.3 ms | 22.4 | 9.2 s | 29 MB | 1.23 GB |
+| 512 | 2.45 s | 207 | 44.5 ms | 46.4 ms | 21.8 | 10.6 s | 58 MB | 1.49 GB |
+| 1024 | 4.21 s | 245 | 45.9 ms | 47.2 ms | 21.2 | 12.6 s | 118 MB | 1.40 GB |
+| 2048 | 8.78 s | 232 | 50.0 ms | 51.3 ms | 19.4 | 17.9 s | 233 MB | 1.66 GB |
+| 4096 | 18.04 s | 227 | 59.5 ms | 61.1 ms | 16.2 | 29.0 s | 470 MB | 2.05 GB |
+
+**Observations:**
+- TTFT grows linearly with prompt length (about 4.4 ms per token). Prefill is the main cost of long threads.
+- Decode slows as the KV cache grows: ITL is 43 ms at 128 and 60 ms at 4096 (+39%). This is the cost sparse attention should cut.
+- KV cache is about 115 KB per token (470 MB at 4096) and grows linearly. At 4096 tokens it makes up most of the peak-memory growth.
+- TTFT is consistent at long prompts (CV 0.7% at 4096, 1.6% at 2048). It is noisier at short prompts (CV 10% at 128). The 128 bucket has two clusters, about 630 ms and 780 ms, which prompt length doesn't explain. Medians handle this.
+- Cooling check (Q19): at 2048 and 4096, rows that ended fair have the same TTFT as rows that ended nominal. At 256 to 1024, rows that ended fair are 7–13% slower than nominal ones. These rows are a few hundred ms slower. Prompt length doesn't explain it (see Q22). The medians are fine for the baseline, but the summary script should report fair vs nominal separately.
+- In 7 of 60 rows all three replies are identical, the same echo issue as the smoke tests (Q11). This affects quality, not timing.
+
+## Q22: Step 5: how is the run summarized?
+
+**Answer:** `python/summarize.py`. Run it with `python/.venv/bin/python python/summarize.py`. By default it reads every `results/bench_*.csv`; `results/smoke/` is skipped. You can also pass CSV paths.
+
+It does three things:
+1. **Checks:** warns on any row with `tokens_match` false, `gen_tokens` ≠ 180, thinking leaked, a non-nominal start, or a cooling wait that hit the cap.
+2. **Tables:**
+   - `results/summary_<run>.csv`: median and p95 of every metric per method × bucket, plus row count, median prompt tokens, rows ending fair or worse, and total cooling wait.
+   - `results/summary_<run>_thermal.csv`: median TTFT and ITL split by `thermal_end`.
+3. **Plot:** `results/summary_<run>.png` has 8 panels: TTFT, prefill tok/s, ITL p50, ITL p95, decode tok/s, total time, KV cache and peak memory, each against prompt length on a log-2 axis. The line is the median and the dots are individual threads. Later methods (window, H2O, indexer) will show as extra colored lines when their CSVs are passed together.
+
+**Thermal follow-up from Q21:**
+
+| Bucket | Fair TTFT (n) | Nominal TTFT (n) | Fair prompt tokens | Nominal prompt tokens |
+|---|---|---|---|---|
+| 256 | 1386 ms (3) | 1268 ms (7) | 264 | 251 |
+| 512 | 2452 ms (3) | 2174 ms (7) | 506 | 517 |
+| 1024 | 4493 ms (4) | 4197 ms (6) | 1023 | 1031 |
+| 2048 | 8788 ms (5) | 8781 ms (5) | 2034 | 2045 |
+
+At 512 and 1024 the fair rows have *shorter* prompts but are still 7–13% slower, so prompt length doesn't explain the gap. Prompts that ran slower also took longer and heated the phone more, so it's unclear which way the cause runs. The rows also start at nominal, so this is an effect within a single run. For the method comparison, use medians from the same bucket under the same cooling rule. This keeps the comparison fair, because every method faces the same conditions.
+
+`matplotlib` was added to `python/requirements.txt` and installed in the venv.
+
 ---
 
 ## Open items
 - [x] Tick LLMEval target membership for `dailydialog_buckets.json` in Xcode
 - [x] Build to the iPhone and fix any compile errors
 - [x] Run the smoke test and check `tokens_match`, `gen_tokens` and `think_leaked` (passed; see Q11)
-- [ ] Full run in a Release build, phone plugged in
-- [ ] Put the CSV in `results/` and write the summary and plot script (step 5), including the cooling check from Q19
+- [x] Full run in a Release build, phone plugged in (passed; see Q21)
+- [x] Put the CSV in `results/` and write the summary and plot script (step 5), including the cooling check from Q19 (see Q21, Q22)
 - [x] Decide whether to wait for nominal (not fair) before each thread: yes (see Q11 decision); code changed, not yet rebuilt
 - [x] Rebuild and re-run the smoke test with the nominal wait (passed; see Q12)
 - [x] Decide whether to make sampling reproducible: yes, seeded sampler added (see Q12)
 - [x] Rebuild, run the smoke test twice and check the replies are identical between the two runs (passed; see Q14)
-- [ ] Commit the new scripts, workload JSON and app changes
+- [x] Commit the new scripts, workload JSON and app changes (`7e28538`, pushed 2026-11-02)
