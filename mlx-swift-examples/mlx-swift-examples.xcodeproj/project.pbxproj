@@ -316,6 +316,7 @@
 				LLMEval/Views/OutputView.swift,
 				LLMEval/Views/PresetPromptsSheet.swift,
 				LLMEval/Views/PromptInputView.swift,
+				LLMEval/workloads/dailydialog_buckets.json,
 			);
 			target = C3A8B3DB2B92A29D0002EFB8 /* LLMEval */;
 		};

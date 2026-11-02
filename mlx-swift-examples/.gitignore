@@ -95,3 +95,6 @@ iOSInjectionProject/
 .idea
 .vscode
 
+
+# Python venv for python/ scripts
+python/.venv/

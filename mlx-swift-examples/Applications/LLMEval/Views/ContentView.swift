@@ -89,6 +89,36 @@ struct ContentView: View {
 
             Spacer()
 
+            HStack {
+                if llm.benchmarkRunning {
+                    Button("Stop benchmark", role: .destructive) { llm.cancelGeneration() }
+                } else {
+                    Menu {
+                        Button("Full run (10 threads per bucket)") { llm.runBenchmark() }
+                        Button("Smoke test (1 thread per bucket)") {
+                            llm.runBenchmark(threadsPerBucket: 1, bucketPause: .zero)
+                        }
+                    } label: {
+                        Label("Run benchmark", systemImage: "speedometer")
+                    }
+                    .disabled(llm.running || llm.isLoading)
+                }
+
+                Spacer()
+
+                if let csv = llm.benchmarkCSV, !llm.benchmarkRunning {
+                    ShareLink(item: csv) {
+                        Label("Share CSV", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+
+            if let progress = llm.benchmarkProgress {
+                Text(progress)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+            }
+
             if let stats = llm.replyStats {
                 Text(statsLine(stats))
                     .font(.caption.monospaced())

@@ -45,6 +45,11 @@ class LLMEvaluator {
     var replyError: String?
     var attentionMethod = AttentionMethod.dense
 
+    // Benchmark
+    var benchmarkRunning = false
+    var benchmarkProgress: String?
+    var benchmarkCSV: URL?
+
     // Timer for tracking TTFT in real-time
     private var ttftTimer: Timer?
     private var generationStartTime: TimeInterval = 0
@@ -411,6 +416,125 @@ class LLMEvaluator {
         }
     }
 
+    /// Run every bundled DailyDialog thread (`dailydialog_buckets.json`) through `ReplyGenerator`
+    /// and write one CSV row per run to Documents. `threadsPerBucket` limits the run (smoke test).
+    func runBenchmark(threadsPerBucket: Int? = nil, bucketPause: Duration = .seconds(30)) {
+        guard !running else { return }
+
+        generationTask = Task {
+            running = true
+            benchmarkRunning = true
+            replyError = nil
+            benchmarkCSV = nil
+            setIdleTimerDisabled(true)
+            do {
+                try await benchmark(threadsPerBucket: threadsPerBucket, bucketPause: bucketPause)
+            } catch is CancellationError {
+                benchmarkProgress = "Stopped (partial CSV kept)"
+            } catch {
+                replyError = "Benchmark failed: \(error)"
+            }
+            setIdleTimerDisabled(false)
+            benchmarkRunning = false
+            running = false
+        }
+    }
+
+    private func benchmark(threadsPerBucket: Int?, bucketPause: Duration) async throws {
+        guard
+            let workloadURL = Bundle.main.url(
+                forResource: "dailydialog_buckets", withExtension: "json")
+        else {
+            throw NSError(
+                domain: "LLMEvaluator", code: -2,
+                userInfo: [
+                    NSLocalizedDescriptionKey:
+                        "dailydialog_buckets.json is not in the app bundle (check its LLMEval target membership in Xcode)"
+                ])
+        }
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let workload = try decoder.decode(Workload.self, from: Data(contentsOf: workloadURL))
+
+        let modelContainer = try await load()
+        let method = attentionMethod.rawValue
+        let stamp = Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false))
+            .replacingOccurrences(of: ":", with: "")
+        let csvURL = URL.documentsDirectory.appending(
+            path: "bench_\(modelName)_\(method.lowercased())_\(stamp).csv")
+        var csv = BenchmarkCSV.header + "\n"
+        try csv.write(to: csvURL, atomically: true, encoding: .utf8)
+        benchmarkCSV = csvURL
+
+        // Fixed-length decode (ignoreEOS) so timings compare across threads and methods
+        func run(_ item: Workload.Item, seed: UInt64) async throws -> ReplyResult {
+            try await ReplyGenerator.generate(
+                container: modelContainer, thread: item.thread, logPrompt: false, ignoreEOS: true,
+                seed: seed)
+        }
+
+        // Seed depends only on the thread's position in the JSON, so a thread gets the same
+        // replies in a smoke test, a full run, and a rerun
+        let seeds = Dictionary(
+            uniqueKeysWithValues: workload.threads.enumerated().map {
+                ($1.id, UInt64(1000 + $0))
+            })
+
+        benchmarkProgress = "Warmup"
+        _ = try await run(workload.threads[0], seed: 0)
+
+        var runIndex = 0
+        for (b, bucket) in workload.buckets.enumerated() {
+            let items = workload.threads.filter { $0.bucket == bucket }
+                .prefix(threadsPerBucket ?? Int.max)
+            for (t, item) in items.enumerated() {
+                try Task.checkCancellation()
+                let coolWait = try await waitUntilNominal()
+                let thermalStart = ProcessInfo.processInfo.thermalState
+                benchmarkProgress =
+                    "Bucket \(bucket) (\(b + 1)/\(workload.buckets.count)) · thread \(t + 1)/\(items.count)"
+
+                let seed = seeds[item.id] ?? 0
+                let result = try await run(item, seed: seed)
+                replies = result.replies
+                replyStats = result.stats
+
+                csv += BenchmarkCSV.row(
+                    model: modelName, method: method, item: item, result: result, seed: seed,
+                    thermalStart: thermalStart, coolWaitSeconds: coolWait) + "\n"
+                try csv.write(to: csvURL, atomically: true, encoding: .utf8)
+                runIndex += 1
+            }
+            if b < workload.buckets.count - 1 && bucketPause > .zero {
+                benchmarkProgress = "Cooling down before next bucket"
+                try await Task.sleep(for: bucketPause)
+            }
+        }
+        benchmarkProgress = "Done: \(runIndex) runs → \(csvURL.lastPathComponent)"
+    }
+
+    /// Wait until the phone is back to nominal thermal state, so every run starts cool. Gives up
+    /// after `maxWait` (e.g. a charging phone that never reaches nominal). Returns seconds waited.
+    private func waitUntilNominal(maxWait: Duration = .seconds(600)) async throws -> Double {
+        let clock = ContinuousClock()
+        let start = clock.now
+        while ProcessInfo.processInfo.thermalState != .nominal && clock.now - start < maxWait {
+            let state = BenchmarkCSV.thermalName(ProcessInfo.processInfo.thermalState)
+            let waited = (clock.now - start).components.seconds
+            benchmarkProgress = "Cooling to nominal (now \(state), waited \(waited) s)"
+            try await Task.sleep(for: .seconds(10))
+        }
+        let waited = (clock.now - start).components
+        return Double(waited.seconds) + Double(waited.attoseconds) / 1e18
+    }
+
+    /// Keep the screen on during a benchmark; a locked phone suspends the app.
+    private func setIdleTimerDisabled(_ disabled: Bool) {
+        #if os(iOS)
+            UIApplication.shared.isIdleTimerDisabled = disabled
+        #endif
+    }
+
     func cancelGeneration() {
         generationTask?.cancel()
         ttftTimer?.invalidate()
@@ -431,6 +555,10 @@ enum AttentionMethod: String, CaseIterable, Identifiable {
 struct ReplyStats: Sendable {
     var promptTokens = 0
     var ttftMs = 0.0
+    /// prompt tokens / TTFT
+    var prefillTokensPerSec = 0.0
+    /// tokens sampled across all replies, including the first (with `ignoreEOS`, numReplies * maxTokens)
+    var generatedTokens = 0
     var itlMedianMs = 0.0
     var itlP95Ms = 0.0
     /// generated tokens across all replies (excluding the first, which comes from prefill) / decode time
@@ -444,6 +572,110 @@ struct ReplyStats: Sendable {
 struct ReplyResult: Sendable {
     var replies: [String]
     var stats: ReplyStats
+}
+
+/// `TopPSampler` (MLXLMCommon) with a seeded random state. The library sampler always seeds
+/// from the clock, so `MLXRandom.seed` does not make it reproducible. Same filters, same order
+/// (top-p, then top-k; min-p unused).
+struct SeededTopPSampler: LogitSampler {
+    let temp: MLXArray
+    let topP: MLXArray?
+    let topK: Int?
+    let negInf = MLXArray(-Float.infinity)
+    let randomState: MLXRandom.RandomState
+
+    init(temperature: Float, topP: Float, topK: Int, seed: UInt64) {
+        self.temp = MLXArray(temperature)
+        self.topP = topP > 0 && topP < 1 ? MLXArray(topP) : nil
+        self.topK = topK > 0 ? topK : nil
+        self.randomState = MLXRandom.RandomState(seed: seed)
+    }
+
+    func sample(logits: MLXArray) -> MLXArray {
+        var logits = logits
+        if logits.dtype == .bfloat16 {
+            logits = logits.asType(.float32)
+        }
+
+        return withRandomState(randomState) {
+            // log-softmax (MLXNN's `logSoftmax`, written with MLX core ops)
+            var logprobs = logits - logSumExp(logits, axis: -1, keepDims: true)
+            if let topP {
+                let sortedIndices = argSort(logprobs, axis: -1)
+                let sortedLogprobs = takeAlong(logprobs, sortedIndices, axis: -1)
+                let cumulativeProbs = cumsum(exp(sortedLogprobs), axis: -1)
+                let filtered = MLX.where(cumulativeProbs .> (1 - topP), sortedLogprobs, negInf)
+                logprobs = putAlong(logprobs, sortedIndices, values: filtered, axis: -1)
+            }
+            if let topK, topK < logprobs.dim(-1) {
+                let maskIndices = argPartition(-logprobs, kth: topK - 1, axis: -1)[0..., topK...]
+                logprobs = putAlong(logprobs, maskIndices, values: negInf, axis: -1)
+            }
+            return categorical(logprobs * (1 / temp))
+        }
+    }
+}
+
+// MARK: - Benchmark
+
+/// `workloads/dailydialog_buckets.json`, written by `python/make_workloads.py`.
+struct Workload: Decodable {
+    struct Item: Decodable {
+        var id: String
+        var bucket: Int
+        var promptTokens: Int
+        var thread: String
+    }
+    var buckets: [Int]
+    var threads: [Item]
+}
+
+enum BenchmarkCSV {
+
+    static let header = [
+        "model", "method", "decode_mode", "bucket", "thread_id", "seed",
+        "prompt_tokens_json", "prompt_tokens_app", "tokens_match",
+        "ttft_ms", "prefill_tok_s", "itl_p50_ms", "itl_p95_ms", "decode_tok_s", "total_ms",
+        "gen_tokens", "kv_bytes", "peak_bytes",
+        "thermal_start", "thermal_end", "cool_wait_s", "think_leaked", "timestamp",
+        "reply1", "reply2", "reply3",
+    ].joined(separator: ",")
+
+    static func row(
+        model: String, method: String, item: Workload.Item, result: ReplyResult, seed: UInt64,
+        thermalStart: ProcessInfo.ThermalState, coolWaitSeconds: Double
+    ) -> String {
+        let s = result.stats
+        let fields: [String] = [
+            model, method, "sequential", "\(item.bucket)", item.id, "\(seed)",
+            "\(item.promptTokens)", "\(s.promptTokens)", "\(item.promptTokens == s.promptTokens)",
+            String(format: "%.1f", s.ttftMs), String(format: "%.1f", s.prefillTokensPerSec),
+            String(format: "%.2f", s.itlMedianMs), String(format: "%.2f", s.itlP95Ms),
+            String(format: "%.2f", s.decodeTokensPerSec), String(format: "%.1f", s.totalMs),
+            "\(s.generatedTokens)", "\(s.kvCacheBytes)", "\(s.peakMemoryBytes)",
+            thermalName(thermalStart), thermalName(ProcessInfo.processInfo.thermalState),
+            String(format: "%.0f", coolWaitSeconds), "\(s.thinkingLeaked)",
+            Date().formatted(.iso8601),
+        ] + (0 ..< 3).map { $0 < result.replies.count ? result.replies[$0] : "" }
+        return fields.map(escape).joined(separator: ",")
+    }
+
+    static func thermalName(_ state: ProcessInfo.ThermalState) -> String {
+        switch state {
+        case .nominal: "nominal"
+        case .fair: "fair"
+        case .serious: "serious"
+        case .critical: "critical"
+        @unknown default: "unknown"
+        }
+    }
+
+    private static func escape(_ field: String) -> String {
+        guard field.contains(where: { $0 == "," || $0 == "\"" || $0.isNewline }) else {
+            return field
+        }
+        return "\"" + field.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
 }
 
 /// One prompt for a single short reply, prefilled once, then sampled `numReplies` times as a batch
@@ -493,7 +725,10 @@ enum ReplyGenerator {
         container: ModelContainer, thread: String,
         numReplies: Int = 3, maxTokens: Int = 60, batchReplies: Bool = false,
         temperature: Float = 0.7, topP: Float = 0.8, topK: Int = 20,
-        prefillStepSize: Int = 512
+        prefillStepSize: Int = 512,
+        logPrompt: Bool = true,
+        ignoreEOS: Bool = false,
+        seed: UInt64? = nil
     ) async throws -> ReplyResult {
         let input = UserInput(
             chat: [.system(systemPrompt)] + chatTurns(from: thread),
@@ -511,15 +746,23 @@ enum ReplyGenerator {
                 if let id = tokenizer.convertTokenToId(token) { eosIds.insert(id) }
             }
 
-            let sampler: LogitSampler =
-                temperature == 0
-                ? ArgMaxSampler() : TopPSampler(temperature: temperature, topP: topP, topK: topK)
+            let sampler: LogitSampler
+            if temperature == 0 {
+                sampler = ArgMaxSampler()
+            } else if let seed {
+                sampler = SeededTopPSampler(
+                    temperature: temperature, topP: topP, topK: topK, seed: seed)
+            } else {
+                sampler = TopPSampler(temperature: temperature, topP: topP, topK: topK)
+            }
             let promptTokens = lmInput.text.tokens
             let promptLength = promptTokens.dim(0)
 
             // Debug: show the exact prompt the model sees (chat template applied, special tokens kept)
-            let promptIds = promptTokens.asType(.int32).asArray(Int32.self).map { Int($0) }
-            print("=== PROMPT (\(promptLength) tokens) ===\n\(tokenizer.decode(tokenIds: promptIds))\n=== END PROMPT ===")
+            if logPrompt {
+                let promptIds = promptTokens.asType(.int32).asArray(Int32.self).map { Int($0) }
+                print("=== PROMPT (\(promptLength) tokens) ===\n\(tokenizer.decode(tokenIds: promptIds))\n=== END PROMPT ===")
+            }
 
             Memory.clearCache()
             Memory.peakMemory = 0
@@ -542,22 +785,30 @@ enum ReplyGenerator {
 
             var tokens = Array(repeating: [Int](), count: numReplies)
             var done = Array(repeating: false, count: numReplies)
+            // Hit EOS: the reply text is final. With `ignoreEOS` decoding continues (for fixed-length
+            // timing) but later tokens are not added to the reply.
+            var ended = Array(repeating: false, count: numReplies)
             var decodeTokens = 0
+            var generatedTokens = 0
             var itl: [Double] = []
             var firstTokenTime: TimeInterval?
 
             /// Record sampled token ids; `rows[j]` is the reply that batch row j belongs to.
+            /// Returns the number of tokens counted as generated.
             func accept(_ y: MLXArray, rows: [Int]) -> Int {
                 var accepted = 0
                 let ids = y.asType(.int32).asArray(Int32.self)
                 for (j, row) in rows.enumerated() where !done[row] {
-                    if eosIds.contains(Int(ids[j])) {
-                        done[row] = true
-                    } else {
-                        tokens[row].append(Int(ids[j]))
-                        accepted += 1
+                    let id = Int(ids[j])
+                    if eosIds.contains(id) {
+                        ended[row] = true
+                        done[row] = !ignoreEOS
+                    } else if !ended[row] {
+                        tokens[row].append(id)
                     }
+                    if !done[row] { accepted += 1 }
                 }
+                generatedTokens += accepted
                 return accepted
             }
 
@@ -615,6 +866,9 @@ enum ReplyGenerator {
             let stats = ReplyStats(
                 promptTokens: promptLength,
                 ttftMs: (firstTick - start) * 1000,
+                prefillTokensPerSec: firstTick > start
+                    ? Double(promptLength) / (firstTick - start) : 0,
+                generatedTokens: generatedTokens,
                 itlMedianMs: percentile(0.5),
                 itlP95Ms: percentile(0.95),
                 decodeTokensPerSec: decodeTime > 0 ? Double(decodeTokens) / decodeTime : 0,

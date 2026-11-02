@@ -5,11 +5,12 @@ A simple iPhone app (iPhone 13 Pro, A15, 6 GB RAM) where the user pastes a messa
 
 ## Decisions already made (do not revisit without asking)
 - **Pretrained open-source model, not trained from scratch.** Attention methods change which tokens are attended to, not the weights, so pretrained weights stay valid.
-- **Model:** `mlx-community/Qwen3-0.6B-4bit` (Qwen3 architecture: RoPE, grouped-query attention, q/k RMSNorm). Same checkpoint for every method. Optional second size later: `mlx-community/Qwen3-1.7B-4bit` (same architecture, same attention code).
+- **Model:** `mlx-community/Qwen3-1.7B-4bit` (Qwen3 architecture: RoPE, grouped-query attention, q/k RMSNorm). Same checkpoint for every method. (Switched from 0.6B; see ISSUES_LOG #8 for 0.6B reply quality.)
 - **Qwen3 thinking mode must be off** for replies: apply the chat template with `enable_thinking=False` (Python) / the equivalent template context in Swift, and verify no `<think>` block appears in outputs.
 - **Weights are 4-bit for every method; KV cache stays fp16.** Attention methods change only which keys/values are kept, not the weights. Do not quantize the KV cache unless it becomes its own labeled experiment.
 - **Standalone app, input by paste.** No keyboard extension, no screenshot/OCR, no chat UI. iOS sandboxing prevents reading other apps' messages.
-- **Three replies = one prompt for a single short reply, sampled 3 times** (temperature ~0.8), reusing one prefilled cache. Do not prompt the model for a list of three.
+- **Three replies = one prompt for a single short reply, sampled 3 times** (temperature 0.7, top-p 0.8, top-k 20), reusing one prefilled cache. The replies are decoded **sequentially** (batch 1, each from a copy of the prefilled cache; `batchReplies: false`). Do not prompt the model for a list of three.
+- **Benchmark workload:** `workloads/dailydialog_buckets.json` from `python/make_workloads.py`: 10 DailyDialog test threads per prompt-length bucket (128, 256, 512, 1024, 2048, 4096 tokens, ±10%). Benchmark decodes a fixed 60 tokens per reply (`ignoreEOS`).
 - **No fine-tuning before the midpoint.** Decide afterwards (see below).
 - **No custom Metal kernels.** Everything is built from existing MLX ops. Fused kernels are a stretch goal only.
 - **MLA is out of scope** for experiments (it changes K/V projections, so it needs retraining). Cite it as related work only.

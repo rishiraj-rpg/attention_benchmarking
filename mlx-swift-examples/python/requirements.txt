@@ -1,0 +1,5 @@
+transformers==4.57.6
+huggingface_hub
+jinja2
+pandas
+pyarrow
