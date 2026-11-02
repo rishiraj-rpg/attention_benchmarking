@@ -1,0 +1,139 @@
+// Copyright © 2025 Apple Inc.
+
+import MLX
+import MLXLLM
+import MLXLMCommon
+import Metal
+import SwiftUI
+import Tokenizers
+
+struct ContentView: View {
+    @State var llm = LLMEvaluator()
+    @State private var copiedIndex: Int?
+    @FocusState private var threadFocused: Bool
+
+    enum DisplayStyle: String, CaseIterable, Identifiable {
+        case plain, markdown
+        var id: Self { self }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Picker("Attention", selection: $llm.attentionMethod) {
+                ForEach(AttentionMethod.allCases) { method in
+                    Text(method.rawValue).tag(method)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            Text("Paste a message or chat thread")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            TextEditor(text: $llm.thread)
+                .frame(minHeight: 160)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8).stroke(.secondary.opacity(0.3))
+                )
+                .disabled(llm.running)
+                .focused($threadFocused)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") { threadFocused = false }
+                    }
+                }
+
+            HStack {
+                Button("Clear") {
+                    llm.thread = ""
+                    llm.replies = []
+                }
+                .disabled(llm.running || llm.thread.isEmpty)
+
+                Spacer()
+
+                Button {
+                    threadFocused = false
+                    copiedIndex = nil
+                    llm.suggestReplies()
+                } label: {
+                    Label(
+                        llm.running ? "Generating…" : "Suggest replies",
+                        systemImage: "sparkles")
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(llm.running || llm.isLoading || llm.thread.isEmpty)
+            }
+
+            ForEach(Array(llm.replies.enumerated()), id: \.offset) { index, reply in
+                Button {
+                    copyToClipboard(reply)
+                    copiedIndex = index
+                } label: {
+                    HStack {
+                        Text(reply)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: copiedIndex == index ? "checkmark" : "doc.on.doc")
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(10)
+                    .background(.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                }
+                .buttonStyle(.plain)
+            }
+
+            if let error = llm.replyError {
+                Text(error).foregroundStyle(.red).font(.caption)
+            }
+
+            Spacer()
+
+            if let stats = llm.replyStats {
+                Text(statsLine(stats))
+                    .font(.caption.monospaced())
+                    .foregroundStyle(stats.thinkingLeaked ? .red : .secondary)
+            }
+        }
+        .padding()
+        .contentShape(Rectangle())
+        .onTapGesture { threadFocused = false }
+        .task {
+            do {
+                // pre-load the weights on launch to speed up the first generation
+                _ = try await llm.load()
+            } catch {
+                llm.replyError = "Failed: \(error)"
+            }
+        }
+        .overlay {
+            if llm.isLoading {
+                LoadingOverlayView(
+                    modelInfo: llm.modelInfo,
+                    downloadProgress: llm.downloadProgress,
+                    progressDescription: llm.totalSize
+                )
+            }
+        }
+    }
+
+    private func statsLine(_ s: ReplyStats) -> String {
+        var line = String(
+            format: "prompt %d tok · TTFT %.0f ms · %.1f tok/s\nITL %.1f / %.1f ms (p50/p95) · total %.2f s\n",
+            s.promptTokens, s.ttftMs, s.decodeTokensPerSec, s.itlMedianMs, s.itlP95Ms,
+            s.totalMs / 1000)
+        line += "KV \(FormatUtilities.formatMemory(s.kvCacheBytes)) · "
+        line += "peak \(FormatUtilities.formatMemory(s.peakMemoryBytes))"
+        if s.thinkingLeaked { line += "\n<think> found in output" }
+        return line
+    }
+
+    private func copyToClipboard(_ string: String) {
+        #if os(macOS)
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(string, forType: .string)
+        #else
+            UIPasteboard.general.string = string
+        #endif
+    }
+}
