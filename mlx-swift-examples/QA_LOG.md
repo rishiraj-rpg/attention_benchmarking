@@ -26,6 +26,10 @@ Questions asked while building the iPhone attention benchmark, with the answers 
 | Q20 | What is the maximum cooling wait? | Answered: 600 s per thread | 2026-11-02 |
 | Q21 | Is the full-run CSV valid? | Valid: 60/60 rows pass all checks | 2026-11-02 |
 | Q22 | Step 5: how is the run summarized? | Done: `python/summarize.py` | 2026-11-02 |
+| Q23 | What is next after the iPhone dense baseline? | Answered: Mac baseline, then own the attention code | 2026-11-02 |
+| Q24 | Is the Mac speed benchmark really needed? | Open: recommend skipping it; your call (it's in the CLAUDE.md midpoint list) | 2026-11-02 |
+| Q25 | What does each of the 8 metric plots show? | Answered; found two speed/memory modes per bucket | 2026-11-03 |
+| Q25 | List of previous Claude sessions? | Answered: listed sessions per project folder | 2026-11-03 |
 
 ---
 
@@ -402,9 +406,70 @@ At 512 and 1024 the fair rows have *shorter* prompts but are still 7–13% slowe
 
 `matplotlib` was added to `python/requirements.txt` and installed in the venv.
 
+## Q23: What is next after the iPhone dense baseline?
+
+**Answer:** Against the CLAUDE.md steps, steps 1, 2 (no planted facts yet), 4 and 5 are done. Still open before the midpoint:
+
+1. **Mac baseline (step 3).** It's a midpoint deliverable and not done yet. Write `python/bench_mac.py` with `mlx-lm`. It should read the same `dailydialog_buckets.json`, apply the same template, seed and sampling, decode 3 × 60 tokens, and write the same CSV columns, so `summarize.py` can plot Mac vs iPhone. This is fully on the Mac, about 15–20 min of runtime.
+2. **Example replies for the slide.** Pick a few rows from the full-run CSV (one short, one long), including one echo case.
+3. **Own the attention code (step 6).** Copy `qwen3.py` (Python) and MLXLLM `Qwen3.swift` into the project. Check that outputs match stock (max abs logit difference about 1e-5) before changing anything. Every attention method depends on this.
+4. **Sliding window (step 7), only if time allows.** Mac first, then the phone, then rerun the same benchmark and compare with `summarize.py`.
+
+Later: planted-fact threads for the recall metric (step 2), H2O, the trained indexer, and the batched-decode bug (ISSUES_LOG #9).
+
+## Q24: Is the Mac speed benchmark really needed?
+
+**Answer:** Not for the research question. My recommendation is to skip the full Mac speed sweep.
+
+**Why it isn't needed:**
+- The research question and the contribution are measured **on the phone**. Mac speed numbers don't answer "which method is fastest and lightest on the iPhone".
+- The Mac (M-series GPU, lots of memory, no thermal throttling) behaves differently, so a fast method on the Mac doesn't prove it's fast on the phone.
+- The iPhone baseline is complete and clean (Q21), so the comparison already has its reference.
+
+**What the Mac/Python side is still needed for** (these are different from a speed benchmark):
+- **Correctness:** checking that the copied model matches stock (logit diff about 1e-5, step 6), and that each method at full budget reproduces dense output.
+- **Fast iteration:** building sliding window and H2O in Python before porting them to Swift.
+- **Quality evaluation** (reply quality, planted-fact recall) over many threads, which is slow and awkward on the phone.
+- **Training** the indexer for method 4, which can only happen in Python.
+
+**Middle option:** reuse the Python harness that step 6 needs anyway to log TTFT and ITL on the Mac with a small subset (e.g. 2 threads per bucket). That costs little and covers the deliverable.
+
+**Decision needed:** CLAUDE.md lists "Dense baseline numbers on Mac and iPhone" as a midpoint deliverable and says to ask before changing it. Options: (a) drop the Mac numbers, (b) do the small-subset version, or (c) do the full sweep. If you change it, I'll update CLAUDE.md.
+
+---
+
+## Q25: List of previous Claude sessions?
+
+From `~/.claude/projects/` (session id prefix, last activity, first prompt):
+- 690D: `a2bd1e8a` (2026-10-28) "is this the correct path for claude.md?"
+- 690d_commit: `c810ba43` (2026-11-02) commit to GitHub, resolve errors
+- Other projects: 670 hw1 (3 sessions, Oct 6-8), hw2 (3, Oct 11-15), hw3 (1, Nov 1)
+
+Resume with `claude --resume <id>` from that project's directory, or `/resume`.
+
+## Q25: What does each of the 8 metric plots show?
+
+Plot: `results/summary_bench_Qwen3-1.7B-4bit_dense_2026-11-02T215645.png`. The x axis is prompt tokens on a log-2 scale. The line is the median per bucket and the dots are the 10 threads. How each metric is computed is in `ReplyGenerator.generate` (`LLMEvaluator.swift`).
+
+1. **TTFT**: start of prefill to first sampled token. It rises 0.78 → 18.0 s, about linear in tokens (~4.4 ms/token); it looks curved only because of the log axis.
+2. **Prefill tok/s** = prompt tokens / TTFT. It rises 173 → 245 at 1K, then falls slightly (232, 227). Short prompts are dominated by fixed overhead and don't fill the GPU. Long prompts pay more attention work per token (each token attends to everything before it).
+3. **ITL p50**: median time per decode step, excluding each reply's first token. It rises 43 → 60 ms (+39%). Every step reads all the weights plus the whole KV cache, so a bigger cache means slower steps. The extra 455 MB of KV at 4K costs about 16.5 ms per step, about 28 GB/s, close to the A15's memory bandwidth. Decoding is memory-bound.
+4. **ITL p95**: only about 1–2 ms above p50 in every bucket, so steps are steady and there are no stalls.
+5. **Decode tok/s** = tokens after the first of each reply (3 × 59) / time from the first token to the end. It falls 22.6 → 16.2. This mirrors ITL, but is slightly lower because it also includes the cache copies between replies.
+6. **Total time** = TTFT + decode: 8.6 → 29.0 s. It is roughly TTFT + 180 × ITL. Short prompts are mostly decode; at 4K, 62% is TTFT.
+7. **KV cache** (prompt only, measured after prefill): exactly **114,688 bytes per token** in all 60 rows. That equals 28 layers × 8 KV heads × 128 head dim × 2 (K and V) × 2 bytes (fp16), so it matches theory exactly. It grows linearly to 470 MB at 4K.
+8. **Peak memory**: MLX peak, reset at the start of each run, so it includes weights, activations, the KV cache and the reply copies. It rises 1.12 → 2.05 GB, but **dips at 1K (1.40 GB < 1.49 GB at 512)**.
+
+**New finding: two modes per bucket.** At 512 and above, each thread falls into one of two clusters. In the slow mode TTFT is about 13% higher (512: ~2.45 s vs ~2.14 s) and peak memory about 100 MB higher (512: ~1.49 GB vs ~1.38 GB). The fast mode is the opposite. The mode doesn't follow the cooling wait or the thermal state. Medians pick whichever mode has more threads: 512 is 6 slow / 4 fast and 1K is 3 slow / 7 fast. That explains both the peak-memory dip at 1K and the prefill tok/s peak at 1K. It also likely explains the fair-vs-nominal gap in Q22. **Cause unknown.** Candidates are MLX's choice of kernel or memory allocation per run, or GPU clock state. **Implication:** compare methods within a mode, or use more runs. Reporting the mode split is safer than a single median.
+
 ---
 
 ## Open items
+- [ ] Find the cause of the two speed/memory modes per bucket (Q25)
+- [ ] Decide on the Mac dense baseline: drop, small subset, or full sweep (see Q24)
+- [ ] Pick example replies for the midpoint slide
+- [ ] Own the attention code and verify it matches stock (step 6)
+- [ ] Planted-fact threads for the recall metric
 - [x] Tick LLMEval target membership for `dailydialog_buckets.json` in Xcode
 - [x] Build to the iPhone and fix any compile errors
 - [x] Run the smoke test and check `tokens_match`, `gen_tokens` and `think_leaked` (passed; see Q11)
