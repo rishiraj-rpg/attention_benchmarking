@@ -546,6 +546,9 @@ Checks:
 
 ---
 
+## Q30: Is everything committed to GitHub? (2026-11-15)
+All commits were pushed (`main` = `origin/main` at `77207f4`), but 4 files were uncommitted: `QA_LOG.md`, `python/summarize.py`, the regenerated dense summary PNG and the new `_box.png`. Committed and pushed as `a8ff887` ("Add box-plot summary figure and QA log updates"). Note: CLAUDE.md says to work on branch `project`, but commits are going to `main`.
+
 ## Open items
 - [ ] Find the cause of the two speed/memory modes per bucket (Q25)
 - [ ] Decide on the Mac dense baseline: drop, small subset, or full sweep (see Q24)
