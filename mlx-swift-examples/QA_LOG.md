@@ -464,6 +464,88 @@ Plot: `results/summary_bench_Qwen3-1.7B-4bit_dense_2026-11-02T215645.png`. The x
 
 ---
 
+## Q26: How is the KV cache size calculated?
+
+**In the code** (`LLMEvaluator.swift:876`), after prefill, the app adds up the actual byte size of every array the cache holds: `cache.flatMap { $0.state }.reduce(0) { $0 + $1.nbytes }`. `state` gives each layer's key and value arrays. This is the original prefilled cache, measured before the per-reply copies, so it counts the prompt only.
+
+**In theory**, each prompt token stores one key and one value vector in every layer:
+
+bytes per token = 28 layers × 8 KV heads × 128 head dim × 2 (K and V) × 2 bytes (fp16) = **114,688 B ≈ 112 KB**
+
+KV cache = prompt tokens × 114,688. At 4,096 tokens that is about 470 MB. The measured value matches this exactly in all 60 rows. Qwen3 uses grouped-query attention (8 KV heads shared by 16 query heads), so the cache is half the size it would be with full multi-head attention. The weights are 4-bit, but the cache is fp16 (2 bytes per number).
+
+---
+
+## Q27: Is the KV cache size only calculated from the formula?
+
+No. The CSV value is **measured** by the app. The formula was only used afterwards as a check.
+
+- The app reads the model's real cache arrays after prefill and adds up their `nbytes` (`LLMEvaluator.swift:876`).
+- `nbytes` is element count × bytes per element of each array. The formula was not typed into the code anywhere.
+- The match being exact (114,688 B per token in all 60 rows) confirms the model really has the assumed shape: 28 layers, 8 KV heads, head dim 128, fp16.
+
+**Caveat:** it measures the *used* part of the cache, not the memory actually reserved for it.
+- MLX's `KVCacheSimple` reserves cache space in blocks of 256 tokens (`step = 256`, `KVCache.swift:318`).
+- Its `state` returns only the first `offset` tokens (`KVCache.swift:373–383`).
+- So the real buffer can be up to 255 tokens larger, about 29 MB at most.
+- That extra space shows up in peak memory, not in `kv_bytes`.
+
+---
+
+## Q28: What are the thermal categories, are they official, how is the phone checked, and is it really cooling down?
+
+**The categories are Apple's, not ours.** iOS exposes `ProcessInfo.processInfo.thermalState` with exactly four values:
+- `nominal`: normal
+- `fair`: slightly warm
+- `serious`: hot; iOS starts throttling performance
+- `critical`: very hot; the app should cut work right away
+
+iOS decides the state from its own sensors and logic. **The public API gives no temperature in degrees**, so there is no number we could show or log. We record only the category.
+
+**How the app checks it** (`LLMEvaluator.swift:492–527`):
+- Before **every thread**, `waitUntilNominal()` reads `thermalState`.
+  - If the state isn't `nominal`, the app does nothing, re-checks every 10 s, and shows "Cooling to nominal (now fair, waited N s)".
+  - It gives up after 600 s.
+- The CSV records `thermal_start` (taken right after the wait), `thermal_end` (taken after the run) and `cool_wait_s`.
+- Between buckets there is also a fixed 30 s pause.
+
+**"Cooling" means idling.** The app stops computing and the phone cools passively. Nothing actively cools it.
+
+**Evidence that it works, from the full run:**
+- All 60 runs started at `nominal`.
+- 27 runs ended at `fair`, so the runs themselves warm the phone and the next thread really had to wait.
+- Cooling waits add up to about 59 of the 76 minutes. Mean wait per bucket ranges from 15 s (128) to 111 s (4K); the longest single wait was 401 s.
+- No run reached `serious`.
+- Before the wait was added, a hot phone gave 4K TTFT 23.3 s vs 18.6 s cool (Q11).
+
+**Limitations:**
+- `nominal` is a band, not a fixed temperature, so two "nominal" starts can still differ slightly.
+- The state is coarse and Apple doesn't publish its thresholds.
+- If real temperatures are needed, the only option is an external thermometer, e.g. an IR thermometer on the back of the phone. Private iOS APIs aren't usable.
+
+---
+
+## Q29: Simple explanation, calculation and example for every plotted metric
+
+The code is `ReplyGenerator.generate` in `LLMEvaluator.swift:766–880`. Each run reads one thread (the prompt), then writes 3 replies of 60 tokens each, one after another. Timestamps come from `Date.timeIntervalSinceReferenceDate`, with `eval` forcing MLX to finish before each timestamp. Each plot point is the median of the 10 threads in a bucket. Examples are the 128 and 4K medians.
+
+| Metric | Meaning | Calculation | 128 → 4K |
+|---|---|---|---|
+| TTFT | Wait until the first word | `firstTick − start`: start of prefill to the first sampled token of reply 1 | 0.78 s → 18.0 s |
+| Prefill tok/s | How fast the prompt is read | `promptTokens / TTFT` | 173 → 227 (peak 245 at 1K) |
+| ITL p50 | Typical time per new token | Each decode step (model call + sample + eval) is timed. This gives 59 steps × 3 replies = 177 values, with each reply's first token excluded. p50 = the middle value after sorting | 42.9 → 59.5 ms |
+| ITL p95 | Slow-step time | The same 177 values; the value at index round(176 × 0.95) = 167 after sorting | 45.0 → 61.1 ms |
+| Decode tok/s | Writing speed | `decodeTokens / (end − firstTick)`, where decodeTokens = 177. The time also includes the cache copies and the first tokens of replies 2 and 3 | 22.6 → 16.2 |
+| Total | Time for all 3 replies | `end − start` = TTFT + decoding of all 3 replies | 8.6 s → 29.0 s |
+| KV cache | Memory holding the prompt's keys/values | Sum of `nbytes` of every layer's K and V arrays after prefill (measured). Equal to tokens × 114,688 B | 131.5 × 114,688 = 15 MB → 4,098 × 114,688 = 470 MB |
+| Peak memory | Highest GPU memory MLX used during the run | `Memory.clearCache()` and `Memory.peakMemory = 0` before the run, `Memory.peakMemory` after it. This covers weights (~1 GB) + KV + one reply's cache copy + temporaries. Memory outside MLX (UI, tokenizer) is not counted | 1.12 GB → 2.05 GB |
+
+Checks:
+- Total ≈ TTFT + 177 × ITL, e.g. 0.78 + 177 × 0.0429 = 8.4 s vs 8.57 s measured. The difference is the cache copies and the first tokens of replies 2 and 3.
+- Prefill is the median of each thread's own ratio, so it isn't exactly 131.5 / 0.7785.
+
+---
+
 ## Open items
 - [ ] Find the cause of the two speed/memory modes per bucket (Q25)
 - [ ] Decide on the Mac dense baseline: drop, small subset, or full sweep (see Q24)
