@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "timestamp": "2026-11-15T173525",
+    "model": "mlx-community/Qwen3-1.7B-4bit",
+    "workload": "workloads/dailydialog_buckets.json",
+    "buckets": [
+      128,
+      1024,
+      4096
+    ],
+    "gen_tokens": 60,
+    "tolerance": 1e-05,
+    "mlx": "0.29.3",
+    "mlx_lm": "0.29.1",
+    "machine": "macOS-26.7.1-arm64-arm-64bit",
+    "git_commit": "1fc669d",
+    "git_dirty": true,
+    "pass": true
+  },
+  "threads": [
+    {
+      "id": "b128_00",
+      "bucket": 128,
+      "prompt_tokens": 131,
+      "prefill_max_abs_logit_diff": 0.0,
+      "last_pos_max_abs_logit_diff": 0.0,
+      "decode_max_abs_logit_diff": 0.0,
+      "tokens_identical": true,
+      "first_token_mismatch": null,
+      "think_in_output": false,
+      "reply": "Yeah, but he's also got a lot on his plate these days."
+    },
+    {
+      "id": "b1024_00",
+      "bucket": 1024,
+      "prompt_tokens": 1037,
+      "prefill_max_abs_logit_diff": 0.0,
+      "last_pos_max_abs_logit_diff": 0.0,
+      "decode_max_abs_logit_diff": 0.0,
+      "tokens_identical": true,
+      "first_token_mismatch": null,
+      "think_in_output": false,
+      "reply": "I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?"
+    },
+    {
+      "id": "b4096_00",
+      "bucket": 4096,
+      "prompt_tokens": 4082,
+      "prefill_max_abs_logit_diff": 0.0,
+      "last_pos_max_abs_logit_diff": 0.0,
+      "decode_max_abs_logit_diff": 0.0,
+      "tokens_identical": true,
+      "first_token_mismatch": null,
+      "think_in_output": false,
+      "reply": "That's far away. Do you want to go to the park or the beach?"
+    }
+  ]
+}

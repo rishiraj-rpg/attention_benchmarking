@@ -549,6 +549,36 @@ Checks:
 ## Q30: Is everything committed to GitHub? (2026-11-15)
 All commits were pushed (`main` = `origin/main` at `77207f4`), but 4 files were uncommitted: `QA_LOG.md`, `python/summarize.py`, the regenerated dense summary PNG and the new `_box.png`. Committed and pushed as `a8ff887` ("Add box-plot summary figure and QA log updates"). Note: CLAUDE.md says to work on branch `project`, but commits are going to `main`.
 
+## Q31: Should I own the Qwen3 source and re-run baselines before attention changes? (2026-11-15)
+Yes (CLAUDE.md step 6). The app currently runs stock MLXLLM `Qwen3Model` from the package checkout; Python had no model code. Re-baselining is strictly needed only if the owned copy differs, but we re-run dense through the owned copy so every method shares one code path.
+
+## Q32: GQA → MQA open points (checkpoint, method, quantization, validation, uptraining)
+Checkpoint is MLX affine 4-bit, group 64 (not GPTQ/AWQ/NF4/GGUF); 16 Q heads, 8 KV heads, head_dim 128, 28 layers; `k_proj`/`v_proj` logical `[1024, 2048]`. Method: mean-pool the 8 KV heads (Ainslie et al. 2023); quality drops without uptraining. Must dequantize before pooling. Only `num_key_value_heads` changes. KV cache 112 KB → 14 KB per token. MQA conflicts with CLAUDE.md (changes weights), so it is a separate labeled experiment.
+
+## Q33: Can TransMLA remove the retraining requirement?
+Partly: GQA → MLA is exact but saves nothing; compression (PCA) is lossy and needs a short fine-tune. Qwen3's per-head k_norm likely breaks the exact rewrite. MLA left out for now.
+
+## Q34: Do I need an owned Qwen3 implementation for MQA?
+Not strictly (stock code reads `num_key_value_heads` from config), but we chose to own it anyway (needed for H2O/indexer) and do MQA pooling at load time in `sanitize()`: dequantize → mean over head groups → requantize 4-bit. Same checkpoint, no extra files. Weights stay 4-bit; KV cache fp16.
+
+## Q35: Final plan
+Phase A only for now (owned Python + Swift Qwen3, equivalence check, Mac + iPhone dense re-baseline), one step at a time with review; results under `results/phaseA/<experiment>/<timestamp>/` with NOTES.md, never overwritten. Plan: `~/.claude/plans/but-before-this-instead-splendid-biscuit.md`. Phase B (MQA, Mac quality screen at g = 8, 4, 2, 1 first) waits for approval.
+
+## Q36: Equivalence check ran out of memory: how many models, if 2.5 GB per model fits? (2026-11-15)
+Two models (stock + owned, ~1 GB each of 4-bit weights). The 2.5 GB was one fp32 logits tensor for the 4096-token thread (4096 x 151,936); the comparison held fp16 + fp32 copies for both models plus the difference as one lazy graph (~10-12 GB) on an 8 GB M1, where the GPU can use only ~2/3 of RAM. Fix (user's suggestion): run the models one at a time, save stock outputs to a temp dir, compare in chunks. Result: PASS, max |Δlogit| = 0 on 131/1037/4082-token threads, identical greedy tokens (`results/phaseA/equivalence_mac/2026-11-15T173525/`).
+
+## Q37: Are the Mac results for dense or for the copy? (2026-11-15)
+Both: dense attention, run through the owned copy (`qwen3_own.py`). "Dense" is the attention method; "owned" vs "stock" is which code runs it. Folder `dense_mac_owned` records both.
+
+## Q38: Where is the comparison with the library (stock) model?
+There was none on the Mac for speed (only outputs, in the equivalence check). Added `--stock` to `bench_mac.py`, ran it (`results/phaseA/dense_mac_stock/2026-11-15T175852/`), and wrote `python/compare_runs.py`. Outputs and memory identical (180/180 replies); timings within ±2% except 4096, where the owned run was ~7% slower in total.
+
+## Q39: Rerun the owned benchmark (not satisfied with the numbers)
+Rerun after a 3-minute cool-down (`dense_mac_owned/2026-11-15T182401/`). Now within ±3% of stock in every bucket on TTFT and total (4096: −1.8%); the first run's slow 4096 bucket was machine state (fanless M1, no cool-down after GPU work; `pmset` showed no warning). The rerun is the Mac dense reference. Comparisons: `compare_stock_vs_owned_mac/2026-11-15T183619/`, `compare_owned_run1_vs_run2_mac/2026-11-15T183620/`.
+
+## Q40: Are all these recorded?
+Yes after filling gaps: every run folder under `results/phaseA/` has a NOTES.md with settings and observations; the superseded comparison is marked as such; Q31-Q40 are in this log. Nothing committed yet.
+
 ## Open items
 - [ ] Find the cause of the two speed/memory modes per bucket (Q25)
 - [ ] Decide on the Mac dense baseline: drop, small subset, or full sweep (see Q24)

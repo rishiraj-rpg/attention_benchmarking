@@ -1,0 +1,7 @@
+method,bucket,thermal_end,n,ttft_ms,itl_p50_ms,prompt_tokens
+Dense,128,nominal,10,596.9,23.11,131.5
+Dense,256,nominal,10,979,23.55,253
+Dense,512,nominal,10,1865,24.04,509
+Dense,1024,nominal,10,3181,27.83,1030
+Dense,2048,nominal,10,6620,28.46,2036
+Dense,4096,nominal,10,1.403e+04,33.58,4098

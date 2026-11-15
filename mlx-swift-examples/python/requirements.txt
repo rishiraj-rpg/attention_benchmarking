@@ -4,3 +4,5 @@ jinja2
 pandas
 pyarrow
 matplotlib
+mlx==0.29.3
+mlx-lm==0.29.1
