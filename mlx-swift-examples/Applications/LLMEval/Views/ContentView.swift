@@ -26,6 +26,31 @@ struct ContentView: View {
             }
             .pickerStyle(.segmented)
 
+            Picker("Model code", selection: $llm.modelImpl) {
+                ForEach(ModelImpl.allCases) { impl in
+                    Text(impl.label).tag(impl)
+                }
+            }
+            .pickerStyle(.segmented)
+            .disabled(llm.running || llm.isLoading)
+            .onChange(of: llm.modelImpl) {
+                // Reload with the selected implementation (the previous model is dropped first)
+                Task {
+                    do {
+                        _ = try await llm.load()
+                    } catch {
+                        llm.replyError = "Failed: \(error)"
+                    }
+                }
+            }
+
+            if !llm.modelInfo.isEmpty {
+                // e.g. "Qwen3-1.7B-4bit • 1.7B parameters • OwnQwen3Model"
+                Text(llm.modelInfo)
+                    .font(.caption2.monospaced())
+                    .foregroundStyle(.secondary)
+            }
+
             Text("Paste a message or chat thread")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -98,6 +123,9 @@ struct ContentView: View {
                         Button("Smoke test (1 thread per bucket)") {
                             llm.runBenchmark(threadsPerBucket: 1, bucketPause: .zero)
                         }
+                        Button("Check equivalence (stock vs own model)") {
+                            llm.runEquivalenceCheck()
+                        }
                     } label: {
                         Label("Run benchmark", systemImage: "speedometer")
                     }
@@ -109,6 +137,12 @@ struct ContentView: View {
                 if let csv = llm.benchmarkCSV, !llm.benchmarkRunning {
                     ShareLink(item: csv) {
                         Label("Share CSV", systemImage: "square.and.arrow.up")
+                    }
+                }
+
+                if let report = llm.reportFile, !llm.benchmarkRunning {
+                    ShareLink(item: report) {
+                        Label("Share report", systemImage: "doc.text")
                     }
                 }
             }

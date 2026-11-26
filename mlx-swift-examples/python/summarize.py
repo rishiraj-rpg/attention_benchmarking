@@ -46,7 +46,9 @@ METRICS = [
 NO_BOX = {"kv_bytes"}
 
 # Fixed categorical order: a method keeps its color whatever else is plotted.
-METHOD_ORDER = ["Dense", "Window", "H2O", "Indexer"]
+METHOD_ORDER = ["Baseline", "Window", "H2O", "Indexer"]
+# Older CSVs (before 2026-11-21) call the baseline "Dense"; it is the same method (GQA, full KV cache).
+LEGACY_METHOD_NAMES = {"Dense": "Baseline"}
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
 INK, MUTED, GRID, SURFACE = "#1f1f1e", "#6b6a64", "#e4e3de", "#fcfcfb"
 
@@ -56,6 +58,7 @@ def load(paths):
     for p in paths:
         df = pd.read_csv(p)
         df["source"] = Path(p).name
+        df["method"] = df["method"].replace(LEGACY_METHOD_NAMES)
         frames.append(df)
     return pd.concat(frames, ignore_index=True)
 

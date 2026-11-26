@@ -1,0 +1,12 @@
+method,bucket,thermal_end,n,ttft_ms,itl_p50_ms,prompt_tokens
+Baseline,128,fair,2,775.5,40.72,133
+Baseline,128,nominal,8,775.8,40.45,131.5
+Baseline,256,fair,3,1385,41.23,260
+Baseline,256,nominal,7,1246,41.27,252
+Baseline,512,fair,3,2478,42.57,506
+Baseline,512,nominal,7,2290,43.03,517
+Baseline,1024,fair,4,4498,44.45,1023
+Baseline,1024,nominal,6,4182,44.84,1030
+Baseline,2048,fair,5,8894,48.67,2034
+Baseline,2048,nominal,5,8752,47.65,2045
+Baseline,4096,fair,10,1.801e+04,57.28,4098

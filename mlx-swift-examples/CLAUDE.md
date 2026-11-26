@@ -16,12 +16,12 @@ A simple iPhone app (iPhone 13 Pro, A15, 6 GB RAM) where the user pastes a messa
 - **MLA is out of scope** for experiments (it changes K/V projections, so it needs retraining). Cite it as related work only.
 
 ## Attention methods to compare (same model, same weights)
-1. **Dense attention + full KV cache** (baseline).
+1. **Baseline:** the model's own attention (GQA: 16 query heads share 8 KV heads) over the full KV cache. Called "Baseline" in the app, CSVs and plots, not "Dense" (which reads as full MHA). Older results call it "Dense".
 2. **Sliding window:** last N tokens plus the first 4 sink tokens (StreamingLLM-style).
 3. **Score-based selection (H2O-style):** evict tokens with lowest accumulated attention score; keep sinks.
-4. **Trained selection (DeepSeek Sparse Attention style):** small "lightning indexer" scores earlier tokens, keep top-k (k ~128-512), attend only to those. Base model frozen; train only the indexer to match dense attention (KL loss). Indexer weights go in a separate small weights file.
+4. **Trained selection (DeepSeek Sparse Attention style):** small "lightning indexer" scores earlier tokens, keep top-k (k ~128-512), attend only to those. Base model frozen; train only the indexer to match the baseline's full attention (KL loss). Indexer weights go in a separate small weights file.
 
-Implementation rule: sparsity must **physically reduce** the keys/values used (slice, gather, or evict). Masking full dense attention saves no compute and does not count.
+Implementation rule: sparsity must **physically reduce** the keys/values used (slice, gather, or evict). Masking full attention saves no compute and does not count.
 
 ## Metrics
 - Speed: time to first token (TTFT, includes prefill of the thread); inter-token latency (ITL, ms/token, median and p95); decode throughput (total tokens across the 3 batched replies / decode time); total time for three replies (TTFT + decode). Optional: prefill throughput (thread tokens / TTFT).
@@ -49,9 +49,9 @@ Other example apps in the repo are untouched; ignore them. Do not edit `*.xcodep
 ## Steps
 1. Model: Qwen3-0.6B-4bit, thinking mode off.
 2. Test threads from DailyDialog at three lengths; plant an early fact in some; save as JSON.
-3. Mac baseline: dense attention in Python/MLX (`mlx-lm`); measure everything at each length.
+3. Mac baseline: full attention in Python/MLX (`mlx-lm`); measure everything at each length.
 4. App: fork LLMEval; add paste screen, three replies, stats, benchmark button.
-5. iPhone baseline: run the benchmark on the phone with dense attention.
+5. iPhone baseline: run the benchmark on the phone with the baseline (full KV cache).
 6. Own the attention code: copy the model file (`mlx_lm/models/qwen3.py` and MLXLLM `Qwen3.swift`); verify outputs match stock (max abs logit diff ~1e-5) before any change.
 7. Add methods one at a time: sliding window, then H2O, then trained selection. Mac first, then iPhone.
 8. Fine-tune (optional, after midpoint): check 20-30 threads by hand. If poor, LoRA (`mlx_lm.lora`, works on the 4-bit model as QLoRA) on 3,000-5,000 DailyDialog examples (thread -> real next message). Freeze and use for all methods. Keep test threads out of training data.
@@ -60,7 +60,7 @@ Other example apps in the repo are untouched; ignore them. Do not edit `*.xcodep
 
 ## Midpoint deliverables (next week)
 - App running on the iPhone: paste, three replies, live stats.
-- Dense baseline numbers on Mac and iPhone at short/medium/long threads.
+- Baseline numbers on Mac and iPhone at short/medium/long threads.
 - A few example replies for a slide.
 - Sliding window as a first comparison, only if time allows.
 
@@ -69,7 +69,7 @@ Other example apps in the repo are untouched; ignore them. Do not edit `*.xcodep
 - One warmup run, then report medians over at least 10 runs.
 - iPhone: **Release build**, phone plugged in, log `ProcessInfo.processInfo.thermalState`, pause between sweeps.
 - Same model, dtype, prompts, and thread set for every method.
-- Every method with budget = full context must reproduce dense output (automated test).
+- Every method with budget = full context must reproduce baseline output (automated test).
 
 ## Working style
 - Be direct and concise. Short explanations, no filler.

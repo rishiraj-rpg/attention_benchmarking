@@ -43,12 +43,19 @@ class LLMEvaluator {
     var replies: [String] = []
     var replyStats: ReplyStats?
     var replyError: String?
-    var attentionMethod = AttentionMethod.dense
+    var attentionMethod = AttentionMethod.baseline
+
+    /// Which Qwen3 code runs: our copy `OwnQwen3Model` (default) or stock MLXLLM `Qwen3Model`.
+    var modelImpl = ModelImpl.owned
+    /// Class name of the loaded model, shown in the UI and written to the benchmark CSV.
+    var modelClass = ""
 
     // Benchmark
     var benchmarkRunning = false
     var benchmarkProgress: String?
     var benchmarkCSV: URL?
+    /// Report written by the stock-vs-owned equivalence check.
+    var reportFile: URL?
 
     // Timer for tracking TTFT in real-time
     private var ttftTimer: Timer?
@@ -94,24 +101,36 @@ class LLMEvaluator {
         modelConfiguration.name.components(separatedBy: "/").last ?? modelConfiguration.name
     }
 
-    /// Load and return the model. Can be called multiple times; subsequent calls return the cached model.
+    /// Implementation of the currently loaded model (nil when nothing is loaded).
+    private var loadedImpl: ModelImpl?
+
+    /// Load and return the model selected in `modelImpl`. Can be called multiple times; subsequent
+    /// calls return the cached model, or reload if the selected implementation changed.
     func load() async throws -> ModelContainer {
+        try await load(impl: modelImpl)
+    }
+
+    private func load(impl: ModelImpl) async throws -> ModelContainer {
         while true {
             switch loadState {
             case .idle:
-                return try await performLoad()
+                return try await performLoad(impl: impl)
 
             case .loading:
                 // Already loading, wait and retry
                 try await Task.sleep(for: .milliseconds(100))
 
             case .loaded(let modelContainer):
-                return modelContainer
+                if loadedImpl == impl { return modelContainer }
+                // Other implementation requested: drop this model first (one model in memory)
+                loadState = .idle
+                loadedImpl = nil
+                Memory.clearCache()
             }
         }
     }
 
-    private func performLoad() async throws -> ModelContainer {
+    private func performLoad(impl: ModelImpl) async throws -> ModelContainer {
         loadState = .loading
         modelInfo = "Downloading \(modelName)..."
         downloadProgress = 0.0
@@ -151,14 +170,22 @@ class LLMEvaluator {
             downloadProgress = nil
             totalSize = nil
 
+            // Point the "qwen3" model type at the chosen implementation before loading
+            await impl.register()
+
             let modelContainer = try await LLMModelFactory.shared.loadContainer(
                 from: resolved.modelDirectory,
                 using: #huggingFaceTokenizerLoader())
 
             let numParams = await modelContainer.perform { $0.model.numParameters() }
+            let loadedClass = await modelContainer.perform { String(describing: type(of: $0.model)) }
 
             self.prompt = PresetPrompts.all[0].prompt
-            self.modelInfo = formatModelInfo(name: modelConfiguration.name, parameters: numParams)
+            self.modelClass = loadedClass
+            self.modelInfo =
+                formatModelInfo(name: modelConfiguration.name, parameters: numParams)
+                + " • \(loadedClass)"
+            loadedImpl = impl
             loadState = .loaded(modelContainer)
             return modelContainer
 
@@ -440,7 +467,8 @@ class LLMEvaluator {
         }
     }
 
-    private func benchmark(threadsPerBucket: Int?, bucketPause: Duration) async throws {
+    /// The bundled `dailydialog_buckets.json`.
+    private func loadWorkload() throws -> Workload {
         guard
             let workloadURL = Bundle.main.url(
                 forResource: "dailydialog_buckets", withExtension: "json")
@@ -454,10 +482,15 @@ class LLMEvaluator {
         }
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        let workload = try decoder.decode(Workload.self, from: Data(contentsOf: workloadURL))
+        return try decoder.decode(Workload.self, from: Data(contentsOf: workloadURL))
+    }
+
+    private func benchmark(threadsPerBucket: Int?, bucketPause: Duration) async throws {
+        let workload = try loadWorkload()
 
         let modelContainer = try await load()
         let method = attentionMethod.rawValue
+        let modelClass = self.modelClass
         let stamp = Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false))
             .replacingOccurrences(of: ":", with: "")
         let csvURL = URL.documentsDirectory.appending(
@@ -500,7 +533,8 @@ class LLMEvaluator {
                 replyStats = result.stats
 
                 csv += BenchmarkCSV.row(
-                    model: modelName, method: method, item: item, result: result, seed: seed,
+                    model: modelName, method: method, modelClass: modelClass, item: item,
+                    result: result, seed: seed,
                     thermalStart: thermalStart, coolWaitSeconds: coolWait) + "\n"
                 try csv.write(to: csvURL, atomically: true, encoding: .utf8)
                 runIndex += 1
@@ -511,6 +545,109 @@ class LLMEvaluator {
             }
         }
         benchmarkProgress = "Done: \(runIndex) runs → \(csvURL.lastPathComponent)"
+    }
+
+    /// Compare stock MLXLLM `Qwen3Model` with `OwnQwen3Model` on the first thread of the 128 / 1024 /
+    /// 4096 buckets: last-position prefill logits, logits at 60 greedy decode steps, and the greedy
+    /// tokens. The two models are loaded one at a time. Writes a report to Documents, then reloads
+    /// the implementation selected in the UI.
+    func runEquivalenceCheck() {
+        guard !running else { return }
+
+        generationTask = Task {
+            running = true
+            benchmarkRunning = true
+            replyError = nil
+            reportFile = nil
+            setIdleTimerDisabled(true)
+            do {
+                try await equivalenceCheck()
+            } catch is CancellationError {
+                benchmarkProgress = "Equivalence check stopped"
+            } catch {
+                replyError = "Equivalence check failed: \(error)"
+            }
+            setIdleTimerDisabled(false)
+            benchmarkRunning = false
+            running = false
+        }
+    }
+
+    private func equivalenceCheck() async throws {
+        let workload = try loadWorkload()
+        let items = [128, 1024, 4096].compactMap { bucket in
+            workload.threads.first { $0.bucket == bucket }
+        }
+        let tolerance: Float = 1e-5
+
+        var outputs: [ModelImpl: [EquivalenceRun]] = [:]
+        for impl in [ModelImpl.stock, .owned] {
+            try Task.checkCancellation()
+            // load(impl:) drops the other model first, so only one is in memory at a time
+            let container = try await load(impl: impl)
+            var runs: [EquivalenceRun] = []
+            for (i, item) in items.enumerated() {
+                try Task.checkCancellation()
+                benchmarkProgress =
+                    "Equivalence: \(modelClass), thread \(i + 1)/\(items.count) (\(item.id))"
+                runs.append(try await EquivalenceRun.make(container: container, thread: item.thread))
+            }
+            outputs[impl] = runs
+        }
+        guard let stock = outputs[.stock], let own = outputs[.owned] else { return }
+
+        var pass = true
+        var rows: [String] = []
+        for (i, item) in items.enumerated() {
+            let a = stock[i]
+            let b = own[i]
+            let lastDiff = EquivalenceRun.maxAbsDiff(a.lastLogits, b.lastLogits)
+            let decodeDiff =
+                zip(a.stepLogits, b.stepLogits).map { EquivalenceRun.maxAbsDiff($0, $1) }.max() ?? 0
+            let sameTokens = a.tokens == b.tokens
+            let think = b.text.contains("<think>")
+            let ok =
+                a.promptTokens == b.promptTokens && sameTokens && !think
+                && lastDiff <= tolerance && decodeDiff <= tolerance
+            pass = pass && ok
+            let reply = b.text.components(separatedBy: "<|im_end|>").first ?? b.text
+            rows.append(
+                "\(item.id): \(b.promptTokens) prompt tokens | "
+                    + "last-pos max Δ \(String(format: "%.2e", lastDiff)) | "
+                    + "decode max Δ \(String(format: "%.2e", decodeDiff)) | "
+                    + "tokens identical \(sameTokens) | <think> \(think)\n"
+                    + "  reply (owned): \(reply.trimmingCharacters(in: .whitespacesAndNewlines))")
+        }
+
+        #if DEBUG
+            let build = "Debug"
+        #else
+            let build = "Release"
+        #endif
+        let stamp = Date().formatted(
+            .iso8601.year().month().day().time(includingFractionalSeconds: false)
+        ).replacingOccurrences(of: ":", with: "")
+        let report =
+            [
+                "Equivalence check: stock MLXLLM Qwen3Model vs OwnQwen3Model (\(stamp))",
+                "RESULT: \(pass ? "PASS" : "FAIL") (max |Δlogit| <= \(tolerance) at the last prompt "
+                    + "position and every one of \(EquivalenceRun.greedySteps) greedy steps; "
+                    + "tokens identical; no <think>)",
+                "model: \(modelName), build: \(build), "
+                    + "thermal: \(BenchmarkCSV.thermalName(ProcessInfo.processInfo.thermalState))",
+                "models loaded one at a time; prefill in chunks of 512 like ReplyGenerator",
+                "",
+            ] + rows
+        let text = report.joined(separator: "\n") + "\n"
+        print(text)
+
+        let url = URL.documentsDirectory.appending(path: "equivalence_\(stamp).txt")
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        reportFile = url
+        benchmarkProgress = "Equivalence \(pass ? "PASS" : "FAIL") → \(url.lastPathComponent)"
+
+        // Back to the implementation selected in the UI
+        _ = try await load()
     }
 
     /// Wait until the phone is back to nominal thermal state, so every run starts cool. Gives up
@@ -548,7 +685,9 @@ class LLMEvaluator {
 // MARK: - Reply suggestions
 
 enum AttentionMethod: String, CaseIterable, Identifiable {
-    case dense = "Dense"
+    /// The model's own attention (GQA: 16 query heads share 8 KV heads) over the full KV cache.
+    /// Not called "Dense", which reads as full multi-head attention (MHA).
+    case baseline = "Baseline"
     var id: Self { self }
 }
 
@@ -616,6 +755,108 @@ struct SeededTopPSampler: LogitSampler {
     }
 }
 
+// MARK: - Model implementation (stock vs owned)
+
+/// Which Swift code runs the "qwen3" model type. Both load the same 4-bit checkpoint.
+enum ModelImpl: String, CaseIterable, Identifiable, Sendable {
+    /// MLXLLM's `Qwen3Model` from the mlx-swift-lm package.
+    case stock
+    /// Our copy, `OwnQwen3Model` in `Models/OwnQwen3.swift`.
+    case owned
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .stock: "Stock (MLXLLM)"
+        case .owned: "Own copy"
+        }
+    }
+
+    /// Register this implementation for "qwen3" in the shared model factory (affects the next load).
+    func register() async {
+        let creator: @Sendable (Data) throws -> any LanguageModel
+        switch self {
+        case .stock:
+            creator = { data in
+                Qwen3Model(try JSONDecoder.json5().decode(Qwen3Configuration.self, from: data))
+            }
+        case .owned:
+            creator = { data in
+                OwnQwen3Model(
+                    try JSONDecoder.json5().decode(OwnQwen3Configuration.self, from: data))
+            }
+        }
+        await LLMModelFactory.shared.typeRegistry.registerModelType("qwen3", creator: creator)
+    }
+}
+
+/// Outputs of one model on one thread, for the stock-vs-owned equivalence check.
+struct EquivalenceRun: Sendable {
+    static let greedySteps = 60
+
+    var promptTokens: Int
+    /// Prefill logits at the last prompt position.
+    var lastLogits: [Float]
+    /// Logits before each greedy token (the first equals `lastLogits`).
+    var stepLogits: [[Float]]
+    var tokens: [Int]
+    var text: String
+
+    /// Same prompt as `ReplyGenerator` (system prompt + chat turns, thinking off); prefill in chunks
+    /// of 512, then `greedySteps` argmax steps with the KV cache (EOS ignored).
+    static func make(container: ModelContainer, thread: String) async throws -> EquivalenceRun {
+        let input = UserInput(
+            chat: [.system(ReplyGenerator.systemPrompt)] + ReplyGenerator.chatTurns(from: thread),
+            additionalContext: ["enable_thinking": false]
+        )
+        let lmInput = try await container.prepare(input: input)
+
+        return try await container.perform(nonSendable: lmInput) { context, lmInput in
+            let model = context.model
+            let prompt = lmInput.text.tokens
+            let n = prompt.dim(0)
+            let stepSize = 512
+
+            let cache = model.newCache(parameters: nil)
+            var offset = 0
+            while n - offset > stepSize {
+                _ = model(prompt[offset ..< offset + stepSize].expandedDimensions(axis: 0), cache: cache)
+                eval(cache.flatMap { $0.state })
+                offset += stepSize
+            }
+            var logits = model(prompt[offset ..< n].expandedDimensions(axis: 0), cache: cache)[
+                0..., -1, 0...]
+
+            var stepLogits: [[Float]] = []
+            var tokens: [Int] = []
+            for _ in 0 ..< greedySteps {
+                let l32 = logits.asType(.float32)
+                let y = argMax(l32, axis: -1)
+                eval(l32, y)
+                stepLogits.append(l32.asArray(Float.self))
+                tokens.append(Int(y.asType(.int32).asArray(Int32.self)[0]))
+                logits = model(y.expandedDimensions(axis: 1), cache: cache)[0..., -1, 0...]
+            }
+
+            return EquivalenceRun(
+                promptTokens: n,
+                lastLogits: stepLogits.first ?? [],
+                stepLogits: stepLogits,
+                tokens: tokens,
+                text: context.tokenizer.decode(tokenIds: tokens)
+            )
+        }
+    }
+
+    static func maxAbsDiff(_ a: [Float], _ b: [Float]) -> Float {
+        guard a.count == b.count else { return .infinity }
+        var m: Float = 0
+        for i in a.indices { m = max(m, abs(a[i] - b[i])) }
+        return m
+    }
+}
+
 // MARK: - Benchmark
 
 /// `workloads/dailydialog_buckets.json`, written by `python/make_workloads.py`.
@@ -633,7 +874,7 @@ struct Workload: Decodable {
 enum BenchmarkCSV {
 
     static let header = [
-        "model", "method", "decode_mode", "bucket", "thread_id", "seed",
+        "model", "method", "model_class", "decode_mode", "bucket", "thread_id", "seed",
         "prompt_tokens_json", "prompt_tokens_app", "tokens_match",
         "ttft_ms", "prefill_tok_s", "itl_p50_ms", "itl_p95_ms", "decode_tok_s", "total_ms",
         "gen_tokens", "kv_bytes", "peak_bytes",
@@ -642,12 +883,13 @@ enum BenchmarkCSV {
     ].joined(separator: ",")
 
     static func row(
-        model: String, method: String, item: Workload.Item, result: ReplyResult, seed: UInt64,
+        model: String, method: String, modelClass: String, item: Workload.Item,
+        result: ReplyResult, seed: UInt64,
         thermalStart: ProcessInfo.ThermalState, coolWaitSeconds: Double
     ) -> String {
         let s = result.stats
         let fields: [String] = [
-            model, method, "sequential", "\(item.bucket)", item.id, "\(seed)",
+            model, method, modelClass, "sequential", "\(item.bucket)", item.id, "\(seed)",
             "\(item.promptTokens)", "\(s.promptTokens)", "\(item.promptTokens == s.promptTokens)",
             String(format: "%.1f", s.ttftMs), String(format: "%.1f", s.prefillTokensPerSec),
             String(format: "%.2f", s.itlMedianMs), String(format: "%.2f", s.itlP95Ms),

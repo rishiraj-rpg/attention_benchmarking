@@ -1,0 +1,11 @@
+Equivalence check: stock MLXLLM Qwen3Model vs OwnQwen3Model (2026-11-22T152840)
+RESULT: PASS (max |Δlogit| <= 1e-05 at the last prompt position and every one of 60 greedy steps; tokens identical; no <think>)
+model: Qwen3-1.7B-4bit, build: Release, thermal: serious
+models loaded one at a time; prefill in chunks of 512 like ReplyGenerator
+
+b128_00: 131 prompt tokens | last-pos max Δ 0.00e+00 | decode max Δ 0.00e+00 | tokens identical true | <think> false
+  reply (owned): Yeah, but he's also got a lot on his plate.
+b1024_00: 1037 prompt tokens | last-pos max Δ 0.00e+00 | decode max Δ 0.00e+00 | tokens identical true | <think> false
+  reply (owned): I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?
+b4096_00: 4082 prompt tokens | last-pos max Δ 0.00e+00 | decode max Δ 0.00e+00 | tokens identical true | <think> false
+  reply (owned): That's far away. Do you want to go to the park or the beach?

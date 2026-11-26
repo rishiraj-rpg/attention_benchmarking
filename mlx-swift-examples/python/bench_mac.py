@@ -1,4 +1,4 @@
-"""Mac dense benchmark with the owned Qwen3 (qwen3_own.py) or, with --stock, the library
+"""Mac baseline benchmark (GQA, full KV cache) with the owned Qwen3 (qwen3_own.py) or, with --stock, the library
 mlx-lm Qwen3, mirroring the app's benchmark.
 
 Same procedure and CSV columns as the iPhone run (LLMEvaluator.benchmark /
@@ -13,7 +13,8 @@ ReplyGenerator.generate), so python/summarize.py works unchanged:
 Mac thermal state comes from `pmset -g therm` ("nominal" when no warning is recorded).
 Replies will not match the iPhone token-for-token (different RNG); timings are what matter.
 
-Writes results/phaseA/dense_mac_owned/<timestamp>/ (or dense_mac_stock/ with --stock) bench_<model>_dense_<timestamp>.csv
+Writes results/phaseA/baseline_mac_owned/<timestamp>/ (or baseline_mac_stock/ with --stock)
+bench_<model>_baseline_<timestamp>.csv
 (refuses to overwrite), then a NOTES.md. Run summarize.py on the CSV afterwards.
 
 Usage:
@@ -41,8 +42,8 @@ from check_equivalence import prompt_ids
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKLOAD = ROOT / "workloads" / "dailydialog_buckets.json"
-OUT_BASE = ROOT / "results" / "phaseA" / "dense_mac_owned"
-OUT_BASE_STOCK = ROOT / "results" / "phaseA" / "dense_mac_stock"
+OUT_BASE = ROOT / "results" / "phaseA" / "baseline_mac_owned"
+OUT_BASE_STOCK = ROOT / "results" / "phaseA" / "baseline_mac_stock"
 
 NUM_REPLIES, MAX_TOKENS, PREFILL_STEP = 3, 60, 512
 TEMP, TOP_P, TOP_K = 0.7, 0.8, 20
@@ -182,7 +183,7 @@ def main():
     ap.add_argument("--stock", action="store_true",
                     help="use stock mlx_lm.load (library Qwen3) instead of the owned qwen3_own.py")
     ap.add_argument("--out-base", type=Path,
-                    help="parent dir for the run folder (default: dense_mac_owned or dense_mac_stock)")
+                    help="parent dir for the run folder (default: baseline_mac_owned or baseline_mac_stock)")
     args = ap.parse_args()
 
     work = json.loads(WORKLOAD.read_text())
@@ -191,7 +192,7 @@ def main():
     out_base = args.out_base or (OUT_BASE_STOCK if args.stock else OUT_BASE)
     out_dir = out_base / stamp
     out_dir.mkdir(parents=True, exist_ok=False)  # never overwrite a previous run
-    csv_path = out_dir / f"bench_{model_name}_dense_{stamp}.csv"
+    csv_path = out_dir / f"bench_{model_name}_baseline_{stamp}.csv"
 
     if args.stock:
         model, tokenizer, config = mlx_lm.load(work["model"], return_config=True)
@@ -230,7 +231,7 @@ def main():
                 s, replies = generate(model, tokenizer, ids, eos_ids, seeds[t["id"]])
                 replies += [""] * (3 - len(replies))
                 w.writerow([
-                    model_name, "Dense", "sequential", b, t["id"], seeds[t["id"]],
+                    model_name, "Baseline", "sequential", b, t["id"], seeds[t["id"]],
                     t["prompt_tokens"], s["prompt_tokens_app"],
                     str(t["prompt_tokens"] == s["prompt_tokens_app"]).lower(),
                     f"{s['ttft_ms']:.1f}", f"{s['prefill_tok_s']:.1f}",
@@ -252,7 +253,7 @@ def main():
 
     commit, dirty = git_info()
     notes = [
-        f"# Mac dense baseline, {'stock mlx-lm Qwen3' if args.stock else 'owned qwen3_own.py'} ({stamp})",
+        f"# Mac baseline (GQA, full KV cache), {'stock mlx-lm Qwen3' if args.stock else 'owned qwen3_own.py'} ({stamp})",
         "",
         f"- Command: `python/.venv/bin/python python/bench_mac.py"
         f"{' --stock' if args.stock else ''}"
