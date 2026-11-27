@@ -1,0 +1,150 @@
+{
+ "split": "validation",
+ "seed": 0,
+ "sequences": [
+  {
+   "validation_dialog_ids": [
+    439,
+    621,
+    160,
+    549
+   ],
+   "tokens": 806
+  },
+  {
+   "validation_dialog_ids": [
+    237,
+    389,
+    658,
+    507
+   ],
+   "tokens": 663
+  },
+  {
+   "validation_dialog_ids": [
+    124,
+    290,
+    975,
+    392
+   ],
+   "tokens": 887
+  },
+  {
+   "validation_dialog_ids": [
+    231,
+    969,
+    354,
+    657
+   ],
+   "tokens": 691
+  },
+  {
+   "validation_dialog_ids": [
+    914,
+    719,
+    302,
+    109
+   ],
+   "tokens": 899
+  },
+  {
+   "validation_dialog_ids": [
+    508,
+    754,
+    576,
+    6
+   ],
+   "tokens": 661
+  },
+  {
+   "validation_dialog_ids": [
+    832,
+    243,
+    359,
+    710
+   ],
+   "tokens": 641
+  },
+  {
+   "validation_dialog_ids": [
+    34,
+    54,
+    399,
+    559
+   ],
+   "tokens": 1002
+  },
+  {
+   "validation_dialog_ids": [
+    521,
+    874,
+    875,
+    591
+   ],
+   "tokens": 811
+  },
+  {
+   "validation_dialog_ids": [
+    137,
+    793,
+    349,
+    782
+   ],
+   "tokens": 476
+  },
+  {
+   "validation_dialog_ids": [
+    951,
+    989,
+    128,
+    230
+   ],
+   "tokens": 466
+  },
+  {
+   "validation_dialog_ids": [
+    636,
+    894,
+    606,
+    910
+   ],
+   "tokens": 1071
+  },
+  {
+   "validation_dialog_ids": [
+    588,
+    908,
+    979,
+    786
+   ],
+   "tokens": 308
+  },
+  {
+   "validation_dialog_ids": [
+    269,
+    499,
+    543,
+    517
+   ],
+   "tokens": 590
+  },
+  {
+   "validation_dialog_ids": [
+    370,
+    61,
+    152,
+    728
+   ],
+   "tokens": 461
+  },
+  {
+   "validation_dialog_ids": [
+    784,
+    584,
+    465,
+    434
+   ],
+   "tokens": 646
+  }
+ ]
+}

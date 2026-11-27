@@ -1,0 +1,18 @@
+# KV-head reduction experiment (GQA-8 → GQA-4 / GQA-2 / MQA-1)
+
+Separate from the baseline and the 4 attention methods. Merges Qwen3-1.7B-4bit's 8 KV heads into
+n ∈ {4, 2, 1} by mean-pooling adjacent heads' K/V projection weights (dequantize → pool →
+requantize, group 64 / 4 bit), no retraining. GQA-8 = stock checkpoint (bypass). Reuses
+`python/qwen3_own.py` / `load_own.py` unchanged; the model is modified in memory.
+
+| File | Purpose |
+|---|---|
+| `convert.py` | `reduce_kv_heads(model, n)`, `load_reduced(kv_heads_override=n)` |
+| `validate.py` | step 1: roundtrip, bypass bit-exactness, shapes, KV bytes, 4096 generation |
+| `check_mapping.py` | exact head-mapping test (duplicate heads, pool, logits must be equal) |
+| `diagnose.py` | step 0: K-only / V-only / both pooling, re-pack control; perplexity, KL, top-1 vs GQA-8 on DailyDialog validation |
+| `recover_layerwise.py` | step 1: per-layer K/V reconstruction toward GQA-8 (`--trial` for timing), then validation eval + replies |
+
+Results: `results/kv_heads/<step>/<timestamp>/` (never overwritten).
+
+Run from repo root: `python/.venv/bin/python python/kv_heads/validate.py`

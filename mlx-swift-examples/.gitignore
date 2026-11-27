@@ -98,3 +98,6 @@ iOSInjectionProject/
 
 # Python venv for python/ scripts
 python/.venv/
+
+# KV-head experiment: converted/trained weights (large, regenerable)
+models/kv_heads/

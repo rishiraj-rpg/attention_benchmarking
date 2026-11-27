@@ -1,0 +1,54 @@
+# KV-head reduction experiment: running log
+
+Separate experiment (not one of the 4 attention methods). Code: `python/kv_heads/`. Each run has
+its own folder with full NOTES.md; this file collects the key observations and decisions in order.
+
+## 2026-11-26: Step 1 validation (`validation/2026-11-26T171304/`)
+- Mean-pooling conversion is mechanically correct:
+  - Shapes, cache (1, n, T, 128) and KV bytes/token (112 / 56 / 28 / 14 KiB) all as expected.
+  - GQA-8 bypass is bit-exact vs. stock.
+  - Exact head-mapping test (`check_mapping.py`) gives Δlogit 0.
+- Training-free GQA-4 / GQA-2 / MQA-1 output gibberish (0/60 greedy tokens match).
+- Re-pack (dequantize → requantize, no pooling) changes 16% of packed 4-bit values. Greedy decoding diverges after 28 tokens, but replies stay fluent.
+
+## 2026-11-26: Decision
+- Quality metrics on gibberish are meaningless, so recover quality first.
+- Use distillation toward GQA-8 (the teacher), not LoRA SFT on DailyDialog. This keeps the baseline untouched and the comparison fair.
+- Order: layer-wise K/V reconstruction first, LoRA distillation only if needed.
+- All compute stays on the M1 Mac in MLX; no Unity/PyTorch port.
+
+## 2026-11-26: Step 0 diagnostic (`diagnostic/2026-11-26T175505/`)
+Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
+
+| Config | K / V heads | PPL | KL vs GQA-8 | top-1 agree |
+|---|---|---|---|---|
+| GQA-8 | 8 / 8 | 124.8 | 0 | 100% |
+| re-pack | 8 / 8 | 124.0 | 0.012 | 96.3% |
+| V-only-4 | 8 / 4 | 1,383 | 4.5 | 24.6% |
+| K-only-4 | 4 / 8 | 232,795 | 10.0 | 15.1% |
+| GQA-4 | 4 / 4 | 244,177 | 10.8 | 1.6% |
+| GQA-2 | 2 / 2 | 614,979 | 11.8 | 0.6% |
+| MQA-1 | 1 / 1 | 4.7M | 14.2 | 0.1% |
+| K-only-1 / V-only-1 | 1/8, 8/1 | 3.6M / 3.3M | 13.0 / 13.6 | 0.9% / 0.1% |
+
+- Re-pack is nearly free, so requantization is not the problem. The step 1 greedy divergence was a harmless near-tie.
+- **K pooling is the main break.** K-only-4 is almost as bad as full GQA-4. V pooling hurts less but is still unusable (11× perplexity at 4 heads, as bad as K at 1 head).
+- Damage grows with the pooling factor. Recovery must train both K and V. Start with GQA-4.
+- Absolute PPL is high because all DailyDialog chat tokens are scored. Compare only relative to GQA-8.
+- Runtime was ~25 min, 2.5× the estimate. Later estimates are scaled accordingly.
+
+## 2026-11-26: Step 1 layer-wise K/V recovery, GQA-4 (`recovery/2026-11-26T185756/`)
+- Calibration: DailyDialog train, 84 × 512-token chunks (8 holdout). **47 train dialogs dropped as exact duplicates of test-workload dialogs.**
+- Per layer: train pooled k/v (fp32, mean init) to match the GQA-8 attention-block output on the recovered model's own inputs. 300 Adam steps, lr 1e-4 (1e-4 ≈ 3e-4 > 1e-3 on layer 0). Then 4-bit requantization.
+
+| Config | PPL (val) | KL vs GQA-8 | top-1 |
+|---|---|---|---|
+| GQA-8 | 124.8 | 0 | 100% |
+| re-pack | 124.0 | 0.012 | 96.3% |
+| GQA-4 mean-pooled | 244,177 | 10.84 | 1.6% |
+| **GQA-4 layer-wise recovered** | **166.3** | **1.35** | **60.8%** |
+
+- Huge recovery, but not usable yet: replies are fluent but off-topic or repetitive, and one leaks `</think>`.
+- The per-layer error floor (0.13-0.32 rel. MSE) is a capacity limit, and errors add up across layers.
+- Next candidate: step 3, end-to-end distillation (KL to GQA-8) starting from these weights.
+- Weights: `models/kv_heads/gqa4_layerwise/2026-11-26T185756/` (gitignored). Recovery 22 min + eval 12 min.
