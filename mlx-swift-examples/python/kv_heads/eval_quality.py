@@ -96,7 +96,7 @@ def main():
     args = ap.parse_args()
     n = args.n_kv
     label = f"{convert.LABELS[n]} distilled"
-    weights = args.weights or sorted((MODEL_BASE / f"gqa{n}_distill").glob("*/attn_weights.safetensors"))[-1]
+    weights = (args.weights or sorted((MODEL_BASE / f"gqa{n}_distill").glob("*/attn_weights.safetensors"))[-1]).resolve()
 
     stamp = datetime.now().strftime("%Y-%m-%dT%H%M%S")
     out_dir = OUT_BASE / stamp

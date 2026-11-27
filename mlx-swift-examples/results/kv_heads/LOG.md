@@ -135,3 +135,56 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
   - -240 MB peak memory at 4096.
 - Decode stays dominated by ~1 GB of 4-bit weight reads. MQA-1 would add little speed (kernel 6.6 → 6.2 ms).
 - **Trade-off today:** the context lengths where GQA-4 is clearly faster (≥2048) are exactly where distilled GQA-4's quality fails. Long-context distillation would be needed to make the speed gain usable.
+
+## 2026-11-27: Step 3b long-context distillation, GQA-4: setup and trial
+- `python/kv_heads/distill_long.py` continues from the 256-token run (layer-wise k/v + `adapters_3000`).
+- Data: app-format DailyDialog-train threads (system prompt + Them/Me turns ending on Them + generation prompt + real next message + `<|im_end|>`). Prompt lengths ≤ 512/1024/2048/3072/4096 in rotation. Test duplicates dropped (47).
+- Loss: KL to GQA-8 on the last 128 thread positions + all reply positions. Logits are computed only there. Gradient checkpointing.
+- Trial (1 step each):
+
+| Tokens | s/step | peak memory | KL at start |
+|---|---|---|---|
+| 499 | 8.1 | 2.95 GB | 0.36 |
+| 1010 | 13.4 | 2.10 GB | 0.61 |
+| 2038 | 27.8 | 2.29 GB | 1.01 |
+| 3058 | 44.9 | 3.12 GB | 0.62 |
+| 4080 | 64.5 | 4.24 GB | 1.52 |
+
+- Launched 400 steps (80 per length), holdout 10 threads (2 per length) every 50 steps. Holdout tracks KL and first-reply-token agreement. ~3.5-4 h.
+
+## 2026-11-27: Step 3b run stopped at step 200 of 400 (system memory pressure)
+- Run `distill_long/2026-11-27T023336`. Claude Code stopped the background job because the Mac was critically low on memory while idle. This is not a script error. It was killed after step 200 (~164 min); no fused `attn_weights.safetensors` and no NOTES.md were written.
+- Saved: `models/kv_heads/gqa4_distill_long/2026-11-27T023336/adapters_{50,100,150,200}.safetensors`, `train_log.csv`, `data_ids.json`.
+- Holdout (10 long threads, 512-4096 tokens):
+
+| step | train KL | holdout KL | first-reply-token agree |
+|---|---|---|---|
+| 0 (start = 256-token distilled) | – | 0.941 | 20% |
+| 50 | 0.724 | 0.578 | 60% |
+| 100 | 0.610 | 0.527 | 70% |
+| 150 | 0.564 | 0.513 | 60% |
+| 200 | 0.547 | 0.485 | 70% |
+
+- Observation: long-thread holdout KL dropped 48% (0.94 to 0.49) in 200 steps and is still falling slowly. First-reply-token agreement went from 2/10 to 7/10, so the reply-start (`</think>` leak) failure is mostly addressed. Gains per 50 steps are shrinking (0.36, 0.05, 0.01, 0.03).
+
+## 2026-11-27: Step 3b resumed and finished (steps 201-400)
+- Added `distill_long.py --resume <timestamp>`. It continues in the same folders from the last `adapters_<step>`, checks that the data order is identical, and appends to `train_log.csv`. The Adam state was not saved, so it restarts.
+- Holdout: 250: 0.528 / 60%; 300: 0.502 / 80%; 350: 0.494 / 70%; 400: **0.480 / 80%** (KL / first-reply-token agreement). Took 125 min.
+- Observation: the fresh optimizer caused a temporary bump; the final value is only about 1% below step 200. Long-context distillation has plateaued at holdout KL ~0.48. Most of the gain (0.94 -> 0.58) came in the first 50 steps.
+- Fused weights: `models/kv_heads/gqa4_distill_long/2026-11-27T023336/attn_weights.safetensors`. Next: `eval_quality.py` on the test workload, compared with `quality_mac/2026-11-27T005856`.
+
+## 2026-11-27: Quality of long-context distilled GQA-4 on the test workload (`quality_mac/2026-11-27T103520`)
+
+| Bucket | KL median, 256-token distill | KL median, + long distill | top-1, long | `</think>` leaks before -> after |
+|---|---|---|---|---|
+| 128 | 0.93 | 0.82 | 64% | 0 -> 0 |
+| 256 | 1.24 | 0.98 | 58% | 1 -> 0 |
+| 512 | 1.25 | 1.00 | 60% | 0 -> 0 |
+| 1024 | 1.66 | 0.94 | 65% | 10 -> 0 |
+| 2048 | 2.42 | 0.99 | 61% | 9 -> 0 |
+| 4096 | 2.79 | 0.72 | 68% | 10 -> 0 |
+| all | 1.49 | 0.88 | 63% | 30 -> 0 |
+
+- Observation: long-context distillation fixes the length failure. There are no leaks, KL is flat across lengths, and replies are fluent at 4096. GQA-4 is now usable at every bucket, including 2048-4096 where the speed and memory gains are (decode -13% ITL, KV -50% at 4096; `comparison/2026-11-27T022738`). Speed and memory depend only on shapes, so that benchmark still applies to these weights.
+- It is still not equivalent to GQA-8: KL ~0.9 nats and 63% top-1 agreement. Ref PPL remains misleading (see step 3) and is not used as evidence.
+- Fix: `eval_quality.py` / `bench.py` crashed on a relative `--weights` path when writing NOTES.md (now `.resolve()`). The 2026-11-27T103520 NOTES.md was rebuilt from its summary.csv.

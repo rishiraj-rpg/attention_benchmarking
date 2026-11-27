@@ -49,7 +49,7 @@ def main():
     ap.add_argument("--bucket-pause", type=float, default=30.0)
     args = ap.parse_args()
     n = args.n_kv
-    weights = args.weights or sorted((MODEL_BASE / f"gqa{n}_distill").glob("*/attn_weights.safetensors"))[-1]
+    weights = (args.weights or sorted((MODEL_BASE / f"gqa{n}_distill").glob("*/attn_weights.safetensors"))[-1]).resolve()
 
     work = json.loads(WORKLOAD.read_text())
     model_name = work["model"].split("/")[-1]
