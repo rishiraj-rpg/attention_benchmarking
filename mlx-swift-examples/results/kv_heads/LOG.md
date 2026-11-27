@@ -98,3 +98,20 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 - **Usable at ≤512 tokens, not at ≥1024**, where `</think>` leaks appear in almost every thread and KL more than doubles. The likely cause is distillation on 256-token chunks only, so long context was never trained.
 - Reference-reply perplexity (GQA-4 61.6 vs GQA-8 313.9) shows the same smoothing artifact as before (unverified per token). Not used as evidence.
 - Next candidate: distill on long app-format sequences (1k-4k tokens, system prompt + thread + generation prompt), computing KL only on a subset of positions (e.g. the last ~256) so full-vocab logits fit in 8 GB.
+
+## 2026-11-27: Step 4 Mac benchmark, GQA-8 vs GQA-4 distilled (`bench_mac/`, `comparison/2026-11-27T015812/`)
+- Sequential sweeps (GQA-8 first, then GQA-4, 60 threads each, same procedure as `bench_mac.py`):
+  - KV is -50% everywhere.
+  - ITL / decode / TTFT changes are within ±10% with no consistent sign. This is confounded by run order/thermal.
+  - Peak memory is confounded by lazy weight loading (+140 MB for GQA-4 at small buckets).
+- Controlled checks:
+
+| Measurement | 8 KV heads | 4 KV heads | 1 KV head |
+|---|---|---|---|
+| SDPA kernel, 28 layers, 4096 tok (`sdpa_micro.py`) | 10.9 ms | 6.6 ms | 6.2 ms |
+| SDPA kernel, 28 layers, 1024 tok | 3.1 ms | 2.4 ms | 2.0 ms |
+| Real model decode, 4096 tok, interleaved (`decode_ab.py`) | 36.2 ms | **31.4 ms (-13%)** | n/a |
+| Real model decode, 128 tok, interleaved | 25.1 ms | 24.1 ms (-4%) | n/a |
+
+- **Real but small decode gain at long context.** Halving KV heads saves ~4-5 ms of ~36 ms per token at 4096. Weight reads (~1 GB) dominate the rest. Going to MQA-1 would barely help further: kernel 6.6 → 6.2 ms.
+- **Method lesson:** for A/B speed comparisons, materialise weights first and interleave configs per thread. Sequential sweeps drift by ~10% on this Mac.

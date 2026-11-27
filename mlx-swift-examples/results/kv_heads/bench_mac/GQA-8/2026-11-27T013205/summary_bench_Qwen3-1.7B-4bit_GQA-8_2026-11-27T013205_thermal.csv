@@ -1,0 +1,7 @@
+method,bucket,thermal_end,n,ttft_ms,itl_p50_ms,prompt_tokens
+GQA-8,128,nominal,10,597.4,22.74,131.5
+GQA-8,256,nominal,10,967.7,23.03,253
+GQA-8,512,nominal,10,1890,23.66,509
+GQA-8,1024,nominal,10,3230,24.96,1030
+GQA-8,2048,nominal,10,6730,28.07,2036
+GQA-8,4096,nominal,10,1.393e+04,31.99,4098

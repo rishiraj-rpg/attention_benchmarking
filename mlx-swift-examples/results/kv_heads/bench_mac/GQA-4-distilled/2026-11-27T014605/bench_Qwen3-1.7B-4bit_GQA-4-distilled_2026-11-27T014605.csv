@@ -1,0 +1,887 @@
+model,method,decode_mode,bucket,thread_id,seed,prompt_tokens_json,prompt_tokens_app,tokens_match,ttft_ms,prefill_tok_s,itl_p50_ms,itl_p95_ms,decode_tok_s,total_ms,gen_tokens,kv_bytes,peak_bytes,thermal_start,thermal_end,cool_wait_s,think_leaked,timestamp,reply1,reply2,reply3
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_00,1000,131,131,true,578.7,226.4,21.99,23.99,44.91,4520.3,180,7512064,1360432326,nominal,nominal,0,false,2026-11-27T06:46:14Z,"Yeah, but he's a good guy.","Yeah, but he's got a good heart.","Okay, I get it. He's got a good heart."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_01,1001,128,128,true,461.6,277.3,21.90,23.92,45.14,4382.5,180,7340032,1353600198,nominal,nominal,0,false,2026-11-27T06:46:19Z,"Yes, it's on schedule. Let me know if you need anything else.","Okay, I'll check the schedule. Let me see... Yes, the plane is on time. So, I'll be on time.","Okay, I'll check the schedule. Let me check the flight status. It seems like it's on time. I'll let you know as soon as I get the update."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_02,1002,127,127,true,477.0,266.2,21.97,23.81,44.41,4462.2,180,7282688,1353305286,nominal,nominal,0,false,2026-11-27T06:46:23Z,"Sure, no problem. I'll be right back.","Sure, no problem. I'll be back in a second. Have a great time! 😄
+
+(With a smile and a wave, the message is sent.)","Sure, no problem. I'll be right back."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_03,1003,130,130,true,575.5,225.9,22.04,24.25,44.71,4534.7,180,7454720,1359203526,nominal,nominal,0,false,2026-11-27T06:46:28Z,"I'm not sure, but I can help you with anything else.","I'm not sure, but I can try. Let me know if you need anything else.",I'm here to help. Just say the name and I'll be right there.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_04,1004,136,136,true,575.3,236.4,21.98,23.84,45.02,4506.8,180,7798784,1366936774,nominal,nominal,0,false,2026-11-27T06:46:32Z,That's okay. I'll be sure to take his class. He's a great teacher.,That's not a problem. I'm sure you can do it. You've got this.,That's okay. I'll make sure to mention it to him. Let me know if you need anything else.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_05,1005,137,137,true,587.1,233.4,22.01,23.86,44.95,4524.6,180,7856128,1370344646,nominal,nominal,0,false,2026-11-27T06:46:37Z,"Thanks, but I can't do much work. I need to be with the kids.","Thanks, man. I'll be fine. I'll be done by noon.","You're a great friend, Helen. I'll make sure to finish this work and not let anything get in the way of your progress."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_06,1006,132,132,true,588.5,224.3,22.01,24.11,44.87,4533.6,180,7569408,1360743622,nominal,nominal,0,false,2026-11-27T06:46:41Z,"Okay, I see. Let's just say it. You're welcome to come back later.","Okay, I see. I'll just have to change the channel. Let me check the menu.","Okay, I see. Let's just say it's time to change the channel. I'll make it quick."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_07,1007,136,136,true,587.8,231.4,21.98,23.89,44.91,4529.2,180,7798784,1366936774,nominal,nominal,0,false,2026-11-27T06:46:46Z,You're welcome! Let me know if you need anything else! 😊,You're very welcome! Let me know if you need anything else. 😊,You're welcome! Let me know if you need anything else. 😊
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_08,1008,137,137,true,577.8,237.1,21.96,23.84,45.05,4506.5,180,7856128,1370344646,nominal,nominal,0,false,2026-11-27T06:46:50Z,"Okay, I'll just say. I'm not going to lie to you. I'm not going to buy art. I'm just here to say that I'm not going to buy anything.","Okay, I'll help you. Let me know when you're ready to buy.","Okay, so you're not the only one who likes art. But I can help you find a place to buy art supplies. Do you want to go to the store or do you prefer to buy online?"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,128,b128_09,1009,126,126,true,469.7,268.2,21.89,23.82,45.14,4391.1,180,7225344,1352060102,nominal,nominal,0,false,2026-11-27T06:46:55Z,"Sure, no problem! I'll be there. Let's meet at 6:00. See you there! �
+
+P.S. Bring a few drinks!","Sure, no problem. I'm gonna be in a meeting. See you later! 😄","Sure, no problem! I'll be there. See you later! 😊"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_00,1010,231,231,true,933.4,247.5,22.10,24.28,44.75,4888.4,180,13246464,1520946374,nominal,nominal,0,true,2026-11-27T06:47:30Z,"</think>
+
+Yes, I have published two books and a paper on the topic of ""Agricultural Technology"" in 2018.","</think>
+
+Yes, I have published two articles in the journal ""Frontline Journal of Business and Technology.","</think>
+
+Yes, I have published several articles in the Journal of Marketing and Business Strategy."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_01,1011,251,251,true,917.1,273.7,22.24,24.37,44.34,4909.3,180,14393344,1552862470,nominal,nominal,0,false,2026-11-27T06:47:35Z,You're welcome! I'll be there. Let's see if we can get a babysitter.,You're welcome! Let's make it work.,You're welcome! Let me know if you need anything else.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_02,1012,264,264,true,1035.8,254.9,22.23,24.32,44.39,5022.8,180,15138816,1587367206,nominal,nominal,0,false,2026-11-27T06:47:40Z,I like it. It's a nice shade.,"Oh, I think you might like this shade. It's a nice shade.",I like it. It's got a nice waist and a cute neckline.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_03,1013,252,252,true,921.4,273.5,22.18,24.32,44.52,4897.2,180,14450688,1553157382,nominal,nominal,0,false,2026-11-27T06:47:45Z,"Thanks, but I'm fine. I've been taking it easy.","Thanks, but I'm fine. Just a little tired.","Thanks, but I'm fine. I'm just a little tired."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_04,1014,244,244,true,915.2,266.6,22.22,24.33,44.32,4909.3,180,13991936,1540771078,nominal,nominal,0,false,2026-11-27T06:47:50Z,Thanks for the chat. See you soon.,"Okay, I'll see you later. Have a good day.",Thanks for the chat. Talk to you soon.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_05,1015,254,254,true,927.2,273.9,22.22,24.37,44.42,4911.6,180,14565376,1557810438,nominal,nominal,0,false,2026-11-27T06:47:55Z,I love it! It's the best one I've ever had.,You're so lucky!,You're so lucky!
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_06,1016,260,260,true,1028.4,252.8,22.26,24.43,44.21,5032.3,180,14909440,1581174038,nominal,nominal,0,false,2026-11-27T06:48:00Z,"Thanks, but I don't think it's that bad. We'll figure it out together.",I know you're not alone in this. We're here for you.,"Thanks, but I don't think it's that bad. We can figure it out together."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_07,1017,263,263,true,1035.8,253.9,22.21,24.25,44.50,5013.5,180,15081472,1587055906,nominal,nominal,0,false,2026-11-27T06:48:05Z,"Ah, that's no good. You need to see a dentist.",That's the one with the toothache. Let me know if you want me to fix it.,I'll be there in a moment.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_08,1018,278,278,true,1040.1,267.3,22.26,24.26,44.39,5027.3,180,15941632,1611550046,nominal,nominal,0,false,2026-11-27T06:48:10Z,I love the way the light comes in through the windows.,I love the light and the sunlight!,Thanks! I love that you love the light.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,256,b256_09,1019,233,233,true,917.3,254.0,22.16,24.15,44.47,4897.2,180,13361152,1524665606,nominal,nominal,0,false,2026-11-27T06:48:15Z,I write a few times a week. I like to blog about my life and thoughts.,"I write a blog on the weekend, and I do a post every week.","I usually write a post a week, but I try to write more often. I like to learn more about different topics."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_00,1020,522,522,true,1658.6,314.7,22.80,25.18,43.12,5763.6,180,29933568,1769658560,nominal,nominal,0,false,2026-11-27T06:48:51Z,"You're doing a great job, Becky. I can't imagine a time when I wouldn't want to be here.","Yeah, that's the problem. You're not being very good at the job.","Yeah, that's the problem. I just can't do anything right."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_01,1021,509,509,true,1841.1,276.5,22.76,25.06,42.92,5964.7,180,29188096,1877151954,nominal,nominal,0,false,2026-11-27T06:48:57Z,"Thanks, but I'm not sure about the university. I think it's a good idea.",That’s a relief. I'll be there by 8:00 a.m. Let's meet at the coffee shop.,That's a relief. I'll be there at 8:00 a.m.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_02,1022,506,506,true,1839.7,275.0,22.80,25.14,43.01,5955.5,180,29016064,1872826576,nominal,nominal,0,false,2026-11-27T06:49:03Z,Sure! I can help you with that. Just let me know if you'd like a vegetarian or non-vegetable dish.,Sure! We have availability for the whole day. Would you like to book it?,Sure! Let me check that for you. I'll make sure to book you a room at the best rate.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_03,1023,517,517,true,1533.3,337.2,22.80,25.11,43.19,5631.3,180,29646848,1769658560,nominal,nominal,0,false,2026-11-27T06:49:09Z,I think it's about $100 a day.,"I don't know, but I can't say for sure. It depends on the day and the time of day.","I don't know what the charge is, but I can tell you that it's a pretty good place."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_04,1024,498,498,true,1833.8,271.6,22.77,25.08,43.02,5948.3,180,28557312,1893208236,nominal,nominal,0,false,2026-11-27T06:49:15Z,"Not really. I just need a place to live, and I can get a good deal on the internet.","I need to have a good internet connection, and I want to have a bath.","Not really, but I do want to have a place to live."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_05,1025,500,500,true,1835.1,272.5,22.83,25.16,42.86,5964.7,180,28672000,1894650036,nominal,nominal,0,false,2026-11-27T06:49:21Z,"You're right, but I can't help but to feel sorry for you. It's not fair.","You're right, but I don't think it's worth it. It's a lot of work, but it's also a good way to get the job done.","Yeah, I know. But it's worth it. It's a good time to take it down."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_06,1026,519,519,true,1573.9,329.8,22.96,25.41,42.93,5697.1,180,29761536,1769658560,nominal,nominal,0,false,2026-11-27T06:49:27Z,I hope so. We'll be back in time.,I hope so. I'll make sure we get back in time.,"Thanks, Bruce. I'll make sure we get there before dark."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_07,1027,506,506,true,1837.4,275.4,22.75,25.06,43.07,5946.6,180,29016064,1872826564,nominal,nominal,0,false,2026-11-27T06:49:33Z,Sure thing! Let's grab a bite to go.,Sure! I'll be in the theater. Let me know if you want to come with me.,Sure! I'd love to. Let's grab a drink and then we can talk about anything you like.
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_08,1028,509,509,true,1829.4,278.2,22.85,25.20,42.80,5965.4,180,29188096,1877151954,nominal,nominal,0,false,2026-11-27T06:49:39Z,Turn left at the traffic light. That's the one.,Thanks! I'll be on my way. See you in a bit.,"Turn left at the light, then the second light is the end. You're good to go."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,512,b512_09,1029,527,527,true,1587.1,332.1,22.92,26.85,39.91,6021.6,180,30220288,1769658560,nominal,nominal,0,false,2026-11-27T06:49:45Z,"Sure! Here are some popular and gentle cleansing milk bottles: 
+
+- **Aloe Vera** (also known as ""Vegan"" or ""Vegan"" - a plant that grows in the same family as the Aloe Vera, but with a bit of a twist. It has a bit of","Sure! For a bottle of cleansing milk, I recommend the **Bath & Body Lotion. It’s a gentle, mild formula with a hint of vanilla and a hint of vanilla. It’s a bit on the heavy side, but it’s very good for your skin and it's very popular","Sure! When you buy a bottle of cleansing milk, you're not just buying a bottle, you're buying a bottle of cleaning milk. It's a way to get your daily dose of good things."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_00,1030,1037,1037,true,3113.0,333.1,23.75,26.07,41.41,7387.4,180,59465728,1774901548,nominal,nominal,0,true,2026-11-27T06:50:22Z,"</think>
+
+I'm glad to hear that! I'm looking forward to your career planning and the other courses you have taken.",I think it's a good idea. But I'm not sure if I can do it.,"I think I should study in a college with a computer science degree. It's a good degree, and it's very useful."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_01,1031,1024,1024,true,3312.8,309.1,23.81,26.15,41.08,7621.1,180,58720256,1885395148,nominal,nominal,0,true,2026-11-27T06:50:30Z,"</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so what's the plan?"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_02,1032,1031,1031,true,3085.6,334.1,27.25,30.62,36.07,7992.7,180,59121664,1774901524,nominal,nominal,0,true,2026-11-27T06:50:38Z,"</think>
+
+</think>
+
+Okay, so we can go to the bookshop. I'm really looking forward to it.","</think>
+
+Okay, so we can go to the bookshop. Let's go!","</think>
+
+Okay, so let's go. I'm all set."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_03,1033,1043,1043,true,3122.1,334.1,27.02,29.90,36.48,7974.4,180,59809792,1774904568,nominal,nominal,0,true,2026-11-27T06:50:46Z,"</think>
+
+I know. It's just the way it is.","</think>
+
+I'm sorry, but I don't have a good time here.","</think>
+
+You're not alone. I'm here for you."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_04,1034,1036,1036,true,3101.8,334.0,27.13,29.72,36.41,7963.7,180,59408384,1774904568,nominal,nominal,0,true,2026-11-27T06:50:54Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm here for you. Let's just have a good time.","</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm ready to take the scholarship. Let's go for it!"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_05,1035,1030,1030,true,3094.1,332.9,27.09,30.06,36.41,7955.1,180,59064320,1774904568,nominal,nominal,0,true,2026-11-27T06:51:02Z,"</think>
+
+</think>
+
+</think>
+
+Okay, so you're in good hands. I'll be there for you.","</think>
+
+</think>
+
+Okay, so I'll take it.","</think>
+
+</think>
+
+Okay, let's get it going."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_06,1036,1022,1022,true,3346.5,305.4,27.20,30.47,36.03,8259.4,180,58605568,1906251968,nominal,nominal,0,true,2026-11-27T06:51:10Z,"</think>
+
+</think>
+
+Okay, so what's your name?","</think>
+
+</think>
+
+Okay, so I'm here for the sports meeting. Let me know if you want to join the team.","</think>
+
+</think>
+
+Okay, so what's your name?"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_07,1037,1026,1026,true,3002.8,341.7,27.26,30.44,36.30,7878.4,180,58834944,1774901504,nominal,nominal,0,true,2026-11-27T06:51:18Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, just let me know if you need any help with anything.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, let me know what you want to do with the numbers.","</think>
+
+</think>
+
+Okay, let's go through it together."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_08,1038,1030,1030,true,3099.2,332.3,27.35,30.29,36.19,7989.9,180,59064320,1774905592,nominal,nominal,0,true,2026-11-27T06:51:26Z,"</think>
+
+Okay, I'm going to be taking your application for a job. Let me know if you need anything else.","</think>
+
+Okay, I see. Let me know when you need to get the ticket.","</think>
+
+Okay, I'll take it. But you need to be ready to be in the air."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,1024,b1024_09,1039,1014,1014,true,3330.6,304.4,27.38,30.19,35.97,8252.0,180,58146816,1861687500,nominal,nominal,0,true,2026-11-27T06:51:35Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+I know you are the best person I've ever known.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_00,1040,2034,2034,true,6505.3,312.7,29.11,32.74,33.23,11831.6,180,116637696,1963243724,nominal,nominal,0,true,2026-11-27T06:52:17Z,"</think>
+
+Okay, but you can't buy insurance from the company. You can't get the full coverage.","</think>
+
+Okay, I'll take it.","</think>
+
+Okay, so you have a flat tire, right?"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_01,1041,2058,2058,true,6264.1,328.5,29.19,32.64,33.80,11501.0,180,118013952,1834154220,nominal,nominal,0,true,2026-11-27T06:52:28Z,"Okay, I'll be on the other side. Let me know you.","</think>
+
+</think>
+
+Okay, I think I can be the one to take you to the bar.","Okay, I'll be with you."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_02,1042,2054,2054,true,6252.6,328.5,29.60,33.82,33.28,11570.8,180,117784576,1834152172,nominal,nominal,0,true,2026-11-27T06:52:40Z,"Okay, so that's a good choice.","Okay, I'll take that.","</think>
+
+Okay, I can do that."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_03,1043,2023,2023,true,6495.0,311.5,29.16,33.15,33.60,11763.4,180,116006912,1931096268,nominal,nominal,0,true,2026-11-27T06:52:52Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so much better. Let's go ahead.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I think it's a good thing. Let me know if you want to try it.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so you're here for the semester?"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_04,1044,2071,2071,true,6264.2,330.6,28.97,32.56,33.95,11477.5,180,118759424,1834152172,nominal,nominal,0,true,2026-11-27T06:53:03Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_05,1045,2034,2034,true,6639.7,306.3,28.65,32.25,34.11,11828.8,180,116637696,1963241676,nominal,nominal,0,true,2026-11-27T06:53:15Z,"</think>
+
+</think>
+
+Okay, I think I am.","</think>
+
+</think>
+
+Okay, I'm not. I'm just here to see you.","</think>
+
+</think>
+
+</think>
+
+Okay, I don't like it. I think it's the best thing to do."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_06,1046,2045,2045,true,6801.9,300.7,29.33,34.18,32.67,12218.9,180,117268480,1940271296,nominal,nominal,0,false,2026-11-27T06:53:28Z,"Okay, so, I will be there in twenty minutes. We'll get the order and then you can come and get it done.","Okay, so. What's the cost of the pizza?","Okay, so, I think that's the best way to go."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_07,1047,2023,2023,true,7040.0,287.4,28.88,32.55,33.82,12274.0,180,116006912,1931096268,nominal,nominal,0,true,2026-11-27T06:53:40Z,"</think>
+
+Okay, let's try the game. Let's play.","</think>
+
+Okay, you're a good one. Let's go to the movie.","</think>
+
+Okay, I'm going to take it."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_08,1048,2035,2035,true,7044.8,288.9,28.98,33.52,33.83,12277.6,180,116695040,1964273868,nominal,nominal,0,true,2026-11-27T06:53:52Z,"Okay, I see. But I'm going to the store, and I'll be back in a few hours.","Okay, I'll see you in a while. Have a good time.","</think>
+
+Okay, I see."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,2048,b2048_09,1049,2036,2036,true,7139.0,285.2,28.76,32.59,34.07,12333.7,180,116752384,1970729164,nominal,nominal,0,true,2026-11-27T06:54:05Z,"</think>
+
+Okay, but you need to be more specific.","</think>
+
+Okay, I can. But you need to be careful with it. It's a good way to go.","</think>
+
+Okay, I'll hold it for you."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_00,1050,4082,4082,true,13406.9,304.5,31.78,36.91,30.37,19234.8,180,234078208,2078345352,nominal,nominal,0,true,2026-11-27T06:54:54Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm going to the cinema. Let's go to the cinema.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so?","</think>
+
+Okay, let's go to the cinema. Let's go to the cinema."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_01,1051,4084,4084,true,13388.3,305.0,31.45,36.82,30.96,19106.0,180,234192896,2079590544,nominal,nominal,0,true,2026-11-27T06:55:14Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_02,1052,4087,4087,true,14163.9,288.6,31.66,35.93,29.39,20186.9,180,234364928,2083948700,nominal,nominal,0,true,2026-11-27T06:55:34Z,"</think>
+
+</think>
+
+Okay, I'm gonna to the movies. Let's go to the movies.","</think>
+
+</think>
+
+</think>
+
+Okay, but I can't go out in the afternoon.","</think>
+
+</think>
+
+Okay, but I'm not sure if it's the best one. But it's a good one."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_03,1053,4110,4110,true,14447.7,284.5,30.95,35.09,31.61,20047.0,180,235683840,1949518072,nominal,nominal,0,true,2026-11-27T06:55:54Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm fine with that. Let's go ahead with the rest of the day.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm here to get a good job. Let's go to the job."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_04,1054,4120,4120,true,14611.4,282.0,31.14,35.60,31.42,20245.4,180,236257280,1949518072,nominal,nominal,0,true,2026-11-27T06:56:15Z,"</think>
+
+</think>
+
+Okay, I'm good. I'm going to be here for the start. Let's go ahead.","</think>
+
+Okay, I'm just going to the same place. Let's go to the store.","</think>
+
+Okay, I'm not here for the job. Let me know the right one."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_05,1055,4105,4105,true,14699.6,279.3,30.83,34.93,31.69,20284.2,180,235397120,1949518072,nominal,nominal,0,true,2026-11-27T06:56:35Z,"</think>
+
+Okay, I'm going to the market. Let's go to the market and the best of the best tea.","Okay, so. Let's go with me.","Okay, but I think it's a bit more than a bit more. Let me know you're a good one."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_06,1056,4085,4085,true,15156.6,269.5,32.52,37.85,28.85,21292.4,180,234250240,2082048148,nominal,nominal,0,true,2026-11-27T06:56:56Z,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so, I'm not. Let's go to the market, and I think you're a good friend.","</think>
+
+</think>
+
+</think>
+
+Okay, I'm a bit busy. I'm going to the library and then the rest of the afternoon.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>"
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_07,1057,4094,4094,true,15249.0,268.5,30.93,34.93,31.57,20856.0,180,234766336,2050476180,nominal,nominal,0,true,2026-11-27T06:57:18Z,"</think>
+
+Okay, I'm in the same situation. Let's see you on a different way.","Okay, I think you're right. Let's go ahead and see.","Okay, I think it's a good time. Let me know you're a good, and I'm so happy to see you."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_08,1058,4102,4102,true,15060.0,272.4,30.91,34.39,31.80,20625.8,180,235225088,1949518072,nominal,nominal,0,true,2026-11-27T06:57:38Z,"</think>
+
+</think>
+
+</think>
+
+Okay, I see. Let's go to the cinema.","</think>
+
+</think>
+
+</think>
+
+Okay, I'm gonna to the movie. Let's see it through.","</think>
+
+</think>
+
+</think>
+
+Okay, I'm going to the store. Let's go to the store and see what's in the way."
+Qwen3-1.7B-4bit,GQA-4-distilled,sequential,4096,b4096_09,1059,4111,4111,true,15001.7,274.0,31.21,34.63,31.56,20610.8,180,235741184,1949518072,nominal,nominal,0,true,2026-11-27T06:57:59Z,"</think>
+
+</think>
+
+Okay, I'm in for you. Let me know it's a good time.","</think>
+
+</think>
+
+Okay, I'll do that.","</think>
+
+</think>
+
+Okay, I'll get that. But I'll be there at the end."
