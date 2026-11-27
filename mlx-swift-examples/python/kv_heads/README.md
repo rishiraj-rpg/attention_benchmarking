@@ -16,6 +16,7 @@ requantize, group 64 / 4 bit), no retraining. GQA-8 = stock checkpoint (bypass).
 | `nll_breakdown.py` | per-token NLL: where perplexity differences between GQA-8 and distilled GQA-4 come from |
 | `eval_quality.py` | quality on the test workload: reference-reply PPL, KL/top-1 vs GQA-8 per bucket, app-style replies, `</think>` leaks |
 | `distill_long.py` | step 3b: long-context LoRA distillation (app-format 512-4096-token threads, KL on last 128 + reply positions) |
+| `export.py` | export a reduced-KV model as a standalone MLX folder (for the iPhone app) + bit-exact check vs the evaluated model |
 | `bench.py` | step 4: Mac speed/memory benchmark, GQA-8 vs reduced config interleaved per thread (same per-run procedure/CSV as bench_mac.py) |
 | `sdpa_micro.py` | decode-step attention kernel time vs KV heads |
 | `decode_ab.py` | interleaved real-model decode timing GQA-8 vs GQA-4 |

@@ -191,3 +191,8 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 
 ## 2026-11-27: Experiment closed
 - Decision: stop at GQA-4. GQA-2 / MQA-1 are not pursued: <0.5 ms/token extra kernel gain, at most ~170 MB more KV saved, ~7-8 h each, worse expected quality. Final write-up: `SUMMARY.md`.
+
+## 2026-11-27: iPhone prep, step 1: export GQA-4 as a standalone model folder (`export/2026-11-27T111821`)
+- `export.py` copies the stock snapshot, replaces 336 tensors (q/k/v/o weight/scales/biases × 28 layers) with the final long-distilled weights, and sets `num_key_value_heads: 4`. Output: `models/kv_heads/export/Qwen3-1.7B-4bit-GQA4-distilled/` (907 MB on disk, ~25 MB smaller than stock; gitignored).
+- Check: the folder loads with stock `mlx_lm.load` and our `load_own.load` (n_kv_heads 4). Last-position logits are **bit-identical** (diff 0) to the evaluated model on 5 test threads (131–4082 tokens). Greedy replies are fluent with no `<think>` leak.
+- Plan for the app: an additive "Weights" picker labelled **GQA-8** (stock download, default) / **GQA-4 (distilled)** (bundled folder). The Stock/Own and attention-method pickers stay unchanged. `OwnQwen3.swift` reads `num_key_value_heads` from config.json, so it needs no change.
