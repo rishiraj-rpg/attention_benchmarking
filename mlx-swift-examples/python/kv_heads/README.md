@@ -15,7 +15,7 @@ requantize, group 64 / 4 bit), no retraining. GQA-8 = stock checkpoint (bypass).
 | `distill_lora.py` | step 3: LoRA (q/k/v/o) distillation toward GQA-8, KL loss; `--trial` for timing; use `--grad-checkpoint --chunk 256` on 8 GB |
 | `nll_breakdown.py` | per-token NLL: where perplexity differences between GQA-8 and distilled GQA-4 come from |
 | `eval_quality.py` | quality on the test workload: reference-reply PPL, KL/top-1 vs GQA-8 per bucket, app-style replies, `</think>` leaks |
-| `bench.py` | step 4: Mac speed/memory sweep, GQA-8 then reduced config (same procedure/CSV as bench_mac.py) |
+| `bench.py` | step 4: Mac speed/memory benchmark, GQA-8 vs reduced config interleaved per thread (same per-run procedure/CSV as bench_mac.py) |
 | `sdpa_micro.py` | decode-step attention kernel time vs KV heads |
 | `decode_ab.py` | interleaved real-model decode timing GQA-8 vs GQA-4 |
 

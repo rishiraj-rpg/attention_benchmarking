@@ -115,3 +115,23 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 
 - **Real but small decode gain at long context.** Halving KV heads saves ~4-5 ms of ~36 ms per token at 4096. Weight reads (~1 GB) dominate the rest. Going to MQA-1 would barely help further: kernel 6.6 → 6.2 ms.
 - **Method lesson:** for A/B speed comparisons, materialise weights first and interleave configs per thread. Sequential sweeps drift by ~10% on this Mac.
+
+## 2026-11-27: Step 4 rerun, interleaved A/B benchmark (`bench_mac/*/2026-11-27T020624/`, `comparison/2026-11-27T022738/`)
+- `bench.py` was changed: weights of both configs are materialised before timing, and each thread runs both configs back to back in alternating order.
+
+| Bucket | ITL p50 ms | Decode tok/s | TTFT ms | Total 3 replies ms | KV MB | Peak MB |
+|---|---|---|---|---|---|---|
+| 128 | 22.8 → 22.1 (-3.0%) | 43.2 → 44.6 (+3.3%) | 598 → 576 (-3.6%) | 4695 → 4546 (-3.2%) | 15.1 → 7.5 | 1383 → 1361 |
+| 256 | 23.1 → 22.3 (-3.4%) | 42.5 → 44.2 (+4.1%) | 967 → 931 (-3.7%) | 5131 → 4937 (-3.8%) | 29.0 → 14.5 | 1585 → 1555 |
+| 512 | 23.7 → 22.7 (-4.3%) | 41.1 → 43.1 (+5.0%) | 1889 → 1828 (-3.2%) | 6201 → 5934 (-4.3%) | 58.4 → 29.2 | 1920 → 1873 |
+| 1024 | 25.2 → 23.6 (-6.2%) | 38.8 → 41.4 (+6.8%) | 3228 → 3097 (-4.1%) | 7799 → 7373 (-5.5%) | 118 → 59 | 1856 → 1775 |
+| 2048 | 28.2 → 25.5 (-9.6%) | 34.5 → 38.2 (+10.7%) | 6728 → 6463 (-3.9%) | 11880 → 11080 (-6.8%) | 233 → 117 | 2065 → 1936 |
+| 4096 | 32.1 → 27.9 (-13.3%) | 28.8 → 34.9 (+21.0%) | 14400 → 13530 (-6.1%) | 20190 → 18520 (-8.3%) | 470 → 235 | 2240 → 2000 |
+
+- **Halving KV heads gives:**
+  - -50% KV memory.
+  - Up to -13% ITL / +21% decode tok/s and -8% total reply time at 4096 tokens.
+  - Only -3-4% at ≤512 tokens.
+  - -240 MB peak memory at 4096.
+- Decode stays dominated by ~1 GB of 4-bit weight reads. MQA-1 would add little speed (kernel 6.6 → 6.2 ms).
+- **Trade-off today:** the context lengths where GQA-4 is clearly faster (≥2048) are exactly where distilled GQA-4's quality fails. Long-context distillation would be needed to make the speed gain usable.
