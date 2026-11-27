@@ -47,6 +47,8 @@ class LLMEvaluator {
 
     /// Which Qwen3 code runs: our copy `OwnQwen3Model` (default) or stock MLXLLM `Qwen3Model`.
     var modelImpl = ModelImpl.owned
+    /// Which checkpoint loads: stock GQA-8 (downloaded) or the GQA-4 distilled export (bundled).
+    var weights = ModelWeights.gqa8
     /// Class name of the loaded model, shown in the UI and written to the benchmark CSV.
     var modelClass = ""
 
@@ -96,13 +98,19 @@ class LLMEvaluator {
         return false
     }
 
-    /// Short model name extracted from the full model ID.
+    /// Short model name (CSV `model` column, file names): the loaded weights, else the selected ones.
     private var modelName: String {
-        modelConfiguration.name.components(separatedBy: "/").last ?? modelConfiguration.name
+        switch loadedWeights ?? weights {
+        case .gqa8:
+            modelConfiguration.name.components(separatedBy: "/").last ?? modelConfiguration.name
+        case .gqa4Distilled:
+            ModelWeights.gqa4FolderName
+        }
     }
 
-    /// Implementation of the currently loaded model (nil when nothing is loaded).
+    /// Implementation and weights of the currently loaded model (nil when nothing is loaded).
     private var loadedImpl: ModelImpl?
+    private var loadedWeights: ModelWeights?
 
     /// Load and return the model selected in `modelImpl`. Can be called multiple times; subsequent
     /// calls return the cached model, or reload if the selected implementation changed.
@@ -121,10 +129,11 @@ class LLMEvaluator {
                 try await Task.sleep(for: .milliseconds(100))
 
             case .loaded(let modelContainer):
-                if loadedImpl == impl { return modelContainer }
-                // Other implementation requested: drop this model first (one model in memory)
+                if loadedImpl == impl && loadedWeights == weights { return modelContainer }
+                // Other implementation or weights requested: drop this model first (one model in memory)
                 loadState = .idle
                 loadedImpl = nil
+                loadedWeights = nil
                 Memory.clearCache()
             }
         }
@@ -132,38 +141,45 @@ class LLMEvaluator {
 
     private func performLoad(impl: ModelImpl) async throws -> ModelContainer {
         loadState = .loading
-        modelInfo = "Downloading \(modelName)..."
-        downloadProgress = 0.0
+        modelInfo = weights == .gqa8 ? "Downloading \(modelName)..." : "Loading \(modelName)..."
+        downloadProgress = weights == .gqa8 ? 0.0 : nil
 
         Memory.cacheLimit = 20 * 1024 * 1024
 
         do {
-            let downloader = #hubDownloader()
+            let modelDirectory: URL
+            let loadingWeights = weights
+            if loadingWeights == .gqa4Distilled {
+                modelDirectory = try ModelWeights.gqa4Directory()
+            } else {
+                let downloader = #hubDownloader()
 
-            let resolved = try await resolve(
-                configuration: modelConfiguration, from: downloader, useLatest: false
-            ) { [weak self] progress in
-                Task { @MainActor in
-                    self?.updateDownloadProgress(progress)
+                let resolved = try await resolve(
+                    configuration: modelConfiguration, from: downloader, useLatest: false
+                ) { [weak self] progress in
+                    Task { @MainActor in
+                        self?.updateDownloadProgress(progress)
+                    }
                 }
-            }
 
-            // Verify the download succeeded by checking for model files
-            let fileManager = FileManager.default
-            let directoryExists = fileManager.fileExists(atPath: resolved.modelDirectory.path)
-            let contents =
-                (try? fileManager.contentsOfDirectory(atPath: resolved.modelDirectory.path)) ?? []
-            let hasSafetensors = contents.contains { $0.hasSuffix(".safetensors") }
+                // Verify the download succeeded by checking for model files
+                let fileManager = FileManager.default
+                let directoryExists = fileManager.fileExists(atPath: resolved.modelDirectory.path)
+                let contents =
+                    (try? fileManager.contentsOfDirectory(atPath: resolved.modelDirectory.path)) ?? []
+                let hasSafetensors = contents.contains { $0.hasSuffix(".safetensors") }
 
-            if !directoryExists || !hasSafetensors {
-                throw NSError(
-                    domain: "LLMEvaluator",
-                    code: -1,
-                    userInfo: [
-                        NSLocalizedDescriptionKey:
-                            "Model download failed. Please check your network connection and try again."
-                    ]
-                )
+                if !directoryExists || !hasSafetensors {
+                    throw NSError(
+                        domain: "LLMEvaluator",
+                        code: -1,
+                        userInfo: [
+                            NSLocalizedDescriptionKey:
+                                "Model download failed. Please check your network connection and try again."
+                        ]
+                    )
+                }
+                modelDirectory = resolved.modelDirectory
             }
 
             modelInfo = "Loading \(modelName)..."
@@ -174,18 +190,23 @@ class LLMEvaluator {
             await impl.register()
 
             let modelContainer = try await LLMModelFactory.shared.loadContainer(
-                from: resolved.modelDirectory,
+                from: modelDirectory,
                 using: #huggingFaceTokenizerLoader())
 
             let numParams = await modelContainer.perform { $0.model.numParameters() }
             let loadedClass = await modelContainer.perform { String(describing: type(of: $0.model)) }
+            let kvHeads = await modelContainer.perform {
+                ($0.model as? KVCacheDimensionProvider)?.kvHeads.first ?? 0
+            }
 
             self.prompt = PresetPrompts.all[0].prompt
             self.modelClass = loadedClass
             self.modelInfo =
-                formatModelInfo(name: modelConfiguration.name, parameters: numParams)
+                "\(loadingWeights.label) (\(kvHeads) KV heads) • "
+                + formatModelInfo(name: modelName, parameters: numParams)
                 + " • \(loadedClass)"
             loadedImpl = impl
+            loadedWeights = loadingWeights
             loadState = .loaded(modelContainer)
             return modelContainer
 
@@ -756,6 +777,53 @@ struct SeededTopPSampler: LogitSampler {
 }
 
 // MARK: - Model implementation (stock vs owned)
+
+/// Which checkpoint the app loads. Labels name the KV-head configuration so it is always clear
+/// which model is being tested (KV-head reduction side experiment, results/kv_heads/SUMMARY.md).
+enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
+    /// Stock mlx-community/Qwen3-1.7B-4bit (8 KV heads), downloaded from the Hub as before.
+    case gqa8
+    /// 4 KV heads, pooled + distilled toward GQA-8; exported by python/kv_heads/export.py and
+    /// bundled with the app as a folder reference named `gqa4FolderName`.
+    case gqa4Distilled
+
+    static let gqa4FolderName = "Qwen3-1.7B-4bit-GQA4-distilled"
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .gqa8: "GQA-8"
+        case .gqa4Distilled: "GQA-4 (distilled)"
+        }
+    }
+
+    /// Bundled GQA-4 model: either a folder `gqa4FolderName` (Xcode folder reference, blue) or its
+    /// files copied flat into the bundle root (Xcode group, yellow). Must contain model.safetensors
+    /// and a config.json with num_key_value_heads 4.
+    static func gqa4Directory() throws -> URL {
+        let candidates = [
+            Bundle.main.url(forResource: gqa4FolderName, withExtension: nil),
+            Bundle.main.resourceURL,
+        ].compactMap { $0 }
+        for url in candidates {
+            let fm = FileManager.default
+            guard fm.fileExists(atPath: url.appending(path: "model.safetensors").path),
+                let data = try? Data(contentsOf: url.appending(path: "config.json")),
+                let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                config["num_key_value_heads"] as? Int == 4
+            else { continue }
+            return url
+        }
+        throw NSError(
+            domain: "LLMEvaluator", code: -3,
+            userInfo: [
+                NSLocalizedDescriptionKey:
+                    "\(gqa4FolderName) is not in the app bundle (tick the LLMEval target for its files "
+                    + "in Xcode; check Build Phases > Copy Bundle Resources)"
+            ])
+    }
+}
 
 /// Which Swift code runs the "qwen3" model type. Both load the same 4-bit checkpoint.
 enum ModelImpl: String, CaseIterable, Identifiable, Sendable {

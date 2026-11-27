@@ -44,8 +44,26 @@ struct ContentView: View {
                 }
             }
 
+            Picker("Weights", selection: $llm.weights) {
+                ForEach(ModelWeights.allCases) { w in
+                    Text(w.label).tag(w)
+                }
+            }
+            .pickerStyle(.segmented)
+            .disabled(llm.running || llm.isLoading)
+            .onChange(of: llm.weights) {
+                // Reload with the selected weights (the previous model is dropped first)
+                Task {
+                    do {
+                        _ = try await llm.load()
+                    } catch {
+                        llm.replyError = "Failed: \(error)"
+                    }
+                }
+            }
+
             if !llm.modelInfo.isEmpty {
-                // e.g. "Qwen3-1.7B-4bit • 1.7B parameters • OwnQwen3Model"
+                // e.g. "GQA-8 (8 KV heads) • Qwen3-1.7B-4bit • 1.7B parameters • OwnQwen3Model"
                 Text(llm.modelInfo)
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)

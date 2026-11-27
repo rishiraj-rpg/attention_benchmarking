@@ -196,3 +196,12 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 - `export.py` copies the stock snapshot, replaces 336 tensors (q/k/v/o weight/scales/biases × 28 layers) with the final long-distilled weights, and sets `num_key_value_heads: 4`. Output: `models/kv_heads/export/Qwen3-1.7B-4bit-GQA4-distilled/` (907 MB on disk, ~25 MB smaller than stock; gitignored).
 - Check: the folder loads with stock `mlx_lm.load` and our `load_own.load` (n_kv_heads 4). Last-position logits are **bit-identical** (diff 0) to the evaluated model on 5 test threads (131–4082 tokens). Greedy replies are fluent with no `<think>` leak.
 - Plan for the app: an additive "Weights" picker labelled **GQA-8** (stock download, default) / **GQA-4 (distilled)** (bundled folder). The Stock/Own and attention-method pickers stay unchanged. `OwnQwen3.swift` reads `num_key_value_heads` from config.json, so it needs no change.
+
+## 2026-11-27: iPhone prep, step 2: app Weights picker (not yet built)
+- `LLMEvaluator.swift`: new `ModelWeights` enum, **GQA-8** (default; stock Hub download, unchanged path) / **GQA-4 (distilled)** (loads the bundled folder `Qwen3-1.7B-4bit-GQA4-distilled`, no download). Switching weights drops the loaded model first, so one model is in memory at a time.
+- The model info line shows e.g. `GQA-4 (distilled) (4 KV heads) • Qwen3-1.7B-4bit-GQA4-distilled • … • OwnQwen3Model`. The KV-head count is read from the loaded model.
+- The benchmark CSV `model` column and file name use the loaded weights' name (`Qwen3-1.7B-4bit` / `Qwen3-1.7B-4bit-GQA4-distilled`). CSV columns are unchanged.
+- `ContentView.swift`: a segmented "Weights" picker under "Model code". The Attention and Model-code pickers and `OwnQwen3.swift` are unchanged.
+- To bundle: add `models/kv_heads/export/Qwen3-1.7B-4bit-GQA4-distilled` to the LLMEval target in Xcode as a folder reference (manual step; pbxproj is not edited from the command line).
+- Bundling as done in Xcode: Xcode copied the folder to the repo root (`/Qwen3-1.7B-4bit-GQA4-distilled/`, now gitignored) as a yellow group, with its 9 files in LLMEval > Copy Bundle Resources. So the files land flat in the bundle root. `ModelWeights.gqa4Directory()` accepts either a bundled subfolder or the flat bundle root, provided config.json has num_key_value_heads 4.
+- iPhone benchmark plan: Own copy + Baseline attention. Run GQA-8, then GQA-4 (distilled), optionally GQA-8 again as a drift check (~1.5 h per run). Compare with `compare_runs.py`.

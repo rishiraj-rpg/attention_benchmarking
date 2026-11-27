@@ -101,3 +101,4 @@ python/.venv/
 
 # KV-head experiment: converted/trained weights (large, regenerable)
 models/kv_heads/
+/Qwen3-1.7B-4bit-GQA4-distilled/
