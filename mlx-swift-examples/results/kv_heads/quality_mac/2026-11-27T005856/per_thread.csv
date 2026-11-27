@@ -1,0 +1,957 @@
+config,bucket,thread_id,prompt_tokens,ref_tokens,ref_nll_sum,ref_nll_per_token,kl_vs_gqa8,top1_vs_gqa8,think_leaked,distinct2,f1_vs_ref_mean,kv_bytes,reply1,reply2,reply3
+GQA-8,128,b128_00,131,8,89.76045227050781,11.220056533813477,0.0,1.0,False,0.8148148148148148,0.04761904761904762,15024128,"Yeah, but he's also got a lot on his plate now.","Yeah, but he's got a lot of stuff to regret now.","Yeah, but he still feels bad about it."
+GQA-4 distilled,128,b128_00,131,8,54.88896942138672,6.86112117767334,1.3486896753311157,0.625,False,0.631578947368421,0.0,7512064,"Yeah, but he's a good guy.","Yeah, but he's got a good heart.","Okay, I get it. He's got a good heart."
+GQA-8,128,b128_01,128,16,60.94844055175781,3.8092775344848633,0.0,1.0,False,0.3888888888888889,0.0,14680064,"Yep, it's on schedule. Enjoy the trip!","Yep, it's on schedule. Enjoy the flight!","Yep, it's on schedule. Enjoy the trip!"
+GQA-4 distilled,128,b128_01,128,16,60.554412841796875,3.7846508026123047,0.6277709007263184,0.75,False,0.7857142857142857,0.13189964157706094,7340032,"Yes, it's on schedule. Let me know if you need anything else.","Okay, I'll check the schedule. Let me see... Yes, the plane is on time. So, I'll be on time.","Okay, I'll check the schedule. Let me check the flight status. It seems like it's on time. I'll let you know as soon as I get the update."
+GQA-8,128,b128_02,127,11,62.54145050048828,5.685586409135298,0.0,1.0,False,0.4166666666666667,0.0,14565376,"Sure, no problem. Let me check it for you.","Sure, no problem. Let me check it for you.","Sure, no problem. Let me check that for you."
+GQA-4 distilled,128,b128_02,127,11,48.398162841796875,4.3998329856178975,0.5844552516937256,0.7272727489471436,False,0.7058823529411765,0.04301075268817204,7282688,"Sure, no problem. I'll be right back.","Sure, no problem. I'll be back in a second. Have a great time! 😄
+
+(With a smile and a wave, the message is sent.)","Sure, no problem. I'll be right back."
+GQA-8,128,b128_03,130,17,131.95228576660156,7.761899162741268,0.0,1.0,False,0.7317073170731707,0.0,14909440,"Sure, I can help with that. Let me know how you'd like to go.","No, I'm pretty good at it. Let me know if you need anything else!","Sure, I can help with that. Let me know how you want me to guide you."
+GQA-4 distilled,128,b128_03,130,17,74.17962646484375,4.363507439108456,1.026665210723877,0.5882353186607361,False,0.8333333333333334,0.05333333333333334,7454720,"I'm not sure, but I can help you with anything else.","I'm not sure, but I can try. Let me know if you need anything else.",I'm here to help. Just say the name and I'll be right there.
+GQA-8,128,b128_04,136,16,80.59725952148438,5.037328720092773,0.0,1.0,False,0.9555555555555556,0.06984126984126986,15597568,"Oh, that's no wonder. He's a great teacher. Let me know if you need help with anything!","Oh, I'm sorry to hear that. Any chance you could take his class next time?","Oh, that's no fun. Let's see if I can find a way to make this work."
+GQA-4 distilled,128,b128_04,136,16,49.697296142578125,3.106081008911133,0.9077879786491394,0.5625,False,0.926829268292683,0.04714640198511166,7798784,That's okay. I'll be sure to take his class. He's a great teacher.,That's not a problem. I'm sure you can do it. You've got this.,That's okay. I'll make sure to mention it to him. Let me know if you need anything else.
+GQA-8,128,b128_05,137,15,75.04415130615234,5.002943420410157,0.0,1.0,False,0.6666666666666666,0.2518518518518518,15712256,"Thanks, man! I'll try to take it easy.",Thanks! I'll try my best. 🚗,Thanks! I'll try my best. 😊
+GQA-4 distilled,128,b128_05,137,15,43.425254821777344,2.8950169881184897,0.9023690223693848,0.6666666865348816,False,0.9772727272727273,0.09393939393939395,7856128,"Thanks, but I can't do much work. I need to be with the kids.","Thanks, man. I'll be fine. I'll be done by noon.","You're a great friend, Helen. I'll make sure to finish this work and not let anything get in the way of your progress."
+GQA-8,128,b128_06,132,19,139.2031707763672,7.326482672440378,0.0,1.0,False,0.5909090909090909,0.25252525252525254,15138816,Sure thing! Want me to change it for you?,Sure thing! Turn it off for me.,Sure thing! Want me to change it for you?
+GQA-4 distilled,128,b128_06,132,19,93.4926986694336,4.920668351022821,2.041023015975952,0.3684210479259491,False,0.7560975609756098,0.22252944188428062,7569408,"Okay, I see. Let's just say it. You're welcome to come back later.","Okay, I see. I'll just have to change the channel. Let me check the menu.","Okay, I see. Let's just say it's time to change the channel. I'll make it quick."
+GQA-8,128,b128_07,136,17,89.96279907226562,5.291929357192096,0.0,1.0,False,0.3333333333333333,0.0,15597568,You're welcome! Let me know if you need anything else. 🎒,You're welcome! Let me know if you need anything else. 😊,You're welcome! Let me know if you need anything else. 😊
+GQA-4 distilled,128,b128_07,136,17,65.39337158203125,3.8466689165900734,1.0774693489074707,0.7058823704719543,False,0.39285714285714285,0.0,7798784,You're welcome! Let me know if you need anything else! 😊,You're very welcome! Let me know if you need anything else. 😊,You're welcome! Let me know if you need anything else. 😊
+GQA-8,128,b128_08,137,11,47.302345275878906,4.300213206898082,0.0,1.0,False,0.6875,0.14097007223942207,15712256,"Oh, okay. Do you know where she could get some art supplies?","Oh, okay. Do you know where she can find a good paint set?","Oh, okay. Do you mean like art supplies for her?"
+GQA-4 distilled,128,b128_08,137,11,29.399084091186523,2.672644008289684,0.8557125926017761,0.6363636255264282,False,0.8133333333333334,0.0,7856128,"Okay, I'll just say. I'm not going to lie to you. I'm not going to buy art. I'm just here to say that I'm not going to buy anything.","Okay, I'll help you. Let me know when you're ready to buy.","Okay, so you're not the only one who likes art. But I can help you find a place to buy art supplies. Do you want to go to the store or do you prefer to buy online?"
+GQA-8,128,b128_09,126,10,131.7497100830078,13.174971008300782,0.0,1.0,False,0.55,0.1365079365079365,14450688,Sure thing! I'm game. See you there! 🎶✨,Sure thing! I'd love to. See you then! 🎶💃,Sure thing! I'd love to. See you then!
+GQA-4 distilled,128,b128_09,126,10,60.23833465576172,6.023833465576172,0.9613149762153625,0.6000000238418579,False,0.7368421052631579,0.10144574398960364,7225344,"Sure, no problem! I'll be there. Let's meet at 6:00. See you there! �
+
+P.S. Bring a few drinks!","Sure, no problem. I'm gonna be in a meeting. See you later! 😄","Sure, no problem! I'll be there. See you later! 😊"
+GQA-8,256,b256_00,231,27,112.27798461914062,4.158443874782986,0.0,1.0,False,0.675,0.3956989247311828,26492928,"Yes, I published a paper in the Journal of Marketing.","Yes, I published a research paper on consumer behavior in the field of retail.","Yes, I published a paper in the journal ""Journal of Business Research"" on customer satisfaction in the retail industry."
+GQA-4 distilled,256,b256_00,231,27,87.92826080322266,3.2566022519712097,1.0909174680709839,0.7037037014961243,True,0.717391304347826,0.35597135597135593,13246464,"</think>
+
+Yes, I have published two books and a paper on the topic of ""Agricultural Technology"" in 2018.","</think>
+
+Yes, I have published two articles in the journal ""Frontline Journal of Business and Technology.","</think>
+
+Yes, I have published several articles in the Journal of Marketing and Business Strategy."
+GQA-8,256,b256_01,251,11,83.77120971679688,7.615564519708807,0.0,1.0,False,0.7692307692307693,0.11379142300194933,28786688,"You could ask Jill, but maybe you can find someone else.","You could ask her, but maybe you'll need a replacement.",You could ask her. She might be willing.
+GQA-4 distilled,256,b256_01,251,11,52.008155822753906,4.7280141657049,1.3478378057479858,0.4545454680919647,False,0.9230769230769231,0.0,14393344,You're welcome! I'll be there. Let's see if we can get a babysitter.,You're welcome! Let's make it work.,You're welcome! Let me know if you need anything else.
+GQA-8,256,b256_02,264,4,37.74351501464844,9.43587875366211,0.0,1.0,False,0.4375,0.0,30277632,I want it in a deep blue.,I want it in blue.,I want it in a deep blue.
+GQA-4 distilled,256,b256_02,264,4,28.953393936157227,7.238348484039307,1.8921189308166504,0.25,False,0.75,0.0,15138816,I like it. It's a nice shade.,"Oh, I think you might like this shade. It's a nice shade.",I like it. It's got a nice waist and a cute neckline.
+GQA-8,256,b256_03,252,8,36.47803497314453,4.559754371643066,0.0,1.0,False,0.3333333333333333,0.0,28901376,"Thanks, Dr. Ford. I'll take it easy for a while.","Thanks, Dr. Ford. I'll take it easy for a while.","Thanks, Dr. Ford. I'll take it easy for a while."
+GQA-4 distilled,256,b256_03,252,8,22.321699142456055,2.790212392807007,1.4940053224563599,0.75,False,0.6086956521739131,0.0,14450688,"Thanks, but I'm fine. I've been taking it easy.","Thanks, but I'm fine. Just a little tired.","Thanks, but I'm fine. I'm just a little tired."
+GQA-8,256,b256_04,244,8,71.98670959472656,8.99833869934082,0.0,1.0,False,0.5714285714285714,0.0,27983872,"You better hurry up, Dave!","You better come back quick, Dave!","You better come back quick, Dave!"
+GQA-4 distilled,256,b256_04,244,8,53.419471740722656,6.677433967590332,1.136099100112915,0.5,False,0.7619047619047619,0.11616161616161617,13991936,Thanks for the chat. See you soon.,"Okay, I'll see you later. Have a good day.",Thanks for the chat. Talk to you soon.
+GQA-8,256,b256_05,254,7,52.1646614074707,7.452094486781529,0.0,1.0,False,0.3333333333333333,0.0,29130752,That's the one! 🎨✨,That's the one! 🎉✨,That's the one! 🎨✨
+GQA-4 distilled,256,b256_05,254,7,36.570472717285156,5.2243532453264505,1.4585767984390259,0.4285714626312256,False,0.8461538461538461,0.044444444444444446,14565376,I love it! It's the best one I've ever had.,You're so lucky!,You're so lucky!
+GQA-8,256,b256_06,260,18,154.87786865234375,8.60432603624132,0.0,1.0,False,0.4827586206896552,0.08119658119658119,29818880,"No worries, I'm here to help. Let's talk about it.","No worries, I'm here for you. Let's talk about it this afternoon.","No worries, I'm here to help. Let's talk about it."
+GQA-4 distilled,256,b256_06,260,18,101.11136627197266,5.617298126220703,1.4210911989212036,0.6111111044883728,False,0.7142857142857143,0.07231040564373897,14909440,"Thanks, but I don't think it's that bad. We'll figure it out together.",I know you're not alone in this. We're here for you.,"Thanks, but I don't think it's that bad. We can figure it out together."
+GQA-8,256,b256_07,263,11,89.90353393554688,8.17304853959517,0.0,1.0,False,0.96,0.1111111111111111,30162944,"Ah, the one that's been bothering you all week. You'll feel better once we fix it.",You need to see a dentist.,You're going to need a dentist.
+GQA-4 distilled,256,b256_07,263,11,67.82557678222656,6.16596152565696,0.7044110298156738,0.4545454680919647,False,1.0,0.09722222222222221,15081472,"Ah, that's no good. You need to see a dentist.",That's the one with the toothache. Let me know if you want me to fix it.,I'll be there in a moment.
+GQA-8,256,b256_08,278,25,128.3892822265625,5.1355712890625,0.0,1.0,False,1.0,0.1132716049382716,31883264,You’ll love the master bath too. Let’s go there.,You're welcome! Let's see what else we can find.,Let's grab some dinner after this.
+GQA-4 distilled,256,b256_08,278,25,74.7215576171875,2.9888623046875,0.8146548271179199,0.6399999856948853,False,0.7391304347826086,0.18123973727422005,15941632,I love the way the light comes in through the windows.,I love the light and the sunlight!,Thanks! I love that you love the light.
+GQA-8,256,b256_09,233,45,260.5406188964844,5.789791531032986,0.0,1.0,False,0.6545454545454545,0.18921322452395897,26722304,"I try to write every day, but sometimes I'm busy. Let me know if you want me to write something for you!","I try to post a few times a week. Sometimes I'm busy, but I try to keep it regular.","I try to write every other day. Sometimes I'm busy, but I try to keep it up."
+GQA-4 distilled,256,b256_09,233,45,166.1339874267578,3.691866387261285,0.6886740326881409,0.7333333492279053,False,0.8571428571428571,0.2968787557662443,13361152,I write a few times a week. I like to blog about my life and thoughts.,"I write a blog on the weekend, and I do a post every week.","I usually write a post a week, but I try to write more often. I like to learn more about different topics."
+GQA-8,512,b512_00,522,52,333.6439208984375,6.416229248046875,0.0,1.0,False,0.6521739130434783,0.12520678246484698,59867136,"Yeah, she'll point out every little mistake I make. I can't even wear shoes without her criticizing me.","Yeah, she'll point out every little mistake I make. I can't even put on my shoes without her criticizing me.","Yeah, she'll point out every little mistake I make. Like, I put the salt in the wrong place on the salad. She says it's ""on the plate."" And I thought that was the worst."
+GQA-4 distilled,512,b512_00,522,52,229.50283813476562,4.413516117976262,1.1913973093032837,0.5769230723381042,False,0.918918918918919,0.10545030437503555,29933568,"You're doing a great job, Becky. I can't imagine a time when I wouldn't want to be here.","Yeah, that's the problem. You're not being very good at the job.","Yeah, that's the problem. I just can't do anything right."
+GQA-8,512,b512_01,509,26,147.11390686035156,5.658227186936599,0.0,1.0,False,0.6637931034482759,0.13350635496754218,58376192,"Hmm, that’s a real challenge. Let me think... Maybe a place that’s not too far from the university, but still gives you some time to get up. Maybe a place with some noise so you can be awake? Or maybe a place where you can take a quick nap? I need","Hmm, that’s a good point. Let me think... Maybe a place that's a bit farther, but still close enough. I’ll try to find something that works for both of you.","Hmm, that’s a real challenge. Let me think... Maybe a place that’s not too far from the university, but still allows us to get up early. Maybe something with a good breakfast? 🥤"
+GQA-4 distilled,512,b512_01,509,26,95.64723205566406,3.678739694448618,2.100825548171997,0.5384615659713745,False,0.825,0.11748060854222843,29188096,"Thanks, but I'm not sure about the university. I think it's a good idea.",That’s a relief. I'll be there by 8:00 a.m. Let's meet at the coffee shop.,That's a relief. I'll be there at 8:00 a.m.
+GQA-8,512,b512_02,506,5,45.11699676513672,9.023399353027344,0.0,1.0,False,0.5957446808510638,0.0,58032128,"Sure, no problem. Just let me know your preferred time for check-in and I'll book it for you.",Sure thing! Just let me know your preferences and I’ll book it for you.,Sure thing! Just let me know your preferred breakfast option and I'll book it for you.
+GQA-4 distilled,512,b512_02,506,5,46.015655517578125,9.203131103515625,1.4060863256454468,0.4000000059604645,False,0.96,0.0,29016064,Sure! I can help you with that. Just let me know if you'd like a vegetarian or non-vegetable dish.,Sure! We have availability for the whole day. Would you like to book it?,Sure! Let me check that for you. I'll make sure to book you a room at the best rate.
+GQA-8,512,b512_03,517,30,90.8814468383789,3.0293815612792967,0.0,1.0,False,0.5,0.2318840579710145,59293696,$20 per day.,$25 per day.,$20 per day.
+GQA-4 distilled,512,b512_03,517,30,72.88105010986328,2.429368336995443,1.0274550914764404,0.46666669845581055,False,0.926829268292683,0.20547808267106515,29646848,I think it's about $100 a day.,"I don't know, but I can't say for sure. It depends on the day and the time of day.","I don't know what the charge is, but I can tell you that it's a pretty good place."
+GQA-8,512,b512_04,498,23,83.19073486328125,3.616988472316576,0.0,1.0,False,0.3333333333333333,0.27586206896551724,57114624,I need a place with a kitchen and a bathroom.,I need a place with a kitchen and a bathroom.,I need a place with a kitchen and a bathroom.
+GQA-4 distilled,512,b512_04,498,23,67.29987335205078,2.9260814500891645,0.8246853351593018,0.695652186870575,False,0.7441860465116279,0.25027464296414664,28557312,"Not really. I just need a place to live, and I can get a good deal on the internet.","I need to have a good internet connection, and I want to have a bath.","Not really, but I do want to have a place to live."
+GQA-8,512,b512_05,500,17,84.9285659790039,4.995797998764935,0.0,1.0,False,0.9032258064516129,0.1352413019079686,57344000,"You're right, but sometimes you have to let go. 🎄","You're right, but it's also a reminder that Christmas is over. 🎄","Yeah, I get it. But it's not like we can just leave it there. 🎄"
+GQA-4 distilled,512,b512_05,500,17,76.46022033691406,4.497660019818475,1.3109495639801025,0.47058823704719543,False,0.8269230769230769,0.14786967418546368,28672000,"You're right, but I can't help but to feel sorry for you. It's not fair.","You're right, but I don't think it's worth it. It's a lot of work, but it's also a good way to get the job done.","Yeah, I know. But it's worth it. It's a good time to take it down."
+GQA-8,512,b512_06,519,8,47.35657501220703,5.919571876525879,0.0,1.0,False,0.3333333333333333,0.0,59523072,You're right.,You're right.,You're right.
+GQA-4 distilled,512,b512_06,519,8,38.029945373535156,4.7537431716918945,0.779303789138794,0.625,False,0.6923076923076923,0.0,29761536,I hope so. We'll be back in time.,I hope so. I'll make sure we get back in time.,"Thanks, Bruce. I'll make sure we get there before dark."
+GQA-8,512,b512_07,506,13,90.54615783691406,6.965089064378005,0.0,1.0,False,0.75,0.0,58032128,Sure thing! When's the last time you saw a movie?,Sure! What time works for you?,Sure thing! What time works for you?
+GQA-4 distilled,512,b512_07,506,13,66.75532531738281,5.1350250244140625,1.0594737529754639,0.692307710647583,False,0.9473684210526315,0.10739812494198459,29016064,Sure thing! Let's grab a bite to go.,Sure! I'll be in the theater. Let me know if you want to come with me.,Sure! I'd love to. Let's grab a drink and then we can talk about anything you like.
+GQA-8,512,b512_08,509,5,37.12969970703125,7.42593994140625,0.0,1.0,False,0.95,0.09523809523809525,58376192,Thanks! I'm pretty sure I'll be late for class.,Thanks! I'm gonna try that. Let's see where that leads.,Got it. Let's go.
+GQA-4 distilled,512,b512_08,509,5,24.422924041748047,4.88458480834961,2.0432260036468506,0.4000000059604645,False,0.9090909090909091,0.03508771929824561,29188096,Turn left at the traffic light. That's the one.,Thanks! I'll be on my way. See you in a bit.,"Turn left at the light, then the second light is the end. You're good to go."
+GQA-8,512,b512_09,527,11,50.571170806884766,4.597379164262251,0.0,1.0,False,0.7901234567901234,0.21186292508086368,60440576,"Sure! You can try:  
+- **Clarifying Milk** – great for removing dirt and oil.  
+- **Cleansing Milk** – specifically for cleaning the face.  
+- **Gentle Cleansing Milk** – suitable for sensitive skin.  
+
+Let me know if you want a","Sure! You could try:  
+- **Clarifying Milk** (great for oily skin)  
+- **Gelatinous Milk** (soft, gentle)  
+- **Soothing Milk** (for sensitive skin)  
+
+Let me know if you want a specific type! 🌟","Sure! Try this: aloe vera for skin, oat milk for gentle cleansing, or even a honey and yogurt mix. What do you think?"
+GQA-4 distilled,512,b512_09,527,11,22.617408752441406,2.056128068403764,1.3757209777832031,0.7272727489471436,False,0.8347107438016529,0.11053487376979032,30220288,"Sure! Here are some popular and gentle cleansing milk bottles: 
+
+- **Aloe Vera** (also known as ""Vegan"" or ""Vegan"" - a plant that grows in the same family as the Aloe Vera, but with a bit of a twist. It has a bit of","Sure! For a bottle of cleansing milk, I recommend the **Bath & Body Lotion. It’s a gentle, mild formula with a hint of vanilla and a hint of vanilla. It’s a bit on the heavy side, but it’s very good for your skin and it's very popular","Sure! When you buy a bottle of cleansing milk, you're not just buying a bottle, you're buying a bottle of cleaning milk. It's a way to get your daily dose of good things."
+GQA-8,1024,b1024_00,1037,25,177.54066467285156,7.101626586914063,0.0,1.0,False,0.3333333333333333,0.0909090909090909,118931456,I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?,I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?,I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?
+GQA-4 distilled,1024,b1024_00,1037,25,111.7576904296875,4.4703076171875,1.2388629913330078,0.5600000023841858,True,0.9433962264150944,0.09918699186991871,59465728,"</think>
+
+I'm glad to hear that! I'm looking forward to your career planning and the other courses you have taken.",I think it's a good idea. But I'm not sure if I can do it.,"I think I should study in a college with a computer science degree. It's a good degree, and it's very useful."
+GQA-8,1024,b1024_01,1024,3,60.740478515625,20.246826171875,0.0,1.0,False,0.6153846153846154,0.0,117440512,You're welcome! See you soon! 🎨,You're welcome! I'll be back soon. 😊,You're welcome! See you soon! 🎨✨
+GQA-4 distilled,1024,b1024_01,1024,3,32.896766662597656,10.965588887532553,4.423157215118408,0.6666666865348816,True,0.42857142857142855,0.0,58720256,"</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so what's the plan?"
+GQA-8,1024,b1024_02,1031,9,80.89701080322266,8.988556755913628,0.0,1.0,False,0.3333333333333333,0.0,118243328,"Okay, let's go! 🎉","Okay, let's go! 🚗","Okay, let's go! 🎉"
+GQA-4 distilled,1024,b1024_02,1031,9,47.10076904296875,5.233418782552083,0.5674368739128113,0.8888888955116272,True,0.65625,0.0,59121664,"</think>
+
+</think>
+
+Okay, so we can go to the bookshop. I'm really looking forward to it.","</think>
+
+Okay, so we can go to the bookshop. Let's go!","</think>
+
+Okay, so let's go. I'm all set."
+GQA-8,1024,b1024_03,1043,27,185.73716735839844,6.87915434660735,0.0,1.0,False,0.9487179487179487,0.14979516527504144,119619584,"Oh, that's not good. But at least this one has a view.",That's not fair. You should have had the best office in the company.,That's not a good reason to turn it down. You can always ask for a bigger desk.
+GQA-4 distilled,1024,b1024_03,1043,27,140.45849609375,5.2021665219907405,1.4897958040237427,0.5925925970077515,True,1.0,0.19597701149425287,59809792,"</think>
+
+I know. It's just the way it is.","</think>
+
+I'm sorry, but I don't have a good time here.","</think>
+
+You're not alone. I'm here for you."
+GQA-8,1024,b1024_04,1036,3,42.46586608886719,14.155288696289062,0.0,1.0,False,0.9705882352941176,0.037037037037037035,118816768,"Oh, that's great! I hope you both do well.",You're so good with people. I think they will like you!,"Oh, really? That's great news! Let me know if you need any help with the scholarship stuff."
+GQA-4 distilled,1024,b1024_04,1036,3,16.99283218383789,5.66427739461263,3.2085437774658203,0.3333333432674408,True,0.65625,0.0,59408384,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm here for you. Let's just have a good time.","</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm ready to take the scholarship. Let's go for it!"
+GQA-8,1024,b1024_05,1030,43,196.61819458007812,4.572516153025073,0.0,1.0,False,0.4915254237288136,0.09950034870501467,118128640,"Okay, you'll be listening to great music. Enjoy! 🎶","Alright, let's see. You're buying a Walkman. You're going to the hospital. You're going to the hospital. You're going to the hospital. You're going to the hospital. You're going to the hospital. You're going to the hospital. You're going to the","Okay, you'll be needing a new battery. Let me know when you're done."
+GQA-4 distilled,1024,b1024_05,1030,43,125.92677307128906,2.928529606309048,1.267024040222168,0.6744186282157898,True,0.76,0.1851063829787234,59064320,"</think>
+
+</think>
+
+</think>
+
+Okay, so you're in good hands. I'll be there for you.","</think>
+
+</think>
+
+Okay, so I'll take it.","</think>
+
+</think>
+
+Okay, let's get it going."
+GQA-8,1024,b1024_06,1022,17,88.29961395263672,5.194094938390395,0.0,1.0,False,0.3333333333333333,0.1111111111111111,117211136,"Yes, it is my first time.","Yes, it is my first time.","Yes, it is my first time."
+GQA-4 distilled,1024,b1024_06,1022,17,49.91973114013672,2.9364547729492188,0.938969075679779,0.7058823704719543,True,0.7096774193548387,0.08333333333333333,58605568,"</think>
+
+</think>
+
+Okay, so what's your name?","</think>
+
+</think>
+
+Okay, so I'm here for the sports meeting. Let me know if you want to join the team.","</think>
+
+</think>
+
+Okay, so what's your name?"
+GQA-8,1024,b1024_07,1026,15,46.93749237060547,3.1291661580403645,0.0,1.0,False,0.5,0.25757575757575757,117669888,You can look at the description that goes with each test.,You can look at the explanation on the website.,You can look at the description that goes with each test.
+GQA-4 distilled,1024,b1024_07,1026,15,50.56406784057617,3.3709378560384113,2.3489158153533936,0.40000003576278687,True,0.7105263157894737,0.09118773946360154,58834944,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, just let me know if you need any help with anything.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, let me know what you want to do with the numbers.","</think>
+
+</think>
+
+Okay, let's go through it together."
+GQA-8,1024,b1024_08,1030,12,83.21515655517578,6.9345963795979815,0.0,1.0,False,0.7333333333333333,0.123471557682084,118128640,Sure! The fare for an economy seat is $150. Let me know if you need anything else.,Sure! The fare for an economy seat is $150. Enjoy your trip! 🌍✈️,Sure. What's your name?
+GQA-4 distilled,1024,b1024_08,1030,12,66.3940200805664,5.532835006713867,1.854743242263794,0.5833333730697632,True,0.8085106382978723,0.06073153899240855,59064320,"</think>
+
+Okay, I'm going to be taking your application for a job. Let me know if you need anything else.","</think>
+
+Okay, I see. Let me know when you need to get the ticket.","</think>
+
+Okay, I'll take it. But you need to be ready to be in the air."
+GQA-8,1024,b1024_09,1014,13,94.88472747802734,7.298825190617488,0.0,1.0,False,0.8181818181818182,0.057889822595704944,116293632,"I know, but it's not that easy. You have to work hard.",Because I've been lucky.,"I know, but it's not that simple. It's like this: when you're rich, you have to be careful. You can't just say, ""I'm rich,"" because that's not enough. You have to show that you're still capable of working, and that you're not"
+GQA-4 distilled,1024,b1024_09,1014,13,64.02184295654297,4.924757150503305,1.823430061340332,0.46153849363327026,True,0.36666666666666664,0.0,58146816,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+I know you are the best person I've ever known.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>"
+GQA-8,2048,b2048_00,2034,22,64.99163055419922,2.9541650251908735,0.0,1.0,False,0.7727272727272727,0.19814195466369378,233275392,"Sure, but I need to know the premium.","Sure, but I need to check the insurance coverage. Let me see...","Sure, I'll take the insurance."
+GQA-4 distilled,2048,b2048_00,2034,22,80.37391662597656,3.6533598466352983,2.0386581420898438,0.3181818127632141,True,0.8888888888888888,0.10312273057371096,116637696,"</think>
+
+Okay, but you can't buy insurance from the company. You can't get the full coverage.","</think>
+
+Okay, I'll take it.","</think>
+
+Okay, so you have a flat tire, right?"
+GQA-8,2048,b2048_01,2058,13,102.84835052490234,7.911411578838642,0.0,1.0,False,0.6818181818181818,0.0,236027904,You're right. Let's just go down.,You're right. Let's just get this over with.,You're right. Let's just go downstairs and get something to eat.
+GQA-4 distilled,2048,b2048_01,2058,13,39.856590270996094,3.0658915593073917,2.935412883758545,0.38461539149284363,True,0.9310344827586207,0.07692307692307691,118013952,"Okay, I'll be on the other side. Let me know you.","</think>
+
+</think>
+
+Okay, I think I can be the one to take you to the bar.","Okay, I'll be with you."
+GQA-8,2048,b2048_02,2054,7,34.55541229248047,4.936487470354352,0.0,1.0,False,0.5833333333333334,0.0,235569152,Got it. Let me check the fare for you.,Got it. Your round trip ticket with a one-year open return. Enjoy your trip!,Got it. Your round trip ticket with a one-year open return. Enjoy your trip!
+GQA-4 distilled,2048,b2048_02,2054,7,35.816993713378906,5.116713387625558,4.763413429260254,0.2857142984867096,True,1.0,0.0,117784576,"Okay, so that's a good choice.","Okay, I'll take that.","</think>
+
+Okay, I can do that."
+GQA-8,2048,b2048_03,2023,21,140.6726837158203,6.698699224562872,0.0,1.0,False,1.0,0.04301075268817205,232013824,That's a real challenge. You'd better ask your classmates for help.,You're not the only one. I've had a hard time with that too.,That's not uncommon. Many people find it difficult to understand abstract concepts. You're doing better than I was a while back.
+GQA-4 distilled,2048,b2048_03,2023,21,98.40704345703125,4.686049688430059,2.176743984222412,0.4285714328289032,True,0.6363636363636364,0.03837719298245614,116006912,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so much better. Let's go ahead.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I think it's a good thing. Let me know if you want to try it.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so you're here for the semester?"
+GQA-8,2048,b2048_04,2071,13,74.26506042480469,5.712696955754207,0.0,1.0,False,0.5882352941176471,0.15728715728715728,237518848,Exactly! It also helps keep the cold air out of your jacket.,Exactly! It also helps keep the wind from blowing directly into your face.,Exactly! It also helps keep the wind from getting into your jacket.
+GQA-4 distilled,2048,b2048_04,2071,13,42.48994445800781,3.268457266000601,2.6576926708221436,0.38461539149284363,True,0.011494252873563218,0.0,118759424,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>"
+GQA-8,2048,b2048_05,2034,20,69.49205780029297,3.4746028900146486,0.0,1.0,False,0.6190476190476191,0.29714285714285715,233275392,"I like the tango. It's a bit difficult, but I like the way the feet move.",I like the tango best. It's very sensual and I can really move.,"I like the tango. It's a bit tricky, but I like the way the hips move."
+GQA-4 distilled,2048,b2048_05,2034,20,60.051185607910156,3.002559280395508,1.7252336740493774,0.6000000238418579,True,0.7741935483870968,0.18312084559224148,116637696,"</think>
+
+</think>
+
+Okay, I think I am.","</think>
+
+</think>
+
+Okay, I'm not. I'm just here to see you.","</think>
+
+</think>
+
+</think>
+
+Okay, I don't like it. I think it's the best thing to do."
+GQA-8,2048,b2048_06,2045,8,68.5020751953125,8.562759399414062,0.0,1.0,False,0.36666666666666664,0.0,234536960,"Thanks, I'll be there in thirty minutes. Have a good night!","Thanks, I'll be there in thirty minutes. Have a good evening! 😊","Thanks, I'll be there in thirty minutes. Have a good night!"
+GQA-4 distilled,2048,b2048_06,2045,8,55.11724853515625,6.889656066894531,2.4697864055633545,0.25,False,0.918918918918919,0.025641025641025644,117268480,"Okay, so, I will be there in twenty minutes. We'll get the order and then you can come and get it done.","Okay, so. What's the cost of the pizza?","Okay, so, I think that's the best way to go."
+GQA-8,2048,b2048_07,2023,25,153.3419952392578,6.133679809570313,0.0,1.0,False,0.8333333333333334,0.21481481481481482,232013824,"Yep, that's Mr. Thompson. He's got a roman nose, big eyebrows, and those dimples—it's a real look!","Yep, that's Jerry. He's got a roman nose, bushy eyebrows, and dimples!","Hmm, that's a good description. You could be looking at someone with a Roman nose, big eyes, and a smiley face. Who do you think it is?"
+GQA-4 distilled,2048,b2048_07,2023,25,139.13833618164062,5.565533447265625,3.512829303741455,0.23999999463558197,True,0.9130434782608695,0.022988505747126436,116006912,"</think>
+
+Okay, let's try the game. Let's play.","</think>
+
+Okay, you're a good one. Let's go to the movie.","</think>
+
+Okay, I'm going to take it."
+GQA-8,2048,b2048_08,2035,8,51.740638732910156,6.4675798416137695,0.0,1.0,False,0.8058252427184466,0.05286324786324786,233390080,"Okay, let's see. You said you'll go by yourself. What's your plan? Are you gonna buy anything? Or just browse?","Okay, let's see. You said you'll go by yourself. Hmm, but I thought you were broke. Maybe you're just being honest? Anyway, I'll just say ""Sure, no problem."" Maybe you can buy something with the money? Or maybe you just want to be alone?","Okay, let's see. You said you'll go by yourself. Hmm, but you're not the only one. Maybe you could invite someone else? Or at least, let them know you're going. Maybe they'd come with you? I mean, it's a weekend, and there's"
+GQA-4 distilled,2048,b2048_08,2035,8,40.319129943847656,5.039891242980957,2.369626045227051,0.625,True,0.896551724137931,0.03921568627450981,116695040,"Okay, I see. But I'm going to the store, and I'll be back in a few hours.","Okay, I'll see you in a while. Have a good time.","</think>
+
+Okay, I see."
+GQA-8,2048,b2048_09,2036,12,61.122127532958984,5.093510627746582,0.0,1.0,False,0.7777777777777778,0.15250544662309368,233504768,"Sure thing. Let me see... Alright, here you go.",Sure thing. Take it.,Sure thing. Let me hold it for you.
+GQA-4 distilled,2048,b2048_09,2036,12,48.782012939453125,4.065167744954427,1.8742530345916748,0.5,True,0.8064516129032258,0.10339506172839506,116752384,"</think>
+
+Okay, but you need to be more specific.","</think>
+
+Okay, I can. But you need to be careful with it. It's a good way to go.","</think>
+
+Okay, I'll hold it for you."
+GQA-8,4096,b4096_00,4082,8,32.958518981933594,4.119814872741699,0.0,1.0,False,0.631578947368421,0.041666666666666664,468156416,That's far away. Do you want to go to the park or just walk along the beach?,That's far away. Do you want to go to the park or the beach?,That's far away. But I can still take you there.
+GQA-4 distilled,4096,b4096_00,4082,8,26.59239387512207,3.324049234390259,2.8690314292907715,0.5,True,0.4,0.0,234078208,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm going to the cinema. Let's go to the cinema.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so?","</think>
+
+Okay, let's go to the cinema. Let's go to the cinema."
+GQA-8,4096,b4096_01,4084,13,43.97975158691406,3.383057814378005,0.0,1.0,False,0.6153846153846154,0.0,468385792,"What do you mean? I mean, you don't need to do everything. Just the basics.","What do you mean? I mean, you don't need to go through the whole process. Just get the basics.","What do you mean? I mean, you don't need to go out and buy groceries if you're all out of food."
+GQA-4 distilled,4096,b4096_01,4084,13,60.67823791503906,4.6675567626953125,2.720899820327759,0.5384615659713745,True,0.011494252873563218,0.0,234192896,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>"
+GQA-8,4096,b4096_02,4087,19,115.00686645507812,6.0529929713199015,0.0,1.0,False,0.3333333333333333,0.0909090909090909,468729856,"Yes, and I'm sure we'll make it.","Yes, and I'm sure we'll make it.","Yes, and I'm sure we'll make it."
+GQA-4 distilled,4096,b4096_02,4087,19,87.54965209960938,4.60787642629523,1.582871913909912,0.5263158082962036,True,0.7948717948717948,0.13569223985890655,234364928,"</think>
+
+</think>
+
+Okay, I'm gonna to the movies. Let's go to the movies.","</think>
+
+</think>
+
+</think>
+
+Okay, but I can't go out in the afternoon.","</think>
+
+</think>
+
+Okay, but I'm not sure if it's the best one. But it's a good one."
+GQA-8,4096,b4096_03,4110,9,35.437225341796875,3.937469482421875,0.0,1.0,False,0.8333333333333334,0.12857142857142856,471367680,That's great! I'm sure you'll enjoy it.,That's great! I'm sure you'll love it.,That's good to hear. I'll let you know when I get the money.
+GQA-4 distilled,4096,b4096_03,4110,9,40.37421417236328,4.486023796929254,3.343852996826172,0.3333333432674408,True,0.36764705882352944,0.023809523809523808,235683840,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm fine with that. Let's go ahead with the rest of the day.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, I'm here to get a good job. Let's go to the job."
+GQA-8,4096,b4096_04,4120,20,102.35155487060547,5.117577743530274,0.0,1.0,False,0.8157894736842105,0.1465919701213819,472514560,"Thanks, but I'm just trying to do my best.","Thanks, but I think I'm just a bit tired. I need to rest.","Thanks, but I'm just a regular person. I don't have any special skills. But I like working with people."
+GQA-4 distilled,4096,b4096_04,4120,20,70.04537963867188,3.502268981933594,1.9977779388427734,0.45000001788139343,True,0.7804878048780488,0.22395253985910268,236257280,"</think>
+
+</think>
+
+Okay, I'm good. I'm going to be here for the start. Let's go ahead.","</think>
+
+Okay, I'm just going to the same place. Let's go to the store.","</think>
+
+Okay, I'm not here for the job. Let me know the right one."
+GQA-8,4096,b4096_05,4105,14,85.20391082763672,6.08599363054548,0.0,1.0,False,0.7619047619047619,0.0,470794240,That's funny. I can't live without coffee either.,"Yeah, and I can see why.","Yeah, and I can see why. It's a real treat."
+GQA-4 distilled,4096,b4096_05,4105,14,66.42813110351562,4.744866507393973,2.635465621948242,0.4285714626312256,True,0.8536585365853658,0.06896551724137931,235397120,"</think>
+
+Okay, I'm going to the market. Let's go to the market and the best of the best tea.","Okay, so. Let's go with me.","Okay, but I think it's a bit more than a bit more. Let me know you're a good one."
+GQA-8,4096,b4096_06,4085,19,67.10845184326172,3.532023781224301,0.0,1.0,False,0.6666666666666666,0.176497277676951,468500480,"It varies, but I think it's about $1,000 to $1,500 per month.","It depends on the building. Some are very cheap, some are expensive. But I think the average is about $1,000 a month.","It depends on the apartment, but I think it's around $1,000 to $1,500 per month."
+GQA-4 distilled,4096,b4096_06,4085,19,64.32943725585938,3.3857598555715462,2.9149699211120605,0.3684210479259491,True,0.463768115942029,0.03706563706563707,234250240,"</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+Okay, so, I'm not. Let's go to the market, and I think you're a good friend.","</think>
+
+</think>
+
+</think>
+
+Okay, I'm a bit busy. I'm going to the library and then the rest of the afternoon.","</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>
+
+</think>"
+GQA-8,4096,b4096_07,4094,20,77.11491394042969,3.8557456970214843,0.0,1.0,False,0.8823529411764706,0.1181657848324515,469532672,Exactly. And it's not like the woman is any different from a man in her actions or her values.,Exactly. It's just a different chapter in the same book.,"Exactly. It's not like the woman is suddenly a ""superwoman"" or anything. She just becomes a mom and has to adjust to that new role."
+GQA-4 distilled,4096,b4096_07,4094,20,64.48802947998047,3.2244014739990234,3.327869415283203,0.3499999940395355,True,0.9024390243902439,0.14993488111767683,234766336,"</think>
+
+Okay, I'm in the same situation. Let's see you on a different way.","Okay, I think you're right. Let's go ahead and see.","Okay, I think it's a good time. Let me know you're a good, and I'm so happy to see you."
+GQA-8,4096,b4096_08,4102,20,91.36141204833984,4.568070602416992,0.0,1.0,False,0.8837209302325582,0.07797619047619048,470450176,"Yeah, but if they play them with a friend, it's different.","Yes, that's right. They'll be too glued to the screen and not be able to interact with the world.","Yes, that's true. But if they play them in a healthy way, they can be good."
+GQA-4 distilled,4096,b4096_08,4102,20,91.7787857055664,4.58893928527832,2.3795688152313232,0.5,True,0.6585365853658537,0.15538527032779906,235225088,"</think>
+
+</think>
+
+</think>
+
+Okay, I see. Let's go to the cinema.","</think>
+
+</think>
+
+</think>
+
+Okay, I'm gonna to the movie. Let's see it through.","</think>
+
+</think>
+
+</think>
+
+Okay, I'm going to the store. Let's go to the store and see what's in the way."
+GQA-8,4096,b4096_09,4111,6,30.510047912597656,5.085007985432942,0.0,1.0,False,0.7333333333333333,0.0,471482368,"Sure! Let's see... I'll need some flour, sugar, and eggs. Do you have those?","Sure, why not? I'm good with dough. Let's see if I can make a good batch.","Sure, why not? Let's see… Hmm, I think I'll need some sugar and eggs. Do you have those?"
+GQA-4 distilled,4096,b4096_09,4111,6,18.6898250579834,3.114970842997233,3.1426258087158203,0.1666666716337204,True,0.8333333333333334,0.0,235741184,"</think>
+
+</think>
+
+Okay, I'm in for you. Let me know it's a good time.","</think>
+
+</think>
+
+Okay, I'll do that.","</think>
+
+</think>
+
+Okay, I'll get that. But I'll be there at the end."

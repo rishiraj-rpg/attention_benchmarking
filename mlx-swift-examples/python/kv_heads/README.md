@@ -14,6 +14,7 @@ requantize, group 64 / 4 bit), no retraining. GQA-8 = stock checkpoint (bypass).
 | `recover_layerwise.py` | step 1: per-layer K/V reconstruction toward GQA-8 (`--trial` for timing), then validation eval + replies |
 | `distill_lora.py` | step 3: LoRA (q/k/v/o) distillation toward GQA-8, KL loss; `--trial` for timing; use `--grad-checkpoint --chunk 256` on 8 GB |
 | `nll_breakdown.py` | per-token NLL: where perplexity differences between GQA-8 and distilled GQA-4 come from |
+| `eval_quality.py` | quality on the test workload: reference-reply PPL, KL/top-1 vs GQA-8 per bucket, app-style replies, `</think>` leaks |
 
 Results: `results/kv_heads/<step>/<timestamp>/` (never overwritten).
 

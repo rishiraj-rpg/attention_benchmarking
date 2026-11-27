@@ -83,3 +83,18 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 - Holdout KL flattens at ~0.47 after ~2000 steps. Training took 247 min, thermal nominal.
 - **Whole-sequence perplexity is misleading on this set.** GQA-8 is confidently wrong on turn-boundary tokens (`user`/`assistant`/`<|im_end|>`), which carry 48% of its NLL, and the smoother student scores better there. Use KL/top-1 and reference-reply perplexity instead.
 - Next: step 2-style evaluation on the test workload (reference-reply perplexity, KL, app-style replies), then the speed/memory benchmark.
+
+## 2026-11-27: Quality on the test workload, GQA-8 vs GQA-4 distilled (`quality_mac/2026-11-27T005856/`)
+
+| Bucket | KL vs GQA-8 (median) | top-1 | threads with `</think>` leak | KV MB (8 → 4 heads) |
+|---|---|---|---|---|
+| 128 | 0.94 | 62% | 0/10 | 14.4 → 7.2 |
+| 256 | 1.24 | 55% | 1/10 | 27.7 → 13.8 |
+| 512 | 1.25 | 56% | 0/10 | 55.7 → 27.8 |
+| 1024 | 1.66 | 59% | 10/10 | 113 → 56 |
+| 2048 | 2.42 | 40% | 9/10 | 223 → 111 |
+| 4096 | 2.80 | 42% | 10/10 | 448 → 224 |
+
+- **Usable at ≤512 tokens, not at ≥1024**, where `</think>` leaks appear in almost every thread and KL more than doubles. The likely cause is distillation on 256-token chunks only, so long context was never trained.
+- Reference-reply perplexity (GQA-4 61.6 vs GQA-8 313.9) shows the same smoothing artifact as before (unverified per token). Not used as evidence.
+- Next candidate: distill on long app-format sequences (1k-4k tokens, system prompt + thread + generation prompt), computing KL only on a subset of positions (e.g. the last ~256) so full-vocab logits fit in 8 GB.
