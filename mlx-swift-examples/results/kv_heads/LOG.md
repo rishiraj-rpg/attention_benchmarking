@@ -52,3 +52,34 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 - The per-layer error floor (0.13-0.32 rel. MSE) is a capacity limit, and errors add up across layers.
 - Next candidate: step 3, end-to-end distillation (KL to GQA-8) starting from these weights.
 - Weights: `models/kv_heads/gqa4_layerwise/2026-11-26T185756/` (gitignored). Recovery 22 min + eval 12 min.
+
+## 2026-11-26: Step 3 LoRA distillation, GQA-4: setup and timing trials
+- Script `python/kv_heads/distill_lora.py`:
+  - Student: step 1 k/v + LoRA r=16 (scale 20) on q/k/v/o, 5.96M params.
+  - Teacher: stock GQA-8 in the same model (projections swapped per pass).
+  - Loss: full-vocab KL(teacher‖student).
+  - Data: all DailyDialog train minus the 47 test duplicates, 1.88M tokens.
+- Timing trials (lr 2e-5):
+
+| Setting | s/step | tok/s | peak mem | note |
+|---|---|---|---|---|
+| chunk 512 | 42.8 | 12 | 4.98 GB | swapping on 8 GB, 1 epoch ≈ 44 h |
+| chunk 512 + grad checkpoint | 24.9 | 21 | 3.53 GB | still swapping |
+| **chunk 256 + grad checkpoint** | **4.0** | **64** | **2.26 GB** | no swap, chosen |
+
+- Early signal: holdout KL 1.26 → 0.65 after just 31 steps (chunk 512). Distillation corrects the accumulated layer-wise error quickly.
+- Launched: 3000 steps × 256 tokens (0.77M tokens, ~0.4 epoch), eval every 250 steps, ~3.5 h + ~15 min eval.
+
+## 2026-11-27: Step 3 result, GQA-4 distilled (`distill/2026-11-26T202730/`)
+
+| Config | KL vs GQA-8 (val) | top-1 | PPL (val, all tokens) | NLL on regular tokens* |
+|---|---|---|---|---|
+| GQA-8 | 0 | 100% | 124.8 | 1.985 |
+| GQA-4 layer-wise (step 1) | 1.35 | 60.8% | 166.3 | n/a |
+| **GQA-4 distilled** | **0.67** | **70.5%** | 53.5 (artifact) | **2.100** (≈ +12% PPL) |
+
+\*Tokens where GQA-8's NLL ≤ 8 (79%), from `python/kv_heads/nll_breakdown.py`.
+- Replies are now sensible and on-topic but blander than GQA-8's. No `</think>` leak, no repetition.
+- Holdout KL flattens at ~0.47 after ~2000 steps. Training took 247 min, thermal nominal.
+- **Whole-sequence perplexity is misleading on this set.** GQA-8 is confidently wrong on turn-boundary tokens (`user`/`assistant`/`<|im_end|>`), which carry 48% of its NLL, and the smoother student scores better there. Use KL/top-1 and reference-reply perplexity instead.
+- Next: step 2-style evaluation on the test workload (reference-reply perplexity, KL, app-style replies), then the speed/memory benchmark.

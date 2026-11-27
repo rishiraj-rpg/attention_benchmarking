@@ -1,0 +1,37 @@
+{
+  "validation": {
+    "GQA-8": {
+      "ppl": 124.75816459156484,
+      "kl": 0.0,
+      "top1_agree": 1.0,
+      "tokens": 9895
+    },
+    "GQA-4 layer-wise (step 1)": {
+      "ppl": 166.29969292457412,
+      "kl": 1.348809043417801,
+      "top1_agree": 0.6076806467913087,
+      "tokens": 9895
+    },
+    "GQA-4 distilled": {
+      "ppl": 53.54217905986157,
+      "kl": 0.6688335833132658,
+      "top1_agree": 0.7054067710965134,
+      "tokens": 9895
+    }
+  },
+  "args": {
+    "n_kv": "4",
+    "init": "None",
+    "rank": "16",
+    "scale": "20.0",
+    "lr": "2e-05",
+    "steps": "3000",
+    "chunk": "256",
+    "holdout": "16",
+    "eval_every": "250",
+    "grad_checkpoint": "True",
+    "trial": "False",
+    "trial_steps": "30"
+  },
+  "init": "models/kv_heads/gqa4_layerwise/2026-11-26T185756/kv_weights.safetensors"
+}

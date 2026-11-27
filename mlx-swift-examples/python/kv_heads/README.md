@@ -12,6 +12,8 @@ requantize, group 64 / 4 bit), no retraining. GQA-8 = stock checkpoint (bypass).
 | `check_mapping.py` | exact head-mapping test (duplicate heads, pool, logits must be equal) |
 | `diagnose.py` | step 0: K-only / V-only / both pooling, re-pack control; perplexity, KL, top-1 vs GQA-8 on DailyDialog validation |
 | `recover_layerwise.py` | step 1: per-layer K/V reconstruction toward GQA-8 (`--trial` for timing), then validation eval + replies |
+| `distill_lora.py` | step 3: LoRA (q/k/v/o) distillation toward GQA-8, KL loss; `--trial` for timing; use `--grad-checkpoint --chunk 256` on 8 GB |
+| `nll_breakdown.py` | per-token NLL: where perplexity differences between GQA-8 and distilled GQA-4 come from |
 
 Results: `results/kv_heads/<step>/<timestamp>/` (never overwritten).
 
