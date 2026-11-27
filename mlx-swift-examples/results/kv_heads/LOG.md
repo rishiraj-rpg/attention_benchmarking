@@ -188,3 +188,6 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 - Observation: long-context distillation fixes the length failure. There are no leaks, KL is flat across lengths, and replies are fluent at 4096. GQA-4 is now usable at every bucket, including 2048-4096 where the speed and memory gains are (decode -13% ITL, KV -50% at 4096; `comparison/2026-11-27T022738`). Speed and memory depend only on shapes, so that benchmark still applies to these weights.
 - It is still not equivalent to GQA-8: KL ~0.9 nats and 63% top-1 agreement. Ref PPL remains misleading (see step 3) and is not used as evidence.
 - Fix: `eval_quality.py` / `bench.py` crashed on a relative `--weights` path when writing NOTES.md (now `.resolve()`). The 2026-11-27T103520 NOTES.md was rebuilt from its summary.csv.
+
+## 2026-11-27: Experiment closed
+- Decision: stop at GQA-4. GQA-2 / MQA-1 are not pursued: <0.5 ms/token extra kernel gain, at most ~170 MB more KV saved, ~7-8 h each, worse expected quality. Final write-up: `SUMMARY.md`.
