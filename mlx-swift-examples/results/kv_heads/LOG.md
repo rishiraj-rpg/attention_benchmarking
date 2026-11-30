@@ -205,3 +205,9 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 - To bundle: add `models/kv_heads/export/Qwen3-1.7B-4bit-GQA4-distilled` to the LLMEval target in Xcode as a folder reference (manual step; pbxproj is not edited from the command line).
 - Bundling as done in Xcode: Xcode copied the folder to the repo root (`/Qwen3-1.7B-4bit-GQA4-distilled/`, now gitignored) as a yellow group, with its 9 files in LLMEval > Copy Bundle Resources. So the files land flat in the bundle root. `ModelWeights.gqa4Directory()` accepts either a bundled subfolder or the flat bundle root, provided config.json has num_key_value_heads 4.
 - iPhone benchmark plan: Own copy + Baseline attention. Run GQA-8, then GQA-4 (distilled), optionally GQA-8 again as a drift check (~1.5 h per run). Compare with `compare_runs.py`.
+
+## 2026-11-29: iPhone benchmark, GQA-8 vs GQA-4 distilled (`comparison_iphone/2026-11-29T235628`)
+- Run by the user on the iPhone 13 Pro (Release build `9a791ab`). Order: GQA-8 own → GQA-4 own → GQA-8 stock. The third run used Stock code instead of Own, which still works as a drift check because stock == own. CSVs are in `bench_iphone/<config>/<ts>/`.
+- GQA-4 vs GQA-8 at 4096: ITL p50 57.2 → 48.4 ms (-15.5%), decode tok/s +18.8%, total for 3 replies -8.6%, KV -50%, peak 2052 → 1561 MB (-24%). At 128 tokens: -3% to -5%.
+- Drift between the two GQA-8 runs is ≤1.6%, with replies 180/180 identical. 0 think leaks on the phone.
+- Observation: the phone gains slightly more than the Mac. GQA-4 is a real ~15% decode / ~24% peak-memory win at long context on the phone, at a quality cost of KL 0.88 vs GQA-8.

@@ -4,7 +4,7 @@
 
 **Answer:** GQA-4 works after two rounds of distillation toward GQA-8.
 - **Memory:** KV cache -50%; peak memory -240 MB at 4096 tokens.
-- **Speed:** decode -13% ITL at 4096 tokens.
+- **Speed:** decode ITL at 4096 tokens -13% on the Mac and -15% on the iPhone 13 Pro, where peak memory is also -24%.
 - **Quality:** fluent replies, no `</think>` leaks, but not equivalent to GQA-8 (KL 0.88, top-1 63%).
 
 GQA-2 and MQA-1 were not pursued. The detailed running log is `LOG.md`; code is in `python/kv_heads/` (see its README).
@@ -62,6 +62,22 @@ GQA-8 → GQA-4. Medians over 10 threads per bucket; app procedure (3 replies ×
 - **Decode gain grows with context.** Halving the KV halves the attention reads; the ~22 ms/token of weight reads stays the same.
 - **Prefill is compute-bound,** so TTFT gains only 3–6%.
 
+## Speed and memory on the iPhone (`comparison_iphone/2026-11-29T235628`)
+
+iPhone 13 Pro (A15, 6 GB), Release build `9a791ab`, Own copy + Baseline attention, app benchmark procedure. Runs were sequential in one session: GQA-8 → GQA-4 → GQA-8 (stock code, as a drift check). GQA-8 → GQA-4, medians over 10 threads per bucket:
+
+| Bucket | ITL p50 ms | Decode tok/s | TTFT ms | Total (3 replies) ms | KV MB | Peak MB |
+|---|---|---|---|---|---|---|
+| 128 | 40.8 → 39.4 (-3%) | 23.9 → 24.8 | 775 → 750 (-3%) | 8200 → 7882 (-4%) | 15 → 7.5 | 1119 → 1066 |
+| 512 | 42.2 → 40.4 (-4%) | 23.1 → 24.1 | 2451 → 2367 (-3%) | 10060 → 9677 (-4%) | 58 → 29 | 1487 → 1405 |
+| 1024 | 44.8 → 42.5 (-5%) | 21.7 → 22.9 | 4195 → 4056 (-3%) | 12360 → 11770 (-5%) | 118 → 59 | 1396 → 1314 |
+| 2048 | 48.5 → 43.6 (-10%) | 20.0 → 22.3 | 8756 → 8403 (-4%) | 17620 → 16350 (-7%) | 233 → 117 | 1664 → 1464 |
+| 4096 | 57.2 → 48.4 (**-15%**) | 16.9 → 20.1 (**+19%**) | 18000 → 17180 (-5%) | 28430 → 25990 (**-9%**) | 470 → 235 | 2052 → 1561 (**-24%**) |
+
+- The two GQA-8 runs, 2.5 h apart, agree within 1.6% on every metric (`comparison_iphone_drift/2026-11-29T235629`). The GQA-4 gains are real.
+- Gains are somewhat larger than on the Mac: ITL -15% vs -13%, and peak -491 vs -240 MB at 4096. Peak saves ~2× the KV saving, likely because the prefilled cache and the per-reply copy are both resident.
+- 0 `<think>` leaks in 180 phone replies; replies are fluent but differ from GQA-8, matching the Mac quality eval.
+
 ## Why GQA-2 / MQA-1 were not pursued
 - **Little extra speed.** Attention kernel time at 4096 tokens over 28 layers (`sdpa_micro.py`) is 10.9 / 6.6 / 6.2 ms for 8 / 4 / 1 KV heads, so going below 4 heads saves <0.5 ms of a ~28 ms token.
 - **Little extra memory.** KV at 4096 tokens is 224 MB (GQA-4) vs 112 MB (GQA-2) vs 56 MB (MQA-1), at most ~170 MB more, while the weights are ~1 GB.
@@ -71,7 +87,7 @@ GQA-8 → GQA-4. Medians over 10 threads per bucket; app procedure (3 replies ×
 - **GQA-4 is not equivalent to GQA-8.** It has 0.88 nats/token KL and 63% top-1 agreement on the test workload. Its replies are plausible but different from GQA-8's.
 - **Reference-reply perplexity is misleading here** (GQA-8 313.9 vs GQA-4 29.5). GQA-8 is confidently wrong on turn-boundary tokens, so lower PPL does not mean better replies. The evidence above is KL, top-1, leaks and replies.
 - **Uneven adaptation budget.** The 4-bit weights were requantized after LoRA fusion. GQA-8 received no training, so the comparison is "GQA-4 distilled toward the GQA-8 teacher".
-- **Mac only.** It is not on the iPhone (A15, 6 GB). There, bandwidth and memory matter more, so the gain may differ.
+- **iPhone runs are sequential, not interleaved.** A repeated GQA-8 run showed ≤1.6% drift.
 - **Timing method.** Sequential benchmark sweeps on this Mac drift ~±10%. Only the interleaved A/B numbers are used.
 - **Training data.** It came from the DailyDialog train split. The 47 dialogs that duplicate test-workload dialogs were removed.
 
@@ -83,5 +99,4 @@ GQA-8 → GQA-4. Medians over 10 threads per bucket; app procedure (3 replies ×
 - Benchmark: `python/.venv/bin/python python/kv_heads/bench.py --weights <attn_weights.safetensors>`
 
 ## Possible follow-ups (not planned)
-- iPhone check of GQA-4: needs a Swift change (`n_kv_heads` = 4 + new q/k/v/o weights).
 - GQA-2 for a full quality-vs-heads curve, only if time remains after the main attention-method comparison.
