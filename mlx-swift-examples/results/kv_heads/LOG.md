@@ -211,3 +211,10 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 - GQA-4 vs GQA-8 at 4096: ITL p50 57.2 → 48.4 ms (-15.5%), decode tok/s +18.8%, total for 3 replies -8.6%, KV -50%, peak 2052 → 1561 MB (-24%). At 128 tokens: -3% to -5%.
 - Drift between the two GQA-8 runs is ≤1.6%, with replies 180/180 identical. 0 think leaks on the phone.
 - Observation: the phone gains slightly more than the Mac. GQA-4 is a real ~15% decode / ~24% peak-memory win at long context on the phone, at a quality cost of KL 0.88 vs GQA-8.
+
+## 2026-11-30: LLM-as-judge, GQA-8 vs final GQA-4 (`llm_judge/2026-11-30T002041`)
+- `llm_judge.py`: gpt-4o, temperature 0, pairwise on the 180 reply pairs (60 test threads × 3 seeds) from `quality_mac/2026-11-27T103520`. Each pair is judged in both A/B orders; win/loss counts only when both orders agree. Trial run: `2026-11-30T001815`.
+- Result: GQA-4 win 34 / tie 46 / loss 100 (win-or-tie 44%; 25% of decided pairs). No length trend (30–63% win-or-tie per bucket). Reply lengths are equal (12.7 vs 12.5 words). Orders agree 81%.
+- Observation: GQA-4 replies are fluent but judged less specific/relevant than GQA-8 more than half the time. This is a clear but moderate quality cost, consistent with KL 0.88 / top-1 63%. A judge noise floor (GQA-8 vs GQA-8) and the human spot check are still open.
+- API key: read from the OPENAI_API_KEY env var (user's ~/.zshrc); not stored in the repo.
+- Human blind spot check (12 pairs, 2 per bucket; user's ratings): GQA-4 win 5 / tie 5 / loss 2. The judge on the same pairs gave 5 / 1 / 6; they agree on 5/12. The human calls ties where the judge prefers GQA-8. Indicative only, but it suggests the judge overstates the gap a user would notice.

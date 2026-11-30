@@ -1,0 +1,62 @@
+{
+ "1": {
+  "thread_id": "b128_06",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ },
+ "2": {
+  "thread_id": "b128_09",
+  "A": "GQA-4 distilled",
+  "B": "GQA-8"
+ },
+ "3": {
+  "thread_id": "b256_00",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ },
+ "4": {
+  "thread_id": "b256_04",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ },
+ "5": {
+  "thread_id": "b512_08",
+  "A": "GQA-4 distilled",
+  "B": "GQA-8"
+ },
+ "6": {
+  "thread_id": "b512_07",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ },
+ "7": {
+  "thread_id": "b1024_06",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ },
+ "8": {
+  "thread_id": "b1024_04",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ },
+ "9": {
+  "thread_id": "b2048_07",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ },
+ "10": {
+  "thread_id": "b2048_05",
+  "A": "GQA-4 distilled",
+  "B": "GQA-8"
+ },
+ "11": {
+  "thread_id": "b4096_09",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ },
+ "12": {
+  "thread_id": "b4096_03",
+  "A": "GQA-8",
+  "B": "GQA-4 distilled"
+ }
+}

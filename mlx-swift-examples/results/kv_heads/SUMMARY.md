@@ -5,7 +5,7 @@
 **Answer:** GQA-4 works after two rounds of distillation toward GQA-8.
 - **Memory:** KV cache -50%; peak memory -240 MB at 4096 tokens.
 - **Speed:** decode ITL at 4096 tokens -13% on the Mac and -15% on the iPhone 13 Pro, where peak memory is also -24%.
-- **Quality:** fluent replies, no `</think>` leaks, but not equivalent to GQA-8 (KL 0.88, top-1 63%).
+- **Quality:** fluent replies, no `</think>` leaks, but not equivalent to GQA-8 (KL 0.88, top-1 63%). A GPT-4o judge prefers GQA-8 in 56% of reply pairs and GQA-4 in 19%; a 12-pair human blind check was milder (2 losses, 5 ties, 5 wins).
 
 GQA-2 and MQA-1 were not pursued. The detailed running log is `LOG.md`; code is in `python/kv_heads/` (see its README).
 
@@ -43,6 +43,20 @@ GQA-2 and MQA-1 were not pursued. The detailed running log is `LOG.md`; code is 
 | all | 1.49, top-1 52%, 30 leaks | **0.88, top-1 63%, 0 leaks** |
 
 Final GQA-4 replies are fluent and on-topic at every length, often worded differently from GQA-8.
+
+## Reply quality judged pairwise (`llm_judge/2026-11-30T002041`)
+
+GPT-4o compared GQA-8 and final GQA-4 replies (same seed) on all 180 reply pairs (60 test threads × 3), in both A/B orders. A win or loss counts only when both orders agree.
+
+| | GQA-4 win | Tie | GQA-4 loss |
+|---|---|---|---|
+| LLM judge, 180 pairs | 34 (19%) | 46 (26%) | 100 (56%) |
+| Human blind check, 12 pairs | 5 | 5 | 2 |
+| LLM judge on the same 12 pairs | 5 | 1 | 6 |
+
+- The judge prefers GQA-8 clearly (25% GQA-4 wins among decided pairs; equal models would be ~50%). The reasons it gives are about specificity and relevance, not length (12.7 vs 12.5 words).
+- There is no trend with thread length (win-or-tie 30–63% per bucket, within noise).
+- The human rater is milder: they rated most of the judge's GQA-8 wins as ties, and matched the judge on 5/12 outcomes. The quality gap is real but moderate; replies are usable, often less specific.
 
 ## Speed and memory on the Mac (interleaved A/B, `comparison/2026-11-27T022738`)
 
