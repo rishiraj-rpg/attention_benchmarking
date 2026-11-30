@@ -1,11 +1,30 @@
-# KV-head reduction side experiment: summary (closed 2026-11-27)
+# KV-head reduction side experiment: summary (closed 2026-11-30)
 
-**Question:** can Qwen3-1.7B-4bit's 8 KV heads (GQA-8) be reduced by checkpoint conversion, and what does that buy on the Mac?
+**Question:** can Qwen3-1.7B-4bit's 8 KV heads (GQA-8) be reduced by checkpoint conversion, and what does that buy on the Mac and the iPhone?
 
 **Answer:** GQA-4 works after two rounds of distillation toward GQA-8.
 - **Memory:** KV cache -50%; peak memory -240 MB at 4096 tokens.
 - **Speed:** decode ITL at 4096 tokens -13% on the Mac and -15% on the iPhone 13 Pro, where peak memory is also -24%.
 - **Quality:** fluent replies, no `</think>` leaks, but not equivalent to GQA-8 (KL 0.88, top-1 63%). A GPT-4o judge prefers GQA-8 in 56% of reply pairs and GQA-4 in 19%; a 12-pair human blind check was milder (2 losses, 5 ties, 5 wins).
+
+## Takeaway
+
+**Training-free KV-head pooling breaks the model, but distillation toward the original recovers usable replies, giving up to 15% faster decoding and 24% lower peak memory on an iPhone at a moderate quality cost.**
+
+Distillation is the key result. Pooling alone gives gibberish; the pipeline (layer-wise fix + two LoRA distillation rounds, ~7 h on an 8 GB M1) makes GQA-4 usable:
+
+| | Pooled only | After distillation |
+|---|---|---|
+| Replies | gibberish | fluent, on-topic |
+| KL vs GQA-8 | 10.8 | 0.88 |
+| Top-1 agreement with GQA-8 | 1.6% | 63% |
+| `</think>` leaks (60 test threads) | n/a (broken) | 0/60 |
+
+(Pooled numbers are from the DailyDialog validation set and the final ones from the 60 test threads; the gap is too large for that difference to matter.)
+
+- **Latency is a real reduction, confirmed on the phone with a drift check.** At 4096 tokens: -15% ITL, +19% decode tok/s, -9% total time, -24% peak memory. At short threads the gain is -3% to -5%.
+- **Replies are usable, not equivalent.** They are the same length as GQA-8's (12.5 vs 12.7 words) but often less specific. GPT-4o prefers GQA-8 in 56% of pairs; the human blind check was milder (5 wins, 5 ties, 2 losses out of 12).
+- **Lesson for the main comparison:** halving the KV does not halve the time on the phone. Decode is dominated by weight reads, so KV savings pay off mainly at long context. This is the reference point for sliding window / H2O / the trained indexer, which also reduce the keys/values used. The distillation recipe (KL to the unchanged baseline) is the same idea as the planned indexer training.
 
 GQA-2 and MQA-1 were not pursued. The detailed running log is `LOG.md`; code is in `python/kv_heads/` (see its README).
 
