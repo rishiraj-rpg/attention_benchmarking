@@ -322,6 +322,7 @@
 				LLMEval/Models/LongPrompt.md,
 				LLMEval/Models/OwnQwen3.swift,
 				LLMEval/Models/PresetPrompts.swift,
+				LLMEval/Models/SinkWindowCache.swift,
 				LLMEval/Models/ToolDefinitions.swift,
 				LLMEval/Services/FormatUtilities.swift,
 				LLMEval/Services/ToolExecutor.swift,
