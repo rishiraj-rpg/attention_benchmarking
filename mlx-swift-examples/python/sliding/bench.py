@@ -62,13 +62,14 @@ def copy_cache(cache):
 bench_mac.copy_cache = copy_cache  # generate() looks it up in bench_mac's globals
 
 
-def use(model, budget):
-    """Select the config: budget None = Baseline (mlx-lm KVCache), else sliding window + sinks."""
+def use(model, budget, sinks=SINKS):
+    """Select the config: budget None = Baseline (mlx-lm KVCache), else sliding window + `sinks`
+    sink tokens (budget includes the sinks)."""
     # Plain instance attribute (not an nn.Module child/parameter); make_prompt_cache checks hasattr.
     if budget is None:
         model.__dict__.pop("make_cache", None)
     else:
-        model.__dict__["make_cache"] = lambda: make_cache(model, budget, SINKS)
+        model.__dict__["make_cache"] = lambda: make_cache(model, budget, sinks)
 
 
 def eos_ids_for(tokenizer, config):

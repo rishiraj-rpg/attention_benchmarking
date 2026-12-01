@@ -19,8 +19,13 @@ Configs differ only in the cache (one model in memory). Uses python/sliding/benc
 helpers are re-implemented here (not imported) to keep the experiments separate.
 
 Writes results/sliding/quality_mac/<timestamp>/{per_thread.csv, summary.csv, replies.md, NOTES.md}.
+With --sys-sinks the sinks are the whole system block (system prompt + chat-template wrapper,
+74 tokens for this workload; a prefix of every prompt) instead of 4 tokens: configs
+"Window+sys-<budget>", same total budget (window = budget - sinks), so memory/compute equal plain
+Window and only which tokens are kept differs.
+
 Usage (repo root): python/.venv/bin/python python/sliding/eval_quality.py [--budgets 256 512 1024]
-    [--threads-per-bucket N]
+    [--sys-sinks] [--threads-per-bucket N]
 """
 
 import argparse
@@ -96,6 +101,8 @@ def distinct2(texts):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--budgets", type=int, nargs="*", default=[256, 512, 1024])
+    ap.add_argument("--sys-sinks", action="store_true",
+                    help="sinks = whole system block instead of 4 tokens (configs Window+sys-<budget>)")
     ap.add_argument("--threads-per-bucket", type=int)
     args = ap.parse_args()
 
@@ -108,7 +115,12 @@ def main():
     assert type(model).__module__ == "qwen3_own", type(model).__module__
     eos_ids = eos_ids_for(tok, config)
     im_end = tok.convert_tokens_to_ids("<|im_end|>")
-    configs = [("Baseline", None)] + [(f"Window-{b}", b) for b in args.budgets]
+    sys_block = tok.apply_chat_template(
+        [{"role": "system", "content": work["system_prompt"]}], tokenize=True)
+    sinks = len(sys_block) if args.sys_sinks else 4
+    label = "Window+sys" if args.sys_sinks else "Window"
+    assert all(b > sinks for b in args.budgets), (args.budgets, sinks)
+    configs = [("Baseline", None)] + [(f"{label}-{b}", b) for b in args.budgets]
     names = [n for n, _ in configs]
 
     threads = []
@@ -120,12 +132,13 @@ def main():
     for t in threads:
         idx = index[t["id"]]
         prompt = prompt_ids(tok, work["system_prompt"], t["thread"])
+        assert prompt[:len(sys_block)] == sys_block, t["id"]  # sinks = exactly the system block
         ref = tok.encode(t["reference"], add_special_tokens=False) + [im_end]
         tgt = mx.array(ref)
         reply_md += [f"## {t['id']} ({len(prompt)} tokens)", "", f"Reference: {t['reference']}", ""]
         teacher = None
         for name, budget in configs:
-            use(model, budget)
+            use(model, budget, sinks)
             lp = ref_logprobs(model, prompt, ref)
             if teacher is None:
                 teacher = lp
@@ -192,14 +205,18 @@ def main():
                      f"{s['think_leaks']} | {s['kv_mb_median']:.1f} |")
     cmd = ("python/.venv/bin/python python/sliding/eval_quality.py"
            f"{' --budgets ' + ' '.join(map(str, args.budgets)) if args.budgets != [256, 512, 1024] else ''}"
+           f"{' --sys-sinks' if args.sys_sinks else ''}"
            f"{' --threads-per-bucket ' + str(args.threads_per_bucket) if args.threads_per_bucket else ''}")
     notes = [
-        f"# Sliding window + sinks: quality on the test workload, Mac ({stamp})", "",
+        f"# Sliding window + {'system-block sinks' if args.sys_sinks else 'sinks'}: quality on the test "
+        f"workload, Mac ({stamp})", "",
         f"- Command: `{cmd}`",
         f"- Model: `{work['model']}` (4-bit), owned qwen3_own.py, mlx {mx.__version__}, "
         f"mlx-lm {mlx_lm.__version__}, {platform.platform()}",
         f"- Git: `{commit}`{' (uncommitted changes)' if dirty else ''}",
-        f"- Configs: {', '.join(names)} (4 sinks + window, budget = keys per layer/KV head)",
+        f"- Configs: {', '.join(names)} ({sinks} sink tokens"
+        f"{' = the whole system block' if args.sys_sinks else ''} + window, budget = keys per layer/KV head, "
+        f"window = budget - {sinks})",
         f"- Workload: `{WORKLOAD.relative_to(ROOT)}`, {len(threads)} threads, buckets {work['buckets']}",
         "- Ref PPL: perplexity of the real next message (+ `<|im_end|>`) given the app prompt, pooled over "
         "tokens, teacher-forced through each config's cache (prefill chunks of 512, then the reference as "
