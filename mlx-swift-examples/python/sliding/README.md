@@ -17,5 +17,13 @@ Why not mlx-lm's `RotatingKVCache(max_size, keep=4)`: its multi-token (prefill) 
 window over cache slots, so inside a prefill chunk the sinks are masked out for every query after
 the first. Sinks only count during single-token decode.
 
+Variants: **Window** = 4 sinks (StreamingLLM); **Window+sys** (`eval_quality.py --sys-sinks`) = the whole
+74-token system block as sinks, same total budget. Window+sys keeps the reply instruction and is much
+closer to Baseline (results/sliding/quality_mac/2026-11-30T223325).
+
+iPhone: Swift port in `Applications/LLMEval/Models/SinkWindowCache.swift` (`SinkWindowCache`, `CacheConfig`);
+app methods "Window" / "Window+sys" + KV budget picker; CSV labels `Window-<budget>` / `Window+sys-<budget>`;
+in-app "Check window" (budget 8192 must equal Baseline; budget 256 must physically evict).
+
 Results: `results/sliding/<step>/<timestamp>/` (never overwritten).
 Run from repo root: `python/.venv/bin/python python/sliding/check_sliding.py`

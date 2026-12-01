@@ -44,6 +44,10 @@ class LLMEvaluator {
     var replyStats: ReplyStats?
     var replyError: String?
     var attentionMethod = AttentionMethod.baseline
+    /// KV budget (keys per layer and KV head, sinks included) for the Window methods.
+    var windowBudget = 1024
+    /// Which KV cache reply runs use (method + budget).
+    var cacheConfig: CacheConfig { CacheConfig(method: attentionMethod, budget: windowBudget) }
 
     /// Which Qwen3 code runs: our copy `OwnQwen3Model` (default) or stock MLXLLM `Qwen3Model`.
     var modelImpl = ModelImpl.owned
@@ -454,7 +458,7 @@ class LLMEvaluator {
             do {
                 let modelContainer = try await load()
                 let result = try await ReplyGenerator.generate(
-                    container: modelContainer, thread: thread)
+                    container: modelContainer, thread: thread, cacheConfig: cacheConfig)
                 replies = result.replies
                 replyStats = result.stats
             } catch {
@@ -510,7 +514,8 @@ class LLMEvaluator {
         let workload = try loadWorkload()
 
         let modelContainer = try await load()
-        let method = attentionMethod.rawValue
+        let cacheConfig = self.cacheConfig
+        let method = cacheConfig.label  // "Baseline", "Window-512", "Window+sys-1024"
         let modelClass = self.modelClass
         let stamp = Date().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false))
             .replacingOccurrences(of: ":", with: "")
@@ -524,7 +529,7 @@ class LLMEvaluator {
         func run(_ item: Workload.Item, seed: UInt64) async throws -> ReplyResult {
             try await ReplyGenerator.generate(
                 container: modelContainer, thread: item.thread, logPrompt: false, ignoreEOS: true,
-                seed: seed)
+                seed: seed, cacheConfig: cacheConfig)
         }
 
         // Seed depends only on the thread's position in the JSON, so a thread gets the same
@@ -671,6 +676,127 @@ class LLMEvaluator {
         _ = try await load()
     }
 
+    /// Sliding-window check on the loaded model (use "Own copy"), first thread of the 128 / 1024 /
+    /// 4096 buckets, same greedy procedure as the equivalence check:
+    ///  A. Window and Window+sys with budget 8192 (>= every prompt + 60 tokens, nothing evicted)
+    ///     must equal Baseline: max |Δlogit| <= 1e-5 at the last prompt position and every greedy
+    ///     step, identical tokens (CLAUDE.md: budget = full context reproduces Baseline).
+    ///  B. Window-256 and Window+sys-256: the cache physically holds min(tokens, 256) entries after
+    ///     prefill and after decoding (eviction is real). Divergence from Baseline is reported only.
+    func runWindowCheck() {
+        guard !running else { return }
+
+        generationTask = Task {
+            running = true
+            benchmarkRunning = true
+            replyError = nil
+            reportFile = nil
+            setIdleTimerDisabled(true)
+            do {
+                try await windowCheck()
+            } catch is CancellationError {
+                benchmarkProgress = "Window check stopped"
+            } catch {
+                replyError = "Window check failed: \(error)"
+            }
+            setIdleTimerDisabled(false)
+            benchmarkRunning = false
+            running = false
+        }
+    }
+
+    private func windowCheck() async throws {
+        let workload = try loadWorkload()
+        let items = [128, 1024, 4096].compactMap { bucket in
+            workload.threads.first { $0.bucket == bucket }
+        }
+        let tolerance: Float = 1e-5
+        let fullBudget = 8192
+        let smallBudget = 256
+        let container = try await load()
+        let modelClass = self.modelClass
+
+        var pass = true
+        var rows: [String] = []
+        for (i, item) in items.enumerated() {
+            try Task.checkCancellation()
+            benchmarkProgress = "Window check: thread \(i + 1)/\(items.count) (\(item.id)), Baseline"
+            let base = try await EquivalenceRun.make(container: container, thread: item.thread)
+            rows.append("\(item.id): \(base.promptTokens) prompt tokens")
+
+            for method in [AttentionMethod.window, .windowSys] {
+                for budget in [fullBudget, smallBudget] {
+                    try Task.checkCancellation()
+                    let cfg = CacheConfig(method: method, budget: budget)
+                    benchmarkProgress =
+                        "Window check: thread \(i + 1)/\(items.count) (\(item.id)), \(cfg.label)"
+                    let run = try await EquivalenceRun.make(
+                        container: container, thread: item.thread, cacheConfig: cfg)
+                    let lastDiff = EquivalenceRun.maxAbsDiff(base.lastLogits, run.lastLogits)
+                    let firstMismatch = zip(base.tokens, run.tokens).enumerated()
+                        .first { $0.element.0 != $0.element.1 }?.offset
+                    // Steps with identical inputs: up to and including the first token mismatch
+                    let nSame = firstMismatch.map { $0 + 1 } ?? base.stepLogits.count
+                    let decodeDiff =
+                        zip(base.stepLogits.prefix(nSame), run.stepLogits.prefix(nSame))
+                        .map { EquivalenceRun.maxAbsDiff($0, $1) }.max() ?? 0
+                    let total = base.promptTokens + EquivalenceRun.greedySteps
+                    let ok: Bool
+                    let test: String
+                    if total <= budget {
+                        test = "A (= Baseline)"
+                        ok = firstMismatch == nil && lastDiff <= tolerance && decodeDiff <= tolerance
+                    } else {
+                        test = "B (eviction)"
+                        ok =
+                            run.cacheTokensAfterPrefill == min(base.promptTokens, budget)
+                            && run.cacheTokensAtEnd == min(total, budget)
+                    }
+                    pass = pass && ok
+                    let reply = run.text.components(separatedBy: "<|im_end|>").first ?? run.text
+                    rows.append(
+                        "  \(cfg.label) [\(test)] \(ok ? "ok" : "FAIL") | sinks \(run.sinks) | "
+                            + "cache tokens after prefill \(run.cacheTokensAfterPrefill), at end \(run.cacheTokensAtEnd) | "
+                            + "last-pos Δ \(String(format: "%.2e", lastDiff)) | "
+                            + "decode Δ (before 1st mismatch) \(String(format: "%.2e", decodeDiff)) | "
+                            + "first token mismatch \(firstMismatch.map { String($0) } ?? "none")\n"
+                            + "    reply: \(reply.trimmingCharacters(in: .whitespacesAndNewlines))")
+                }
+            }
+            let baseReply = base.text.components(separatedBy: "<|im_end|>").first ?? base.text
+            rows.append("  Baseline reply: \(baseReply.trimmingCharacters(in: .whitespacesAndNewlines))")
+        }
+
+        #if DEBUG
+            let build = "Debug"
+        #else
+            let build = "Release"
+        #endif
+        let stamp = Date().formatted(
+            .iso8601.year().month().day().time(includingFractionalSeconds: false)
+        ).replacingOccurrences(of: ":", with: "")
+        let report =
+            [
+                "Window check: Window / Window+sys vs Baseline on \(modelClass) (\(stamp))",
+                "RESULT: \(pass ? "PASS" : "FAIL")",
+                "A: budget \(fullBudget) (nothing evicted) must equal Baseline: max |Δlogit| <= \(tolerance) "
+                    + "at the last prompt position and every one of \(EquivalenceRun.greedySteps) greedy steps, "
+                    + "tokens identical.",
+                "B: budget \(smallBudget): cache holds min(tokens, \(smallBudget)) after prefill and at the end "
+                    + "(physical eviction). Divergence from Baseline is expected and only reported.",
+                "model: \(modelName), build: \(build), "
+                    + "thermal: \(BenchmarkCSV.thermalName(ProcessInfo.processInfo.thermalState))",
+                "",
+            ] + rows
+        let text = report.joined(separator: "\n") + "\n"
+        print(text)
+
+        let url = URL.documentsDirectory.appending(path: "window_check_\(stamp).txt")
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        reportFile = url
+        benchmarkProgress = "Window check \(pass ? "PASS" : "FAIL") → \(url.lastPathComponent)"
+    }
+
     /// Wait until the phone is back to nominal thermal state, so every run starts cool. Gives up
     /// after `maxWait` (e.g. a charging phone that never reaches nominal). Returns seconds waited.
     private func waitUntilNominal(maxWait: Duration = .seconds(600)) async throws -> Double {
@@ -709,10 +835,20 @@ enum AttentionMethod: String, CaseIterable, Identifiable {
     /// The model's own attention (GQA: 16 query heads share 8 KV heads) over the full KV cache.
     /// Not called "Dense", which reads as full multi-head attention (MHA).
     case baseline = "Baseline"
+    /// Sliding window + 4 sink tokens (StreamingLLM-style), `SinkWindowCache`. Same as
+    /// python/sliding/sink_cache.py.
+    case window = "Window"
+    /// Sliding window with the whole system block (system prompt + template wrapper, 74 tokens)
+    /// as sinks, so the reply instruction is never evicted. Same total budget as Window.
+    case windowSys = "Window+sys"
     var id: Self { self }
 }
 
 struct ReplyStats: Sendable {
+    /// `CacheConfig.label` of the run ("Baseline", "Window-512", ...).
+    var method = ""
+    /// Tokens in the KV cache after prefill (per layer); < promptTokens when the window evicted.
+    var cacheTokens = 0
     var promptTokens = 0
     var ttftMs = 0.0
     /// prompt tokens / TTFT
@@ -870,10 +1006,18 @@ struct EquivalenceRun: Sendable {
     var stepLogits: [[Float]]
     var tokens: [Int]
     var text: String
+    /// Tokens held by the layer-0 KV cache after prefill and after the greedy steps, and the sink
+    /// count (0 for Baseline). Used by the window check (physical eviction).
+    var cacheTokensAfterPrefill = 0
+    var cacheTokensAtEnd = 0
+    var sinks = 0
 
     /// Same prompt as `ReplyGenerator` (system prompt + chat turns, thinking off); prefill in chunks
-    /// of 512, then `greedySteps` argmax steps with the KV cache (EOS ignored).
-    static func make(container: ModelContainer, thread: String) async throws -> EquivalenceRun {
+    /// of 512, then `greedySteps` argmax steps with the KV cache (EOS ignored). `cacheConfig`
+    /// selects the KV cache exactly as in `ReplyGenerator` (default Baseline: model.newCache).
+    static func make(
+        container: ModelContainer, thread: String, cacheConfig: CacheConfig = CacheConfig()
+    ) async throws -> EquivalenceRun {
         let input = UserInput(
             chat: [.system(ReplyGenerator.systemPrompt)] + ReplyGenerator.chatTurns(from: thread),
             additionalContext: ["enable_thinking": false]
@@ -886,7 +1030,9 @@ struct EquivalenceRun: Sendable {
             let n = prompt.dim(0)
             let stepSize = 512
 
-            let cache = model.newCache(parameters: nil)
+            let promptIds = prompt.asType(.int32).asArray(Int32.self).map { Int($0) }
+            let imEndId = context.tokenizer.convertTokenToId("<|im_end|>")
+            let cache = cacheConfig.makeCache(model: model, promptTokens: promptIds, imEndId: imEndId)
             var offset = 0
             while n - offset > stepSize {
                 _ = model(prompt[offset ..< offset + stepSize].expandedDimensions(axis: 0), cache: cache)
@@ -895,6 +1041,8 @@ struct EquivalenceRun: Sendable {
             }
             var logits = model(prompt[offset ..< n].expandedDimensions(axis: 0), cache: cache)[
                 0..., -1, 0...]
+            eval(logits)
+            let afterPrefill = cache.first?.state.first?.dim(2) ?? 0
 
             var stepLogits: [[Float]] = []
             var tokens: [Int] = []
@@ -907,12 +1055,16 @@ struct EquivalenceRun: Sendable {
                 logits = model(y.expandedDimensions(axis: 1), cache: cache)[0..., -1, 0...]
             }
 
+            eval(logits)
             return EquivalenceRun(
                 promptTokens: n,
                 lastLogits: stepLogits.first ?? [],
                 stepLogits: stepLogits,
                 tokens: tokens,
-                text: context.tokenizer.decode(tokenIds: tokens)
+                text: context.tokenizer.decode(tokenIds: tokens),
+                cacheTokensAfterPrefill: afterPrefill,
+                cacheTokensAtEnd: cache.first?.state.first?.dim(2) ?? 0,
+                sinks: cacheConfig.sinks(promptTokens: promptIds, imEndId: imEndId)
             )
         }
     }
@@ -1038,7 +1190,8 @@ enum ReplyGenerator {
         prefillStepSize: Int = 512,
         logPrompt: Bool = true,
         ignoreEOS: Bool = false,
-        seed: UInt64? = nil
+        seed: UInt64? = nil,
+        cacheConfig: CacheConfig = CacheConfig()
     ) async throws -> ReplyResult {
         let input = UserInput(
             chat: [.system(systemPrompt)] + chatTurns(from: thread),
@@ -1068,9 +1221,12 @@ enum ReplyGenerator {
             let promptTokens = lmInput.text.tokens
             let promptLength = promptTokens.dim(0)
 
+            // Token ids on the CPU (before timing): logged below, and Window+sys finds its sinks in them
+            let promptIds = promptTokens.asType(.int32).asArray(Int32.self).map { Int($0) }
+            let imEndId = tokenizer.convertTokenToId("<|im_end|>")
+
             // Debug: show the exact prompt the model sees (chat template applied, special tokens kept)
             if logPrompt {
-                let promptIds = promptTokens.asType(.int32).asArray(Int32.self).map { Int($0) }
                 print("=== PROMPT (\(promptLength) tokens) ===\n\(tokenizer.decode(tokenIds: promptIds))\n=== END PROMPT ===")
             }
 
@@ -1078,8 +1234,9 @@ enum ReplyGenerator {
             Memory.peakMemory = 0
             let start = Date.timeIntervalSinceReferenceDate
 
-            // Prefill once (batch 1), in chunks like mlx-lm
-            var cache = model.newCache(parameters: nil)
+            // Prefill once (batch 1), in chunks like mlx-lm. Baseline: model.newCache (unchanged);
+            // Window / Window+sys: SinkWindowCache per layer.
+            var cache = cacheConfig.makeCache(model: model, promptTokens: promptIds, imEndId: imEndId)
             var offset = 0
             while promptLength - offset > prefillStepSize {
                 let chunk = promptTokens[offset ..< offset + prefillStepSize]
@@ -1092,6 +1249,7 @@ enum ReplyGenerator {
 
             let lastLogits = prefillLogits[0..., -1, 0...]
             eval([lastLogits] + cache.flatMap { $0.state })
+            let cacheTokens = cache.first?.state.first?.dim(2) ?? 0
 
             var tokens = Array(repeating: [Int](), count: numReplies)
             var done = Array(repeating: false, count: numReplies)
@@ -1174,6 +1332,8 @@ enum ReplyGenerator {
             let decodeTime = end - firstTick
 
             let stats = ReplyStats(
+                method: cacheConfig.label,
+                cacheTokens: cacheTokens,
                 promptTokens: promptLength,
                 ttftMs: (firstTick - start) * 1000,
                 prefillTokensPerSec: firstTick > start
