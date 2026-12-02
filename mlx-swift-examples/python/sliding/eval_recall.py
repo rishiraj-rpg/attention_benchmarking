@@ -21,6 +21,9 @@ Configs (one model, differ only in the cache): Baseline, Window+sys-512, Window+
 
 Writes results/sliding/recall_mac/<timestamp>/{per_thread.csv, summary.csv, replies.md, NOTES.md}.
 Usage (repo root): python/.venv/bin/python python/sliding/eval_recall.py [--threads-per-bucket N]
+Other weights (e.g. GQA-4 distilled, Baseline + control only, results under kv_heads):
+    python/.venv/bin/python python/sliding/eval_recall.py --model models/kv_heads/export/Qwen3-1.7B-4bit-GQA4-distilled \
+        --label "GQA-4 (distilled)" --configs Baseline Control --out-base results/kv_heads/recall_mac
 """
 
 import argparse
@@ -89,14 +92,19 @@ def fact_kept(t, prompt_len, budget, sinks):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threads-per-bucket", type=int)
+    ap.add_argument("--model", help="weights path/repo (default: the workload's model)")
+    ap.add_argument("--label", help="name for Baseline/Control rows with --model (e.g. 'GQA-4 (distilled)')")
+    ap.add_argument("--configs", nargs="*", help="subset by name prefix, e.g. Baseline Control")
+    ap.add_argument("--out-base", type=Path, default=OUT_BASE)
     args = ap.parse_args()
 
     stamp = datetime.now().strftime("%Y-%m-%dT%H%M%S")
-    out_dir = OUT_BASE / stamp
+    out_dir = args.out_base.resolve() / stamp
     out_dir.mkdir(parents=True, exist_ok=False)
 
     work = json.loads(WORKLOAD.read_text())
-    model, tok, config = load_own.load(work["model"], return_config=True)
+    model_src = str(Path(args.model).resolve()) if args.model and Path(args.model).exists() else (args.model or work["model"])
+    model, tok, config = load_own.load(model_src, return_config=True)
     assert type(model).__module__ == "qwen3_own", type(model).__module__
     eos_ids = eos_ids_for(tok, config)
     sys_block = tok.apply_chat_template([{"role": "system", "content": work["system_prompt"]}], tokenize=True)
@@ -107,6 +115,11 @@ def main():
                ("Window+sys-1024", 1024, S, "thread"),
                ("Window-1024", 1024, 4, "thread"),
                ("Control (Baseline, no fact)", None, 0, "thread_no_fact")]
+    if args.configs:
+        configs = [c for c in configs if any(c[0].startswith(p) for p in args.configs)]
+    if args.label:
+        configs = [(args.label if n == "Baseline" else n.replace("Baseline", args.label), *rest)
+                   for n, *rest in configs]
     names = [c[0] for c in configs]
 
     threads = []
@@ -180,12 +193,17 @@ def main():
 
     commit, dirty = git_info()
     cmd = ("python/.venv/bin/python python/sliding/eval_recall.py"
-           f"{' --threads-per-bucket ' + str(args.threads_per_bucket) if args.threads_per_bucket else ''}")
+           f"{' --threads-per-bucket ' + str(args.threads_per_bucket) if args.threads_per_bucket else ''}"
+           f"{' --model ' + args.model if args.model else ''}"
+           f"{' --label ' + repr(args.label) if args.label else ''}"
+           f"{' --configs ' + ' '.join(args.configs) if args.configs else ''}"
+           f"{' --out-base ' + str(args.out_base) if args.out_base != OUT_BASE else ''}")
     notes = [
         f"# Planted-fact recall: sliding window + sinks vs Baseline, Mac ({stamp})", "",
         f"- Command: `{cmd}`",
-        f"- Model: `{work['model']}` (4-bit), owned qwen3_own.py, mlx {mx.__version__}, "
+        f"- Model: `{args.model or work['model']}` (4-bit, {config['num_key_value_heads']} KV heads), owned qwen3_own.py, mlx {mx.__version__}, "
         f"mlx-lm {mlx_lm.__version__}, {platform.platform()}",
+        f"- Configs run: {', '.join(names)}",
         f"- Git: `{commit}`{' (uncommitted changes)' if dirty else ''}",
         f"- Workload: `{WORKLOAD.relative_to(ROOT)}`, {len(threads)} threads, buckets {work['buckets']}; "
         f"fact at tokens {threads[0]['system_tokens']}..~{max(t['fact_token_end'] for t in threads)}, "

@@ -6,6 +6,7 @@
 - **Memory:** KV cache -50%; peak memory -240 MB at 4096 tokens.
 - **Speed:** decode ITL at 4096 tokens -13% on the Mac and -15% on the iPhone 13 Pro, where peak memory is also -24%.
 - **Quality:** fluent replies, no `</think>` leaks, but not equivalent to GQA-8 (KL 0.88, top-1 63%). A GPT-4o judge prefers GQA-8 in 56% of reply pairs and GQA-4 in 19%; a 12-pair human blind check was milder (2 losses, 5 ties, 5 wins).
+- **Recall (added 2026-12-01):** GQA-4 has lost long-range recall. A fact planted early in the thread is recalled in 10% of threads (GQA-8: 87%): 40% at 128 tokens, 0% from 1024 on, although the fact is in the cache. See "Planted-fact recall" below.
 
 ## Takeaway
 
@@ -23,6 +24,7 @@ Distillation is the key result. Pooling alone gives gibberish; the pipeline (lay
 (Pooled numbers are from the DailyDialog validation set and the final ones from the 60 test threads; the gap is too large for that difference to matter.)
 
 - **Latency is a real reduction, confirmed on the phone with a drift check.** At 4096 tokens: -15% ITL, +19% decode tok/s, -9% total time, -24% peak memory. At short threads the gain is -3% to -5%.
+- **Long-range recall is lost** (10% vs 87%, see below): the main hidden cost of GQA-4.
 - **Replies are usable, not equivalent.** They are the same length as GQA-8's (12.5 vs 12.7 words) but often less specific. GPT-4o prefers GQA-8 in 56% of pairs; the human blind check was milder (5 wins, 5 ties, 2 losses out of 12).
 - **Lesson for the main comparison:** halving the KV does not halve the time on the phone. Decode is dominated by weight reads, so KV savings pay off mainly at long context. This is the reference point for sliding window / H2O / the trained indexer, which also reduce the keys/values used. The distillation recipe (KL to the unchanged baseline) is the same idea as the planned indexer training.
 
@@ -110,6 +112,24 @@ iPhone 13 Pro (A15, 6 GB), Release build `9a791ab`, Own copy + Baseline attentio
 - The two GQA-8 runs, 2.5 h apart, agree within 1.6% on every metric (`comparison_iphone_drift/2026-11-29T235629`). The GQA-4 gains are real.
 - Gains are somewhat larger than on the Mac: ITL -15% vs -13%, and peak -491 vs -240 MB at 4096. Peak saves ~2× the KV saving, likely because the prefilled cache and the per-reply copy are both resident.
 - 0 `<think>` leaks in 180 phone replies; replies are fluent but differ from GQA-8, matching the Mac quality eval.
+
+## Planted-fact recall (`recall_mac/2026-12-01T203535`, added 2026-12-01)
+
+Workload `workloads/planted_facts.json`: the 60 test threads with a fact (gate code, name, room number...) planted right after the system prompt and the last turn replaced by a question about it. Greedy reply; recall = the answer appears in it. GQA-8 numbers from `results/sliding/recall_mac/2026-12-01T170802` (same threads and seeds).
+
+| Bucket | GQA-8 | GQA-4 distilled | GQA-4 no-fact control |
+|---|---|---|---|
+| 128 | 100% | 40% | 0% |
+| 256 | 80% | 10% | 0% |
+| 512 | 100% | 10% | 0% |
+| 1024 | 80% | 0% | 0% |
+| 2048 | 90% | 0% | 0% |
+| 4096 | 70% | 0% | 0% |
+| all | 87% | **10%** | 0% |
+
+- At >=512 tokens GQA-4's replies are mostly the same as without the fact (invented codes like "1234"). The answer log-prob (-11 median) is above the control (-17) but far from GQA-8 (-0.6 to -6.5).
+- Distillation toward GQA-8 on chat text recovered local next-token behaviour (KL 0.88) but not retrieval of an exact token far back. KL, top-1 and the LLM judge did not show this; the recall test is needed to see it.
+- Compared with the sliding window (`results/sliding/`): Window+sys-1024 is faster on the phone (-12% vs -9% total at 4096), has a smaller KV cache (-75% vs -50%), is closer to GQA-8 on replies, and keeps recall for facts within its window. GQA-4 is worse on every measure.
 
 ## Why GQA-2 / MQA-1 were not pursued
 - **Little extra speed.** Attention kernel time at 4096 tokens over 28 layers (`sdpa_micro.py`) is 10.9 / 6.6 / 6.2 ms for 8 / 4 / 1 KV heads, so going below 4 heads saves <0.5 ms of a ~28 ms token.
