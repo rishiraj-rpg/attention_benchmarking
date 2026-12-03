@@ -1,0 +1,15 @@
+config,bucket,threads,fact_kept_mean,recall_greedy,recall_sampled,answer_logprob_median
+GQA-4 (distilled),128,10,1.0,0.4,0.29999999999999993,-6.764405250549316
+GQA-4 (distilled),256,10,1.0,0.1,0.13333333333333333,-9.614042282104492
+GQA-4 (distilled),512,10,1.0,0.1,0.03333333333333333,-12.653461456298828
+GQA-4 (distilled),1024,10,1.0,0.0,0.03333333333333333,-11.260207176208496
+GQA-4 (distilled),2048,10,1.0,0.0,0.0,-11.65624713897705
+GQA-4 (distilled),4096,10,1.0,0.0,0.0,-15.25361156463623
+GQA-4 (distilled),all,60,1.0,0.1,0.08333333333333331,-10.962618827819824
+"Control (GQA-4 (distilled), no fact)",128,10,0.0,0.0,0.0,-18.554022789001465
+"Control (GQA-4 (distilled), no fact)",256,10,0.0,0.0,0.0,-15.679349899291992
+"Control (GQA-4 (distilled), no fact)",512,10,0.0,0.0,0.0,-17.07610511779785
+"Control (GQA-4 (distilled), no fact)",1024,10,0.0,0.0,0.0,-16.706953048706055
+"Control (GQA-4 (distilled), no fact)",2048,10,0.0,0.0,0.0,-15.727287292480469
+"Control (GQA-4 (distilled), no fact)",4096,10,0.0,0.0,0.0,-17.83220100402832
+"Control (GQA-4 (distilled), no fact)",all,60,0.0,0.0,0.0,-16.846440315246582

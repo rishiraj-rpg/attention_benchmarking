@@ -218,3 +218,9 @@ Held-out DailyDialog **validation** split, 16 seqs × 4 dialogs, 9,895 tokens.
 - Observation: GQA-4 replies are fluent but judged less specific/relevant than GQA-8 more than half the time. This is a clear but moderate quality cost, consistent with KL 0.88 / top-1 63%. A judge noise floor (GQA-8 vs GQA-8) and the human spot check are still open.
 - API key: read from the OPENAI_API_KEY env var (user's ~/.zshrc); not stored in the repo.
 - Human blind spot check (12 pairs, 2 per bucket; user's ratings): GQA-4 win 5 / tie 5 / loss 2. The judge on the same pairs gave 5 / 1 / 6; they agree on 5/12. The human calls ties where the judge prefers GQA-8. Indicative only, but it suggests the judge overstates the gap a user would notice.
+
+## 2026-12-01: Planted-fact recall, GQA-4 distilled (`recall_mac/2026-12-01T203535`)
+- Workload `workloads/planted_facts.json` (fact right after the system block, question at the end; `python/make_planted.py`). Script: `python/sliding/eval_recall.py --model models/kv_heads/export/Qwen3-1.7B-4bit-GQA4-distilled --label "GQA-4 (distilled)" --configs Baseline Control` (full cache + no-fact control). GQA-8 reference: `results/sliding/recall_mac/2026-12-01T170802` (same threads and seeds).
+- Greedy recall GQA-8 -> GQA-4: 128: 100 -> 40%, 256: 80 -> 10%, 512: 100 -> 10%, 1024-4096: 70-90% -> 0%. Overall 87% -> 10% (sampled 88% -> 8%). No-fact control 0%.
+- Answer log-prob (median) -11 vs -17 for the control and -0.6 to -6.5 for GQA-8: a trace of the fact remains, not enough to produce it. At >=512 tokens GQA-4's replies are mostly the same as its no-fact replies.
+- Observation: **GQA-4 has lost long-range recall even though every token is in its cache.** Distillation on chat text (KL to GQA-8) recovered local next-token behaviour, not exact retrieval of a token far back. KL/top-1 and the LLM judge did not reveal this. It is worse than the sliding window (Window+sys-1024 keeps recall up to ~950 tokens back, 0% beyond).

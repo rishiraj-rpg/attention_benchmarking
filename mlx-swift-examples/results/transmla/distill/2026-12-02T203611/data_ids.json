@@ -1,0 +1,487 @@
+{
+ "split": "train",
+ "seed": 0,
+ "dropped_as_test_duplicates": 47,
+ "lengths": [
+  512,
+  1024
+ ],
+ "threads": [
+  {
+   "prompt_len": 470,
+   "target": 512,
+   "train_dialog_ids": [
+    9002,
+    8864,
+    9635
+   ],
+   "tokens": 499
+  },
+  {
+   "prompt_len": 1002,
+   "target": 1024,
+   "train_dialog_ids": [
+    8326,
+    3539,
+    9062,
+    5978,
+    6998,
+    8488,
+    9483,
+    8382,
+    935,
+    4655
+   ],
+   "tokens": 1010
+  },
+  {
+   "prompt_len": 494,
+   "target": 512,
+   "train_dialog_ids": [
+    330,
+    3544,
+    10270,
+    8476,
+    10555
+   ],
+   "tokens": 528
+  },
+  {
+   "prompt_len": 1010,
+   "target": 1024,
+   "train_dialog_ids": [
+    8604,
+    2176,
+    10425,
+    6248,
+    896,
+    10441,
+    6179
+   ],
+   "tokens": 1016
+  },
+  {
+   "prompt_len": 492,
+   "target": 512,
+   "train_dialog_ids": [
+    8480,
+    10647,
+    10850,
+    7283
+   ],
+   "tokens": 505
+  },
+  {
+   "prompt_len": 997,
+   "target": 1024,
+   "train_dialog_ids": [
+    10058,
+    6411,
+    5453,
+    4366,
+    872,
+    1630,
+    498
+   ],
+   "tokens": 1032
+  },
+  {
+   "prompt_len": 493,
+   "target": 512,
+   "train_dialog_ids": [
+    10489,
+    6802,
+    240,
+    5097
+   ],
+   "tokens": 539
+  },
+  {
+   "prompt_len": 991,
+   "target": 1024,
+   "train_dialog_ids": [
+    8534,
+    9926,
+    1591,
+    10203,
+    9876,
+    1427,
+    7435
+   ],
+   "tokens": 1008
+  },
+  {
+   "prompt_len": 501,
+   "target": 512,
+   "train_dialog_ids": [
+    8338,
+    11084,
+    825,
+    10190,
+    10768
+   ],
+   "tokens": 516
+  },
+  {
+   "prompt_len": 974,
+   "target": 1024,
+   "train_dialog_ids": [
+    9921,
+    1176,
+    3226,
+    838,
+    6510,
+    2968,
+    10012
+   ],
+   "tokens": 989
+  },
+  {
+   "prompt_len": 421,
+   "target": 512,
+   "train_dialog_ids": [
+    273,
+    10574,
+    9308
+   ],
+   "tokens": 431
+  },
+  {
+   "prompt_len": 1005,
+   "target": 1024,
+   "train_dialog_ids": [
+    8213,
+    11073,
+    6657,
+    7066,
+    9462,
+    9436,
+    1167
+   ],
+   "tokens": 1021
+  },
+  {
+   "prompt_len": 482,
+   "target": 512,
+   "train_dialog_ids": [
+    10152,
+    2335
+   ],
+   "tokens": 506
+  },
+  {
+   "prompt_len": 988,
+   "target": 1024,
+   "train_dialog_ids": [
+    4485,
+    4459,
+    1144,
+    7713,
+    4146,
+    2296
+   ],
+   "tokens": 1022
+  },
+  {
+   "prompt_len": 491,
+   "target": 512,
+   "train_dialog_ids": [
+    7789,
+    3930,
+    3366,
+    3049,
+    7293
+   ],
+   "tokens": 504
+  },
+  {
+   "prompt_len": 977,
+   "target": 1024,
+   "train_dialog_ids": [
+    3611,
+    1088,
+    10769,
+    4905,
+    5503,
+    3825,
+    2245
+   ],
+   "tokens": 1002
+  },
+  {
+   "prompt_len": 505,
+   "target": 512,
+   "train_dialog_ids": [
+    3056,
+    7448,
+    10477,
+    9519,
+    5156
+   ],
+   "tokens": 514
+  },
+  {
+   "prompt_len": 997,
+   "target": 1024,
+   "train_dialog_ids": [
+    6045,
+    535,
+    10363,
+    9136,
+    10376,
+    10803,
+    4600,
+    10411
+   ],
+   "tokens": 1009
+  },
+  {
+   "prompt_len": 502,
+   "target": 512,
+   "train_dialog_ids": [
+    2515,
+    6901,
+    8201,
+    7342
+   ],
+   "tokens": 528
+  },
+  {
+   "prompt_len": 1022,
+   "target": 1024,
+   "train_dialog_ids": [
+    5742,
+    10346,
+    9663,
+    1797,
+    7323,
+    910,
+    1947,
+    5125
+   ],
+   "tokens": 1030
+  },
+  {
+   "prompt_len": 456,
+   "target": 512,
+   "train_dialog_ids": [
+    6480,
+    619,
+    3345
+   ],
+   "tokens": 485
+  },
+  {
+   "prompt_len": 1007,
+   "target": 1024,
+   "train_dialog_ids": [
+    442,
+    4391,
+    7865,
+    10306,
+    6176,
+    4259
+   ],
+   "tokens": 1019
+  },
+  {
+   "prompt_len": 449,
+   "target": 512,
+   "train_dialog_ids": [
+    467,
+    10121,
+    8020
+   ],
+   "tokens": 478
+  },
+  {
+   "prompt_len": 1006,
+   "target": 1024,
+   "train_dialog_ids": [
+    1685,
+    10737,
+    4742,
+    828,
+    8785,
+    8767,
+    1276,
+    10446
+   ],
+   "tokens": 1022
+  },
+  {
+   "prompt_len": 497,
+   "target": 512,
+   "train_dialog_ids": [
+    2899,
+    2268,
+    943
+   ],
+   "tokens": 503
+  },
+  {
+   "prompt_len": 983,
+   "target": 1024,
+   "train_dialog_ids": [
+    6135,
+    7484,
+    7959,
+    1596,
+    3762,
+    3959,
+    5308,
+    233
+   ],
+   "tokens": 1031
+  },
+  {
+   "prompt_len": 408,
+   "target": 512,
+   "train_dialog_ids": [
+    2564,
+    958,
+    9145
+   ],
+   "tokens": 412
+  },
+  {
+   "prompt_len": 1002,
+   "target": 1024,
+   "train_dialog_ids": [
+    1446,
+    10552,
+    6754,
+    1831,
+    10156,
+    47,
+    4602,
+    2396,
+    6465
+   ],
+   "tokens": 1010
+  },
+  {
+   "prompt_len": 507,
+   "target": 512,
+   "train_dialog_ids": [
+    5977,
+    9018,
+    3537,
+    2637
+   ],
+   "tokens": 518
+  },
+  {
+   "prompt_len": 1008,
+   "target": 1024,
+   "train_dialog_ids": [
+    8455,
+    3673,
+    4010,
+    6416,
+    4690,
+    6533,
+    10660,
+    1397,
+    6432
+   ],
+   "tokens": 1023
+  },
+  {
+   "prompt_len": 491,
+   "target": 512,
+   "train_dialog_ids": [
+    3666,
+    1563,
+    2184,
+    963,
+    9396
+   ],
+   "tokens": 501
+  },
+  {
+   "prompt_len": 1012,
+   "target": 1024,
+   "train_dialog_ids": [
+    4222,
+    5219,
+    5049,
+    5017,
+    9552,
+    595
+   ],
+   "tokens": 1015
+  },
+  {
+   "prompt_len": 489,
+   "target": 512,
+   "train_dialog_ids": [
+    9069,
+    3691,
+    3485,
+    2591
+   ],
+   "tokens": 495
+  },
+  {
+   "prompt_len": 1009,
+   "target": 1024,
+   "train_dialog_ids": [
+    10101,
+    1089,
+    2195,
+    2475,
+    9153,
+    583
+   ],
+   "tokens": 1038
+  },
+  {
+   "prompt_len": 508,
+   "target": 512,
+   "train_dialog_ids": [
+    6406,
+    1970,
+    10223,
+    7055,
+    5568
+   ],
+   "tokens": 521
+  },
+  {
+   "prompt_len": 950,
+   "target": 1024,
+   "train_dialog_ids": [
+    2491,
+    7657,
+    2560,
+    5026,
+    3173,
+    10607
+   ],
+   "tokens": 1013
+  },
+  {
+   "prompt_len": 506,
+   "target": 512,
+   "train_dialog_ids": [
+    1434
+   ],
+   "tokens": 557
+  },
+  {
+   "prompt_len": 1000,
+   "target": 1024,
+   "train_dialog_ids": [
+    168,
+    8056,
+    4142,
+    9182,
+    10610,
+    1644,
+    124
+   ],
+   "tokens": 1013
+  }
+ ]
+}

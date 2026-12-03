@@ -1,0 +1,38 @@
+Window check: Window / Window+sys vs Baseline on OwnQwen3Model (2026-12-01T053755)
+RESULT: PASS
+A: budget 8192 (nothing evicted) must equal Baseline: max |Δlogit| <= 1e-05 at the last prompt position and every one of 60 greedy steps, tokens identical.
+B: budget 256: cache holds min(tokens, 256) after prefill and at the end (physical eviction). Divergence from Baseline is expected and only reported.
+model: Qwen3-1.7B-4bit, build: Release, thermal: serious
+
+b128_00: 131 prompt tokens
+  Window-8192 [A (= Baseline)] ok | sinks 4 | cache tokens after prefill 131, at end 191 | last-pos Δ 0.00e+00 | decode Δ (before 1st mismatch) 0.00e+00 | first token mismatch none
+    reply: Yeah, but he's also got a lot on his plate.
+  Window-256 [A (= Baseline)] ok | sinks 4 | cache tokens after prefill 131, at end 191 | last-pos Δ 0.00e+00 | decode Δ (before 1st mismatch) 0.00e+00 | first token mismatch none
+    reply: Yeah, but he's also got a lot on his plate.
+  Window+sys-8192 [A (= Baseline)] ok | sinks 74 | cache tokens after prefill 131, at end 191 | last-pos Δ 0.00e+00 | decode Δ (before 1st mismatch) 0.00e+00 | first token mismatch none
+    reply: Yeah, but he's also got a lot on his plate.
+  Window+sys-256 [A (= Baseline)] ok | sinks 74 | cache tokens after prefill 131, at end 191 | last-pos Δ 0.00e+00 | decode Δ (before 1st mismatch) 0.00e+00 | first token mismatch none
+    reply: Yeah, but he's also got a lot on his plate.
+  Baseline reply: Yeah, but he's also got a lot on his plate.
+b1024_00: 1037 prompt tokens
+  Window-8192 [A (= Baseline)] ok | sinks 4 | cache tokens after prefill 1037, at end 1097 | last-pos Δ 0.00e+00 | decode Δ (before 1st mismatch) 0.00e+00 | first token mismatch none
+    reply: I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?
+  Window-256 [B (eviction)] ok | sinks 4 | cache tokens after prefill 256, at end 256 | last-pos Δ 1.86e+01 | decode Δ (before 1st mismatch) 1.86e+01 | first token mismatch 0
+    reply: That's a great point! He mentioned that the course helped him understand his strengths and interests better, which made it easier to make informed career choices. He also talked about how the course gave him a clearer sense of direction and helped him feel more confident in his future path.
+
+In summary, he said
+  Window+sys-8192 [A (= Baseline)] ok | sinks 74 | cache tokens after prefill 1037, at end 1097 | last-pos Δ 0.00e+00 | decode Δ (before 1st mismatch) 0.00e+00 | first token mismatch none
+    reply: I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?
+  Window+sys-256 [B (eviction)] ok | sinks 74 | cache tokens after prefill 256, at end 256 | last-pos Δ 1.28e+01 | decode Δ (before 1st mismatch) 1.28e+01 | first token mismatch 32
+    reply: I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?
+  Baseline reply: I think it's good if we know enough about career planning. We will make wiser choices. What else did he tell you about it?
+b4096_00: 4082 prompt tokens
+  Window-8192 [A (= Baseline)] ok | sinks 4 | cache tokens after prefill 4082, at end 4142 | last-pos Δ 0.00e+00 | decode Δ (before 1st mismatch) 0.00e+00 | first token mismatch none
+    reply: That's far away. Do you want to go to the park or the beach?
+  Window-256 [B (eviction)] ok | sinks 4 | cache tokens after prefill 256, at end 256 | last-pos Δ 1.36e+01 | decode Δ (before 1st mismatch) 2.18e+01 | first token mismatch 5
+    reply: That's far away. Let's go to the park and have a picnic. It's nice and cool.
+  Window+sys-8192 [A (= Baseline)] ok | sinks 74 | cache tokens after prefill 4082, at end 4142 | last-pos Δ 0.00e+00 | decode Δ (before 1st mismatch) 0.00e+00 | first token mismatch none
+    reply: That's far away. Do you want to go to the park or the beach?
+  Window+sys-256 [B (eviction)] ok | sinks 74 | cache tokens after prefill 256, at end 256 | last-pos Δ 1.14e+01 | decode Δ (before 1st mismatch) 1.32e+01 | first token mismatch 5
+    reply: That's far away. Let's see if we can find something closer.
+  Baseline reply: That's far away. Do you want to go to the park or the beach?

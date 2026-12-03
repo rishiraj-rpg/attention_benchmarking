@@ -25,6 +25,19 @@ struct ContentView: View {
                 }
             }
             .pickerStyle(.segmented)
+            .disabled(llm.running)
+
+            if llm.attentionMethod != .baseline {
+                // KV budget per layer and KV head, sinks included (Window: 4 sinks, Window+sys: the
+                // 74-token system block)
+                Picker("KV budget", selection: $llm.windowBudget) {
+                    ForEach(CacheConfig.budgets, id: \.self) { b in
+                        Text("\(b) keys").tag(b)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .disabled(llm.running)
+            }
 
             Picker("Model code", selection: $llm.modelImpl) {
                 ForEach(ModelImpl.allCases) { impl in
@@ -144,6 +157,9 @@ struct ContentView: View {
                         Button("Check equivalence (stock vs own model)") {
                             llm.runEquivalenceCheck()
                         }
+                        Button("Check window (Window / Window+sys vs Baseline)") {
+                            llm.runWindowCheck()
+                        }
                     } label: {
                         Label("Run benchmark", systemImage: "speedometer")
                     }
@@ -200,7 +216,8 @@ struct ContentView: View {
     }
 
     private func statsLine(_ s: ReplyStats) -> String {
-        var line = String(
+        var line = s.method.isEmpty ? "" : "\(s.method) · KV holds \(s.cacheTokens) tok\n"
+        line += String(
             format: "prompt %d tok · TTFT %.0f ms · %.1f tok/s\nITL %.1f / %.1f ms (p50/p95) · total %.2f s\n",
             s.promptTokens, s.ttftMs, s.decodeTokensPerSec, s.itlMedianMs, s.itlP95Ms,
             s.totalMs / 1000)
