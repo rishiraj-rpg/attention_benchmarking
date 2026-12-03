@@ -1,0 +1,3 @@
+step,train_kl_avg,holdout_kl,holdout_first_token_agree,elapsed_min,thermal
+0,,0.3945,0.80,0,nominal
+50,2.2624,1.8405,0.00,67.9,nominal

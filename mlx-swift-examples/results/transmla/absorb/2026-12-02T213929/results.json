@@ -1,0 +1,55 @@
+{
+ "weights": "models/transmla/recovery/2026-12-02T171910/mla_weights.safetensors",
+ "A_float32": {
+  "b128_00": {
+   "tokens": 131,
+   "max_abs_diff": 0.000335693359375,
+   "logit_scale": 57.132102966308594,
+   "argmax_agree": 1.0,
+   "cached_vs_oneshot_last_max_abs": 0.0,
+   "pass": true
+  },
+  "b1024_00": {
+   "tokens": 1037,
+   "max_abs_diff": 0.00038051605224609375,
+   "logit_scale": 57.132102966308594,
+   "argmax_agree": 1.0,
+   "cached_vs_oneshot_last_max_abs": 0.00010728836059570312,
+   "pass": true
+  },
+  "b2048_00": {
+   "tokens": 2034,
+   "max_abs_diff": 0.0004112720489501953,
+   "logit_scale": 57.132102966308594,
+   "argmax_agree": 1.0,
+   "cached_vs_oneshot_last_max_abs": 0.0,
+   "pass": true
+  }
+ },
+ "B_bfloat16": {
+  "gqa8": {
+   "ppl": 124.75816459156484,
+   "kl": 0.0,
+   "top1_agree": 1.0,
+   "tokens": 9895
+  },
+  "q8_f32scores": {
+   "ppl": 120.44393820364714,
+   "kl": 0.3226072391396282,
+   "top1_agree": 0.8050530570995452,
+   "tokens": 9895
+  },
+  "q8_fast": {
+   "ppl": 119.70583551213896,
+   "kl": 0.3233130942215035,
+   "top1_agree": 0.8057604850934815,
+   "tokens": 9895
+  },
+  "q8_sdpa": {
+   "ppl": 120.94241499655695,
+   "kl": 0.32328502930674424,
+   "top1_agree": 0.8047498736735725,
+   "tokens": 9895
+  }
+ }
+}

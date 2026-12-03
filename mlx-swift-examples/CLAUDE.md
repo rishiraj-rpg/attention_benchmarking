@@ -13,7 +13,7 @@ A simple iPhone app (iPhone 13 Pro, A15, 6 GB RAM) where the user pastes a messa
 - **Benchmark workload:** `workloads/dailydialog_buckets.json` from `python/make_workloads.py`: 10 DailyDialog test threads per prompt-length bucket (128, 256, 512, 1024, 2048, 4096 tokens, ±10%). Benchmark decodes a fixed 60 tokens per reply (`ignoreEOS`).
 - **No fine-tuning before the midpoint.** Decide afterwards (see below).
 - **No custom Metal kernels.** Everything is built from existing MLX ops. Fused kernels are a stretch goal only.
-- **MLA is out of scope** for experiments (it changes K/V projections, so it needs retraining). Cite it as related work only.
+- **MLA via TransMLA is a separate Mac-only side experiment** (decided 2026-12-01; reverses the earlier "MLA out of scope"). Convert the GQA-8 checkpoint post-training (RoRoPE + FreqFold + balanced-KV PCA, `papers/3063_TransMLA_Migrating_GQA_Mo.pdf`), recover toward GQA-8 (final: layer-wise; distillation was tried and dropped). Not one of the 4 attention methods and not on the iPhone. Code `python/transmla/`, results `results/transmla/` (log in `LOG.md`, findings in `SUMMARY.md`).
 
 ## Attention methods to compare (same model, same weights)
 1. **Baseline:** the model's own attention (GQA: 16 query heads share 8 KV heads) over the full KV cache. Called "Baseline" in the app, CSVs and plots, not "Dense" (which reads as full MHA). Older results call it "Dense".

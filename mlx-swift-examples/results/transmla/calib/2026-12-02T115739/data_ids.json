@@ -1,0 +1,587 @@
+{
+ "split": "train",
+ "seed": 0,
+ "dropped_as_test_duplicates": 47,
+ "test_dialogs_checked": 474,
+ "chunk": 256,
+ "n_chunks": 169,
+ "sequences": [
+  {
+   "train_dialog_ids": [
+    9002,
+    8864,
+    9635,
+    8326
+   ],
+   "tokens": 582
+  },
+  {
+   "train_dialog_ids": [
+    3539,
+    9062,
+    5978,
+    6998
+   ],
+   "tokens": 480
+  },
+  {
+   "train_dialog_ids": [
+    8488,
+    9483,
+    8382,
+    935
+   ],
+   "tokens": 559
+  },
+  {
+   "train_dialog_ids": [
+    4655,
+    330,
+    3544,
+    10270
+   ],
+   "tokens": 559
+  },
+  {
+   "train_dialog_ids": [
+    8476,
+    10555,
+    8604,
+    2176
+   ],
+   "tokens": 448
+  },
+  {
+   "train_dialog_ids": [
+    10425,
+    6248,
+    896,
+    10441
+   ],
+   "tokens": 759
+  },
+  {
+   "train_dialog_ids": [
+    6179,
+    8480,
+    10647,
+    10850
+   ],
+   "tokens": 576
+  },
+  {
+   "train_dialog_ids": [
+    7283,
+    10058,
+    6411,
+    5453
+   ],
+   "tokens": 771
+  },
+  {
+   "train_dialog_ids": [
+    4366,
+    872,
+    1630,
+    498
+   ],
+   "tokens": 681
+  },
+  {
+   "train_dialog_ids": [
+    10489,
+    6802,
+    240,
+    5097
+   ],
+   "tokens": 578
+  },
+  {
+   "train_dialog_ids": [
+    8534,
+    9926,
+    1591,
+    10203
+   ],
+   "tokens": 822
+  },
+  {
+   "train_dialog_ids": [
+    9876,
+    1427,
+    7435,
+    8338
+   ],
+   "tokens": 579
+  },
+  {
+   "train_dialog_ids": [
+    11084,
+    825,
+    10190,
+    10768
+   ],
+   "tokens": 486
+  },
+  {
+   "train_dialog_ids": [
+    9921,
+    1176,
+    3226,
+    838
+   ],
+   "tokens": 536
+  },
+  {
+   "train_dialog_ids": [
+    6510,
+    2968,
+    10012,
+    273
+   ],
+   "tokens": 923
+  },
+  {
+   "train_dialog_ids": [
+    10574,
+    9308,
+    8213,
+    11073
+   ],
+   "tokens": 844
+  },
+  {
+   "train_dialog_ids": [
+    6657,
+    7066,
+    9462,
+    9436
+   ],
+   "tokens": 523
+  },
+  {
+   "train_dialog_ids": [
+    1167,
+    10152,
+    2335,
+    4485
+   ],
+   "tokens": 885
+  },
+  {
+   "train_dialog_ids": [
+    4459,
+    1144,
+    7713,
+    4146
+   ],
+   "tokens": 669
+  },
+  {
+   "train_dialog_ids": [
+    2296,
+    7789,
+    3930,
+    3366
+   ],
+   "tokens": 664
+  },
+  {
+   "train_dialog_ids": [
+    3049,
+    7293,
+    3611,
+    1088
+   ],
+   "tokens": 688
+  },
+  {
+   "train_dialog_ids": [
+    10769,
+    4905,
+    5503,
+    3825
+   ],
+   "tokens": 510
+  },
+  {
+   "train_dialog_ids": [
+    2245,
+    3056,
+    7448,
+    10477
+   ],
+   "tokens": 569
+  },
+  {
+   "train_dialog_ids": [
+    9519,
+    5156,
+    6045,
+    535
+   ],
+   "tokens": 594
+  },
+  {
+   "train_dialog_ids": [
+    10363,
+    9136,
+    10376,
+    10803
+   ],
+   "tokens": 541
+  },
+  {
+   "train_dialog_ids": [
+    4600,
+    10411,
+    2515,
+    6901
+   ],
+   "tokens": 1148
+  },
+  {
+   "train_dialog_ids": [
+    8201,
+    7342,
+    5742,
+    10346
+   ],
+   "tokens": 513
+  },
+  {
+   "train_dialog_ids": [
+    9663,
+    1797,
+    7323,
+    910
+   ],
+   "tokens": 623
+  },
+  {
+   "train_dialog_ids": [
+    1947,
+    5125,
+    6480,
+    619
+   ],
+   "tokens": 573
+  },
+  {
+   "train_dialog_ids": [
+    3345,
+    442,
+    4391,
+    7865
+   ],
+   "tokens": 909
+  },
+  {
+   "train_dialog_ids": [
+    10306,
+    6176,
+    4259,
+    467
+   ],
+   "tokens": 911
+  },
+  {
+   "train_dialog_ids": [
+    10121,
+    8020,
+    1685,
+    10737
+   ],
+   "tokens": 549
+  },
+  {
+   "train_dialog_ids": [
+    4742,
+    828,
+    8785,
+    8767
+   ],
+   "tokens": 794
+  },
+  {
+   "train_dialog_ids": [
+    1276,
+    10446,
+    2899,
+    2268
+   ],
+   "tokens": 825
+  },
+  {
+   "train_dialog_ids": [
+    943,
+    6135,
+    7484,
+    7959
+   ],
+   "tokens": 789
+  },
+  {
+   "train_dialog_ids": [
+    1596,
+    3762,
+    3959,
+    5308
+   ],
+   "tokens": 464
+  },
+  {
+   "train_dialog_ids": [
+    233,
+    2564,
+    958,
+    9145
+   ],
+   "tokens": 984
+  },
+  {
+   "train_dialog_ids": [
+    1446,
+    10552,
+    6754,
+    1831
+   ],
+   "tokens": 469
+  },
+  {
+   "train_dialog_ids": [
+    10156,
+    47,
+    4602,
+    2396
+   ],
+   "tokens": 512
+  },
+  {
+   "train_dialog_ids": [
+    6465,
+    5977,
+    9018,
+    3537
+   ],
+   "tokens": 644
+  },
+  {
+   "train_dialog_ids": [
+    2637,
+    8455,
+    3673,
+    4010
+   ],
+   "tokens": 552
+  },
+  {
+   "train_dialog_ids": [
+    6416,
+    4690,
+    6533,
+    10660
+   ],
+   "tokens": 524
+  },
+  {
+   "train_dialog_ids": [
+    1397,
+    6432,
+    3666,
+    1563
+   ],
+   "tokens": 535
+  },
+  {
+   "train_dialog_ids": [
+    2184,
+    963,
+    9396,
+    4222
+   ],
+   "tokens": 547
+  },
+  {
+   "train_dialog_ids": [
+    5219,
+    5049,
+    5017,
+    9552
+   ],
+   "tokens": 903
+  },
+  {
+   "train_dialog_ids": [
+    595,
+    9069,
+    3691,
+    3485
+   ],
+   "tokens": 636
+  },
+  {
+   "train_dialog_ids": [
+    2591,
+    10101,
+    1089,
+    2195
+   ],
+   "tokens": 523
+  },
+  {
+   "train_dialog_ids": [
+    2475,
+    9153,
+    583,
+    6406
+   ],
+   "tokens": 1016
+  },
+  {
+   "train_dialog_ids": [
+    1970,
+    10223,
+    7055,
+    5568
+   ],
+   "tokens": 682
+  },
+  {
+   "train_dialog_ids": [
+    2491,
+    7657,
+    2560,
+    5026
+   ],
+   "tokens": 604
+  },
+  {
+   "train_dialog_ids": [
+    3173,
+    10607,
+    1434,
+    168
+   ],
+   "tokens": 1225
+  },
+  {
+   "train_dialog_ids": [
+    8056,
+    4142,
+    9182,
+    10610
+   ],
+   "tokens": 718
+  },
+  {
+   "train_dialog_ids": [
+    1644,
+    124,
+    10913,
+    4100
+   ],
+   "tokens": 662
+  },
+  {
+   "train_dialog_ids": [
+    1516,
+    5212,
+    1928,
+    6838
+   ],
+   "tokens": 767
+  },
+  {
+   "train_dialog_ids": [
+    574,
+    2991,
+    1815,
+    1774
+   ],
+   "tokens": 476
+  },
+  {
+   "train_dialog_ids": [
+    7430,
+    10252,
+    6279,
+    6906
+   ],
+   "tokens": 1149
+  },
+  {
+   "train_dialog_ids": [
+    8804,
+    6090,
+    740,
+    8533
+   ],
+   "tokens": 775
+  },
+  {
+   "train_dialog_ids": [
+    328,
+    6263,
+    3499,
+    5723
+   ],
+   "tokens": 616
+  },
+  {
+   "train_dialog_ids": [
+    6532,
+    2571,
+    3440,
+    8306
+   ],
+   "tokens": 482
+  },
+  {
+   "train_dialog_ids": [
+    7777,
+    2755,
+    10595,
+    8142
+   ],
+   "tokens": 951
+  },
+  {
+   "train_dialog_ids": [
+    329,
+    9262,
+    7613,
+    4460
+   ],
+   "tokens": 540
+  },
+  {
+   "train_dialog_ids": [
+    6538,
+    3752,
+    7897,
+    6467
+   ],
+   "tokens": 728
+  },
+  {
+   "train_dialog_ids": [
+    4138,
+    7646,
+    1640,
+    6793
+   ],
+   "tokens": 664
+  },
+  {
+   "train_dialog_ids": [
+    8655,
+    8684,
+    1057,
+    5154
+   ],
+   "tokens": 610
+  }
+ ],
+ "n_chunks_used": 128
+}
