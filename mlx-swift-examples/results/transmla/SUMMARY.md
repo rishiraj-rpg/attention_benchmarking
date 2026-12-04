@@ -66,3 +66,17 @@ Converted the stock GQA-8 checkpoint to Multi-head Latent Attention post-trainin
 
 ## Key result folders
 `calib/2026-12-02T115739`, `exact/2026-12-02T121948`, `rope/2026-12-02T124458`, `mla/2026-12-02T162418`, `quant/2026-12-02T164002`, `recovery/2026-12-02T171910` (final weights in `models/transmla/recovery/2026-12-02T171910/`), `distill/` (2 stopped runs), `absorb/2026-12-02T213929`, `bench_mac/*/2026-12-02T215053`, `comparison/2026-12-02T222156`, `bench_mac/*/2026-12-02T234222` + `comparison/2026-12-03T001012` (fp16 MLA), `quality_mac/2026-12-02T222354`. Superseded: `bench_mac/*/2026-12-02T210321` and `comparison/2026-12-02T213746` (dtype bug), `absorb/2026-12-02T205726` (float16 matrices).
+
+## iPhone side benchmark (step 8, 2026-12-03)
+
+iPhone 13 Pro, Release build, MLA model exported by `python/transmla/export.py` (8-bit MLA matrices, MLA part float16), Swift port `Applications/LLMEval/Models/OwnQwen3MLA.swift` (attention-method picker entry "MLA"). In-app check vs the Mac reference: PASS (`check_iphone/2026-12-03T192225`). Benchmark: 60 threads, 3 replies × 60 tokens, vs the existing GQA-8 Baseline iPhone run (`comparison_iphone/2026-12-03T210406`).
+
+| Bucket | KV MB GQA-8 → MLA | ITL p50 ms | TTFT ms | Total ms (3 replies) | Peak MB |
+|---|---|---|---|---|---|
+| 128 | 15.1 → 4.2 | 40.4 → 48.5 (+20%) | 776 → 818 (+5%) | 8106 → 9645 (+19%) | +5.5% |
+| 512 | 58.4 → 16.4 | 42.1 → 49.4 (+17%) | 2451 → 2700 (+10%) | 10074 → 11626 (+15%) | +12.6% |
+| 1024 | 118.1 → 33.2 | 44.8 → 50.2 (+12%) | 4197 → 5004 (+19%) | 12357 → 14063 (+14%) | +24.8% |
+| 2048 | 233.4 → 65.7 | 48.2 → 52.9 (+10%) | 8753 → 11412 (+30%) | 17619 → 20974 (+19%) | +18.1% |
+| 4096 | 470.0 → 132.2 | 57.3 → 58.8 (+3%) | 18015 → 27911 (+55%) | 28378 → 38496 (+36%) | −1.0% |
+
+KV −71.9% everywhere; decode overhead shrinks with length (crossover just past 4096); prefill is the main cost (absorbed form, no fused SDPA); peak memory not reduced. Same conclusion as the Mac.

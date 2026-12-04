@@ -15,6 +15,7 @@
 		62F63BC930B9E7F000E7BE8D /* special_tokens_map.json in Resources */ = {isa = PBXBuildFile; fileRef = 62F63BC330B9E6FD00E7BE8D /* special_tokens_map.json */; };
 		62F63BCA30B9E7F000E7BE8D /* model.safetensors.index.json in Resources */ = {isa = PBXBuildFile; fileRef = 62F63BC230B9E6FD00E7BE8D /* model.safetensors.index.json */; };
 		62F63BCB30B9E7F000E7BE8D /* tokenizer_config.json in Resources */ = {isa = PBXBuildFile; fileRef = 62F63BC530B9E6FD00E7BE8D /* tokenizer_config.json */; };
+		62F6E8A130C1F3E200CAE463 /* Qwen3-1.7B-4bit-MLA-r512 in Resources */ = {isa = PBXBuildFile; fileRef = 62F6E8A030C1F3E200CAE463 /* Qwen3-1.7B-4bit-MLA-r512 */; };
 		62F63BCC30B9E7F000E7BE8D /* model.safetensors in Resources */ = {isa = PBXBuildFile; fileRef = 62F63BC130B9E6FD00E7BE8D /* model.safetensors */; };
 		62F63BCD30B9E7F000E7BE8D /* config.json in Resources */ = {isa = PBXBuildFile; fileRef = 62F63BBF30B9E6FD00E7BE8D /* config.json */; };
 		62F63BCE30B9E7F000E7BE8D /* tokenizer.json in Resources */ = {isa = PBXBuildFile; fileRef = 62F63BC430B9E6FD00E7BE8D /* tokenizer.json */; };
@@ -211,6 +212,7 @@
 		62F63BBE30B9E6FD00E7BE8D /* added_tokens.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = added_tokens.json; sourceTree = "<group>"; };
 		62F63BBF30B9E6FD00E7BE8D /* config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = config.json; sourceTree = "<group>"; };
 		62F63BC030B9E6FD00E7BE8D /* merges.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = merges.txt; sourceTree = "<group>"; };
+		62F6E8A030C1F3E200CAE463 /* Qwen3-1.7B-4bit-MLA-r512 */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "Qwen3-1.7B-4bit-MLA-r512"; sourceTree = "<group>"; };
 		62F63BC130B9E6FD00E7BE8D /* model.safetensors */ = {isa = PBXFileReference; lastKnownFileType = file; path = model.safetensors; sourceTree = "<group>"; };
 		62F63BC230B9E6FD00E7BE8D /* model.safetensors.index.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = model.safetensors.index.json; sourceTree = "<group>"; };
 		62F63BC330B9E6FD00E7BE8D /* special_tokens_map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = special_tokens_map.json; sourceTree = "<group>"; };
@@ -321,6 +323,7 @@
 				LLMEval/Models/CarKeysStory.md,
 				LLMEval/Models/LongPrompt.md,
 				LLMEval/Models/OwnQwen3.swift,
+				LLMEval/Models/OwnQwen3MLA.swift,
 				LLMEval/Models/PresetPrompts.swift,
 				LLMEval/Models/SinkWindowCache.swift,
 				LLMEval/Models/ToolDefinitions.swift,
@@ -659,6 +662,7 @@
 				C39273752B606A0A00368D5D /* Products */,
 				C392737E2B606A2C00368D5D /* Frameworks */,
 				62F63BC730B9E6FD00E7BE8D /* Qwen3-1.7B-4bit-GQA4-distilled */,
+				62F6E8A030C1F3E200CAE463 /* Qwen3-1.7B-4bit-MLA-r512 */,
 			);
 			sourceTree = "<group>";
 		};
@@ -1240,6 +1244,7 @@
 				62F63BCE30B9E7F000E7BE8D /* tokenizer.json in Resources */,
 				62F63BCF30B9E7F000E7BE8D /* vocab.json in Resources */,
 				62F63BD030B9E7F000E7BE8D /* added_tokens.json in Resources */,
+				62F6E8A130C1F3E200CAE463 /* Qwen3-1.7B-4bit-MLA-r512 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,0 +1,11 @@
+MLA check: OwnQwen3MLAModel on the phone vs Mac reference (2026-12-03T192225)
+RESULT: PASS
+Per thread: same prompt tokens, same last-position top-1, max |Δlogit| over the Mac top-64 <= 0.5, first 20 of 60 greedy tokens identical (bf16/fp16 kernels differ across devices, so not bit-exact).
+model: Qwen3-1.7B-4bit-MLA-r512, build: Release, thermal: serious
+
+b128_00 ok | prompt tokens phone 131 / Mac 131 | top-1 phone 23336 / Mac 23336 | max |Δlogit| top-64 0.375 | greedy tokens identical 60/60 | max |Δlogit| of matching greedy tokens 1.000 | cache tokens 191
+    reply: Yeah, but he's still not the same.
+b1024_00 ok | prompt tokens phone 1037 / Mac 1037 | top-1 phone 40 / Mac 40 | max |Δlogit| top-64 0.500 | greedy tokens identical 49/60 | max |Δlogit| of matching greedy tokens 1.000 | cache tokens 1097
+    reply: I think it's good to know about career planning. It helps you make better choices in the future.
+b4096_00 ok | prompt tokens phone 4082 / Mac 4082 | top-1 phone 12658 / Mac 12658 | max |Δlogit| top-64 0.250 | greedy tokens identical 60/60 | max |Δlogit| of matching greedy tokens 1.250 | cache tokens 4142
+    reply: Thanks! I'll be there at 8:30. Let's meet at the library.

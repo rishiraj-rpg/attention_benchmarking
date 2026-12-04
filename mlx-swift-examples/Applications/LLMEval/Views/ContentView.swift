@@ -25,9 +25,19 @@ struct ContentView: View {
                 }
             }
             .pickerStyle(.segmented)
-            .disabled(llm.running)
+            .disabled(llm.running || llm.isLoading)
+            .onChange(of: llm.attentionMethod) {
+                // MLA needs its own model: reload when switching to or from it (no-op otherwise)
+                Task {
+                    do {
+                        _ = try await llm.load()
+                    } catch {
+                        llm.replyError = "Failed: \(error)"
+                    }
+                }
+            }
 
-            if llm.attentionMethod != .baseline {
+            if llm.attentionMethod.usesWindow {
                 // KV budget per layer and KV head, sinks included (Window: 4 sinks, Window+sys: the
                 // 74-token system block)
                 Picker("KV budget", selection: $llm.windowBudget) {
@@ -58,12 +68,12 @@ struct ContentView: View {
             }
 
             Picker("Weights", selection: $llm.weights) {
-                ForEach(ModelWeights.allCases) { w in
+                ForEach(ModelWeights.pickable) { w in
                     Text(w.label).tag(w)
                 }
             }
             .pickerStyle(.segmented)
-            .disabled(llm.running || llm.isLoading)
+            .disabled(llm.running || llm.isLoading || llm.attentionMethod == .mla)
             .onChange(of: llm.weights) {
                 // Reload with the selected weights (the previous model is dropped first)
                 Task {
@@ -159,6 +169,9 @@ struct ContentView: View {
                         }
                         Button("Check window (Window / Window+sys vs Baseline)") {
                             llm.runWindowCheck()
+                        }
+                        Button("Check MLA (vs Mac reference; loads MLA weights)") {
+                            llm.runMLACheck()
                         }
                     } label: {
                         Label("Run benchmark", systemImage: "speedometer")

@@ -226,14 +226,14 @@ struct CacheConfig: Sendable, Equatable {
 
     /// CSV `method` column / file names: "Baseline", "Window-512", "Window+sys-1024" (same as the
     /// Mac results in results/sliding/).
-    var label: String { method == .baseline ? "Baseline" : "\(method.rawValue)-\(budget)" }
+    var label: String { method.usesWindow ? "\(method.rawValue)-\(budget)" : method.rawValue }
 
     /// Sink tokens for this prompt. Window+sys: the whole system block, i.e. every token up to and
     /// including the first "<|im_end|>" and the newline after it (74 tokens for the app prompt, as
     /// on the Mac).
     func sinks(promptTokens: [Int], imEndId: Int?) -> Int {
         switch method {
-        case .baseline:
+        case .baseline, .mla:
             return 0
         case .window:
             return Self.plainSinks
@@ -247,7 +247,7 @@ struct CacheConfig: Sendable, Equatable {
 
     func makeCache(model: any LanguageModel, promptTokens: [Int], imEndId: Int?) -> [KVCache] {
         let base = model.newCache(parameters: nil)
-        guard method != .baseline else { return base }
+        guard method.usesWindow else { return base }
         let s = sinks(promptTokens: promptTokens, imEndId: imEndId)
         return base.map { _ in SinkWindowCache(budget: budget, sinks: s) }
     }

@@ -51,8 +51,10 @@ class LLMEvaluator {
 
     /// Which Qwen3 code runs: our copy `OwnQwen3Model` (default) or stock MLXLLM `Qwen3Model`.
     var modelImpl = ModelImpl.owned
-    /// Which checkpoint loads: stock GQA-8 (downloaded) or the GQA-4 distilled export (bundled).
+    /// Which checkpoint the Weights picker selects: stock GQA-8 (downloaded) or GQA-4 (bundled).
     var weights = ModelWeights.gqa8
+    /// The checkpoint that actually loads: the MLA model when the MLA method is selected.
+    var activeWeights: ModelWeights { attentionMethod == .mla ? .mla : weights }
     /// Class name of the loaded model, shown in the UI and written to the benchmark CSV.
     var modelClass = ""
 
@@ -104,11 +106,11 @@ class LLMEvaluator {
 
     /// Short model name (CSV `model` column, file names): the loaded weights, else the selected ones.
     private var modelName: String {
-        switch loadedWeights ?? weights {
+        switch loadedWeights ?? activeWeights {
         case .gqa8:
             modelConfiguration.name.components(separatedBy: "/").last ?? modelConfiguration.name
-        case .gqa4Distilled:
-            ModelWeights.gqa4FolderName
+        case .gqa4Distilled, .mla:
+            (loadedWeights ?? activeWeights).folderName ?? ""
         }
     }
 
@@ -133,7 +135,7 @@ class LLMEvaluator {
                 try await Task.sleep(for: .milliseconds(100))
 
             case .loaded(let modelContainer):
-                if loadedImpl == impl && loadedWeights == weights { return modelContainer }
+                if loadedImpl == impl && loadedWeights == activeWeights { return modelContainer }
                 // Other implementation or weights requested: drop this model first (one model in memory)
                 loadState = .idle
                 loadedImpl = nil
@@ -145,16 +147,16 @@ class LLMEvaluator {
 
     private func performLoad(impl: ModelImpl) async throws -> ModelContainer {
         loadState = .loading
-        modelInfo = weights == .gqa8 ? "Downloading \(modelName)..." : "Loading \(modelName)..."
-        downloadProgress = weights == .gqa8 ? 0.0 : nil
+        modelInfo = activeWeights == .gqa8 ? "Downloading \(modelName)..." : "Loading \(modelName)..."
+        downloadProgress = activeWeights == .gqa8 ? 0.0 : nil
 
         Memory.cacheLimit = 20 * 1024 * 1024
 
         do {
             let modelDirectory: URL
-            let loadingWeights = weights
-            if loadingWeights == .gqa4Distilled {
-                modelDirectory = try ModelWeights.gqa4Directory()
+            let loadingWeights = activeWeights
+            if loadingWeights != .gqa8 {
+                modelDirectory = try loadingWeights.bundledDirectory()
             } else {
                 let downloader = #hubDownloader()
 
@@ -797,6 +799,122 @@ class LLMEvaluator {
         benchmarkProgress = "Window check \(pass ? "PASS" : "FAIL") → \(url.lastPathComponent)"
     }
 
+    /// MLA check (TransMLA side experiment): run the bundled MLA model with the EquivalenceRun
+    /// procedure on the 3 threads of the Mac reference `mla_reference.json` (written into the model
+    /// folder by python/transmla/export.py from the evaluated Python model) and compare. Not
+    /// bit-exact across devices (bfloat16 / float16 kernels differ), so the check is: same prompt
+    /// tokens, same top-1 token at the last prompt position, max |Δlogit| over the Mac top-64 tokens
+    /// <= 0.5, and the first 20 greedy tokens identical. Writes a report to Documents.
+    func runMLACheck() {
+        guard !running else { return }
+
+        generationTask = Task {
+            running = true
+            benchmarkRunning = true
+            replyError = nil
+            reportFile = nil
+            setIdleTimerDisabled(true)
+            do {
+                try await mlaCheck()
+            } catch is CancellationError {
+                benchmarkProgress = "MLA check stopped"
+            } catch {
+                replyError = "MLA check failed: \(error)"
+            }
+            setIdleTimerDisabled(false)
+            benchmarkRunning = false
+            running = false
+        }
+    }
+
+    private struct MLAReference: Decodable {
+        struct Thread: Decodable {
+            var id: String
+            var promptTokens: Int
+            var lastTopIds: [Int]
+            var lastTopLogits: [Float]
+            var greedyTokens: [Int]
+            var greedyTokenLogits: [Float]
+        }
+        var threads: [Thread]
+    }
+
+    private func mlaCheck() async throws {
+        let logitTolerance: Float = 0.5
+        let minSameTokens = 20
+        attentionMethod = .mla
+        let container = try await load()
+        let modelClass = self.modelClass
+        let refURL = try ModelWeights.mla.bundledDirectory().appending(path: "mla_reference.json")
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let reference = try decoder.decode(MLAReference.self, from: Data(contentsOf: refURL))
+        let workload = try loadWorkload()
+
+        var pass = true
+        var rows: [String] = []
+        for (i, ref) in reference.threads.enumerated() {
+            try Task.checkCancellation()
+            guard let item = workload.threads.first(where: { $0.id == ref.id }) else {
+                throw NSError(
+                    domain: "LLMEvaluator", code: -4,
+                    userInfo: [NSLocalizedDescriptionKey: "thread \(ref.id) not in the workload"])
+            }
+            benchmarkProgress = "MLA check: thread \(i + 1)/\(reference.threads.count) (\(ref.id))"
+            let run = try await EquivalenceRun.make(container: container, thread: item.thread)
+            let topDiff = zip(ref.lastTopIds, ref.lastTopLogits)
+                .map { abs(run.lastLogits[$0.0] - $0.1) }.max() ?? .infinity
+            let phoneTop1 = run.lastLogits.indices.max { run.lastLogits[$0] < run.lastLogits[$1] } ?? -1
+            let firstMismatch = zip(ref.greedyTokens, run.tokens).enumerated()
+                .first { $0.element.0 != $0.element.1 }?.offset
+            let nSame = firstMismatch ?? ref.greedyTokens.count
+            // Logit of each matching greedy token (inputs identical up to the first mismatch)
+            let stepDiff = (0 ..< nSame).map {
+                abs(run.stepLogits[$0][ref.greedyTokens[$0]] - ref.greedyTokenLogits[$0])
+            }.max() ?? 0
+            let ok =
+                run.promptTokens == ref.promptTokens && phoneTop1 == ref.lastTopIds.first
+                && topDiff <= logitTolerance && nSame >= minSameTokens
+            pass = pass && ok
+            let reply = run.text.components(separatedBy: "<|im_end|>").first ?? run.text
+            rows.append(
+                "\(ref.id) \(ok ? "ok" : "FAIL") | prompt tokens phone \(run.promptTokens) / Mac \(ref.promptTokens) | "
+                    + "top-1 phone \(phoneTop1) / Mac \(ref.lastTopIds.first ?? -1) | "
+                    + "max |Δlogit| top-64 \(String(format: "%.3f", topDiff)) | "
+                    + "greedy tokens identical \(nSame)/\(ref.greedyTokens.count) | "
+                    + "max |Δlogit| of matching greedy tokens \(String(format: "%.3f", stepDiff)) | "
+                    + "cache tokens \(run.cacheTokensAtEnd)\n"
+                    + "    reply: \(reply.trimmingCharacters(in: .whitespacesAndNewlines))")
+        }
+
+        #if DEBUG
+            let build = "Debug"
+        #else
+            let build = "Release"
+        #endif
+        let stamp = Date().formatted(
+            .iso8601.year().month().day().time(includingFractionalSeconds: false)
+        ).replacingOccurrences(of: ":", with: "")
+        let report =
+            [
+                "MLA check: \(modelClass) on the phone vs Mac reference (\(stamp))",
+                "RESULT: \(pass ? "PASS" : "FAIL")",
+                "Per thread: same prompt tokens, same last-position top-1, max |Δlogit| over the Mac "
+                    + "top-64 <= \(logitTolerance), first \(minSameTokens) of \(EquivalenceRun.greedySteps) "
+                    + "greedy tokens identical (bf16/fp16 kernels differ across devices, so not bit-exact).",
+                "model: \(modelName), build: \(build), "
+                    + "thermal: \(BenchmarkCSV.thermalName(ProcessInfo.processInfo.thermalState))",
+                "",
+            ] + rows
+        let text = report.joined(separator: "\n") + "\n"
+        print(text)
+
+        let url = URL.documentsDirectory.appending(path: "mla_check_\(stamp).txt")
+        try text.write(to: url, atomically: true, encoding: .utf8)
+        reportFile = url
+        benchmarkProgress = "MLA check \(pass ? "PASS" : "FAIL") → \(url.lastPathComponent)"
+    }
+
     /// Wait until the phone is back to nominal thermal state, so every run starts cool. Gives up
     /// after `maxWait` (e.g. a charging phone that never reaches nominal). Returns seconds waited.
     private func waitUntilNominal(maxWait: Duration = .seconds(600)) async throws -> Double {
@@ -841,7 +959,14 @@ enum AttentionMethod: String, CaseIterable, Identifiable {
     /// Sliding window with the whole system block (system prompt + template wrapper, 74 tokens)
     /// as sinks, so the reply instruction is never evicted. Same total budget as Window.
     case windowSys = "Window+sys"
+    /// TransMLA side experiment (not one of the 4 compared methods): the model converted to
+    /// Multi-head Latent Attention, full latent cache. Needs its own weights, so choosing it loads
+    /// the bundled MLA model (`ModelWeights.mla`) instead of the Weights picker's selection.
+    case mla = "MLA"
     var id: Self { self }
+
+    /// Window methods evict tokens (`SinkWindowCache`); Baseline and MLA keep the full cache.
+    var usesWindow: Bool { self == .window || self == .windowSys }
 }
 
 struct ReplyStats: Sendable {
@@ -914,16 +1039,23 @@ struct SeededTopPSampler: LogitSampler {
 
 // MARK: - Model implementation (stock vs owned)
 
-/// Which checkpoint the app loads. Labels name the KV-head configuration so it is always clear
-/// which model is being tested (KV-head reduction side experiment, results/kv_heads/SUMMARY.md).
+/// Which checkpoint the app loads. Labels name the KV configuration so it is always clear which
+/// model is being tested (side experiments: results/kv_heads/SUMMARY.md, results/transmla/SUMMARY.md).
 enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
     /// Stock mlx-community/Qwen3-1.7B-4bit (8 KV heads), downloaded from the Hub as before.
     case gqa8
     /// 4 KV heads, pooled + distilled toward GQA-8; exported by python/kv_heads/export.py and
     /// bundled with the app as a folder reference named `gqa4FolderName`.
     case gqa4Distilled
+    /// GQA-8 converted to MLA with TransMLA (latent 512 + RoPE key 64 per token and layer), model
+    /// type "qwen3_mla" (`OwnQwen3MLAModel`); exported by python/transmla/export.py and bundled as
+    /// a folder reference named `mlaFolderName`.
+    case mla
 
     static let gqa4FolderName = "Qwen3-1.7B-4bit-GQA4-distilled"
+    static let mlaFolderName = "Qwen3-1.7B-4bit-MLA-r512"
+    /// Shown in the Weights picker. MLA is chosen through the attention-method picker instead.
+    static let pickable: [ModelWeights] = [.gqa8, .gqa4Distilled]
 
     var id: Self { self }
 
@@ -931,15 +1063,36 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .gqa8: "GQA-8"
         case .gqa4Distilled: "GQA-4 (distilled)"
+        case .mla: "MLA (TransMLA)"
         }
     }
 
-    /// Bundled GQA-4 model: either a folder `gqa4FolderName` (Xcode folder reference, blue) or its
-    /// files copied flat into the bundle root (Xcode group, yellow). Must contain model.safetensors
-    /// and a config.json with num_key_value_heads 4.
-    static func gqa4Directory() throws -> URL {
+    /// Bundled folder name (nil for the downloaded stock model).
+    var folderName: String? {
+        switch self {
+        case .gqa8: nil
+        case .gqa4Distilled: Self.gqa4FolderName
+        case .mla: Self.mlaFolderName
+        }
+    }
+
+    /// Does this config.json belong to these weights?
+    private func matches(_ config: [String: Any]) -> Bool {
+        switch self {
+        case .gqa8: false
+        case .gqa4Distilled:
+            config["model_type"] as? String == "qwen3" && config["num_key_value_heads"] as? Int == 4
+        case .mla: config["model_type"] as? String == "qwen3_mla"
+        }
+    }
+
+    /// Bundled model: either a folder `folderName` (Xcode folder reference, blue) or its files copied
+    /// flat into the bundle root (Xcode group, yellow; only one bundled model can be flat). Must
+    /// contain model.safetensors and a matching config.json.
+    func bundledDirectory() throws -> URL {
+        let name = folderName ?? rawValue
         let candidates = [
-            Bundle.main.url(forResource: gqa4FolderName, withExtension: nil),
+            Bundle.main.url(forResource: name, withExtension: nil),
             Bundle.main.resourceURL,
         ].compactMap { $0 }
         for url in candidates {
@@ -947,7 +1100,7 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
             guard fm.fileExists(atPath: url.appending(path: "model.safetensors").path),
                 let data = try? Data(contentsOf: url.appending(path: "config.json")),
                 let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                config["num_key_value_heads"] as? Int == 4
+                matches(config)
             else { continue }
             return url
         }
@@ -955,8 +1108,8 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
             domain: "LLMEvaluator", code: -3,
             userInfo: [
                 NSLocalizedDescriptionKey:
-                    "\(gqa4FolderName) is not in the app bundle (tick the LLMEval target for its files "
-                    + "in Xcode; check Build Phases > Copy Bundle Resources)"
+                    "\(name) is not in the app bundle (add it to the LLMEval target as a folder "
+                    + "reference in Xcode; check Build Phases > Copy Bundle Resources)"
             ])
     }
 }
@@ -992,6 +1145,9 @@ enum ModelImpl: String, CaseIterable, Identifiable, Sendable {
             }
         }
         await LLMModelFactory.shared.typeRegistry.registerModelType("qwen3", creator: creator)
+        // MLA export (python/transmla/export.py): one implementation, independent of stock / own
+        await LLMModelFactory.shared.typeRegistry.registerModelType(
+            "qwen3_mla", creator: { data in try OwnQwen3MLAModel.create(data) })
     }
 }
 
