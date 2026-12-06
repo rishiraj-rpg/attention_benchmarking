@@ -103,6 +103,7 @@ python/.venv/
 models/kv_heads/
 /Qwen3-1.7B-4bit-GQA4-distilled/
 /Qwen3-1.7B-4bit-MLA-r512/
+/b1-w5568-4bit-v69k-dwq/
 
 # TransMLA experiment: converted/trained MLA weights (large, regenerable)
 models/transmla/
