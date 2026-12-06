@@ -19,13 +19,38 @@ struct ContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            // Separate model choice: stock Qwen3-1.7B (other pickers below) or the pruned SFT model.
+            // Pruned SFT runs with the original settings only (Baseline, own copy); the other
+            // pickers are reset to those and locked while it is selected.
+            Picker("Model", selection: $llm.modelFamily) {
+                ForEach(ModelFamily.allCases) { family in
+                    Text(family.label).tag(family)
+                }
+            }
+            .pickerStyle(.segmented)
+            .disabled(llm.running || llm.isLoading)
+            .onChange(of: llm.modelFamily) {
+                if llm.modelFamily == .prunedSFT {
+                    llm.attentionMethod = .baseline
+                    llm.modelImpl = .owned
+                }
+                // Reload with the selected model (the previous model is dropped first)
+                Task {
+                    do {
+                        _ = try await llm.load()
+                    } catch {
+                        llm.replyError = "Failed: \(error)"
+                    }
+                }
+            }
+
             Picker("Attention", selection: $llm.attentionMethod) {
                 ForEach(AttentionMethod.allCases) { method in
                     Text(method.rawValue).tag(method)
                 }
             }
             .pickerStyle(.segmented)
-            .disabled(llm.running || llm.isLoading)
+            .disabled(llm.running || llm.isLoading || llm.modelFamily == .prunedSFT)
             .onChange(of: llm.attentionMethod) {
                 // MLA needs its own model: reload when switching to or from it (no-op otherwise)
                 Task {
@@ -55,7 +80,7 @@ struct ContentView: View {
                 }
             }
             .pickerStyle(.segmented)
-            .disabled(llm.running || llm.isLoading)
+            .disabled(llm.running || llm.isLoading || llm.modelFamily == .prunedSFT)
             .onChange(of: llm.modelImpl) {
                 // Reload with the selected implementation (the previous model is dropped first)
                 Task {
@@ -73,7 +98,9 @@ struct ContentView: View {
                 }
             }
             .pickerStyle(.segmented)
-            .disabled(llm.running || llm.isLoading || llm.attentionMethod == .mla)
+            .disabled(
+                llm.running || llm.isLoading || llm.attentionMethod == .mla
+                    || llm.modelFamily == .prunedSFT)
             .onChange(of: llm.weights) {
                 // Reload with the selected weights (the previous model is dropped first)
                 Task {

@@ -53,8 +53,15 @@ class LLMEvaluator {
     var modelImpl = ModelImpl.owned
     /// Which checkpoint the Weights picker selects: stock GQA-8 (downloaded) or GQA-4 (bundled).
     var weights = ModelWeights.gqa8
-    /// The checkpoint that actually loads: the MLA model when the MLA method is selected.
-    var activeWeights: ModelWeights { attentionMethod == .mla ? .mla : weights }
+    /// Separate Model picker: stock Qwen3-1.7B checkpoints (other pickers apply) or the pruned SFT
+    /// model, which runs with the original settings only (Baseline, own copy; other pickers locked).
+    var modelFamily = ModelFamily.stock
+    /// The checkpoint that actually loads: the MLA model when the MLA method is selected, else the
+    /// pruned SFT model when chosen in the Model picker, else the Weights picker's selection.
+    var activeWeights: ModelWeights {
+        if attentionMethod == .mla { return .mla }
+        return modelFamily == .prunedSFT ? .prunedSFT : weights
+    }
     /// Class name of the loaded model, shown in the UI and written to the benchmark CSV.
     var modelClass = ""
 
@@ -109,7 +116,7 @@ class LLMEvaluator {
         switch loadedWeights ?? activeWeights {
         case .gqa8:
             modelConfiguration.name.components(separatedBy: "/").last ?? modelConfiguration.name
-        case .gqa4Distilled, .mla:
+        case .gqa4Distilled, .mla, .prunedSFT:
             (loadedWeights ?? activeWeights).folderName ?? ""
         }
     }
@@ -1051,10 +1058,18 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
     /// type "qwen3_mla" (`OwnQwen3MLAModel`); exported by python/transmla/export.py and bundled as
     /// a folder reference named `mlaFolderName`.
     case mla
+    /// Separate model, not an attention method: Qwen3-1.7B fine-tuned for replies (SFT v0), 9.4 % of
+    /// MLP neurons removed (intermediate_size 5568), vocabulary trimmed to 68,896 tokens (own
+    /// tokenizer.json, renumbered ids), 4-bit scales corrected toward the 16-bit model. Same
+    /// attention as GQA-8, so it runs on `OwnQwen3Model`. Bundled as a folder reference named
+    /// `prunedSFTFolderName`. Not comparable with the stock-checkpoint results.
+    case prunedSFT
 
     static let gqa4FolderName = "Qwen3-1.7B-4bit-GQA4-distilled"
     static let mlaFolderName = "Qwen3-1.7B-4bit-MLA-r512"
-    /// Shown in the Weights picker. MLA is chosen through the attention-method picker instead.
+    static let prunedSFTFolderName = "b1-w5568-4bit-v69k-dwq"
+    /// Shown in the Weights picker. MLA is chosen through the attention-method picker, the pruned
+    /// SFT model through the Model picker (`ModelFamily`).
     static let pickable: [ModelWeights] = [.gqa8, .gqa4Distilled]
 
     var id: Self { self }
@@ -1064,6 +1079,7 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
         case .gqa8: "GQA-8"
         case .gqa4Distilled: "GQA-4 (distilled)"
         case .mla: "MLA (TransMLA)"
+        case .prunedSFT: "Pruned SFT"
         }
     }
 
@@ -1073,6 +1089,7 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
         case .gqa8: nil
         case .gqa4Distilled: Self.gqa4FolderName
         case .mla: Self.mlaFolderName
+        case .prunedSFT: Self.prunedSFTFolderName
         }
     }
 
@@ -1083,6 +1100,10 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
         case .gqa4Distilled:
             config["model_type"] as? String == "qwen3" && config["num_key_value_heads"] as? Int == 4
         case .mla: config["model_type"] as? String == "qwen3_mla"
+        case .prunedSFT:
+            config["model_type"] as? String == "qwen3"
+                && config["intermediate_size"] as? Int == 5568
+                && config["vocab_size"] as? Int == 68896
         }
     }
 
@@ -1111,6 +1132,22 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
                     "\(name) is not in the app bundle (add it to the LLMEval target as a folder "
                     + "reference in Xcode; check Build Phases > Copy Bundle Resources)"
             ])
+    }
+}
+
+/// Model picker: the stock Qwen3-1.7B checkpoints (GQA-8 / GQA-4 / MLA, chosen by the other pickers)
+/// or the separate pruned SFT model (`ModelWeights.prunedSFT`).
+enum ModelFamily: String, CaseIterable, Identifiable, Sendable {
+    case stock
+    case prunedSFT
+
+    var id: Self { self }
+
+    var label: String {
+        switch self {
+        case .stock: "Qwen3-1.7B"
+        case .prunedSFT: "Pruned SFT"
+        }
     }
 }
 
@@ -1476,7 +1513,11 @@ enum ReplyGenerator {
             for ids in tokens {
                 let text = tokenizer.decode(tokenIds: ids)
                 if text.contains("<think>") || text.contains("</think>") { thinkingLeaked = true }
-                replies.append(text.trimmingCharacters(in: .whitespacesAndNewlines))
+                // Pruned SFT sometimes writes a stray "</think>\n\n" before the reply (prompt is not
+                // its SFT format); show only the text after it. The flag above still records the leak.
+                // No-op for models that never emit "</think>".
+                let visible = text.components(separatedBy: "</think>").last ?? text
+                replies.append(visible.trimmingCharacters(in: .whitespacesAndNewlines))
             }
 
             let sortedItl = itl.sorted()
