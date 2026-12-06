@@ -1123,6 +1123,7 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
                 let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                 matches(config)
             else { continue }
+            if url == Bundle.main.resourceURL { return try flatView(of: url, name: name) }
             return url
         }
         throw NSError(
@@ -1132,6 +1133,26 @@ enum ModelWeights: String, CaseIterable, Identifiable, Sendable {
                     "\(name) is not in the app bundle (add it to the LLMEval target as a folder "
                     + "reference in Xcode; check Build Phases > Copy Bundle Resources)"
             ])
+    }
+
+    /// The MLX loader walks the model directory recursively and merges every .safetensors it finds,
+    /// so a model copied flat into the bundle root would also pick up the weights inside the other
+    /// bundled model folders (e.g. the pruned SFT k_proj overwriting GQA-4's). Give it a temporary
+    /// directory holding symlinks to the bundle root's top-level files only.
+    private func flatView(of root: URL, name: String) throws -> URL {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appending(path: "flat-\(name)")
+        try? fm.removeItem(at: dir)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        for file in try fm.contentsOfDirectory(
+            at: root, includingPropertiesForKeys: [.isDirectoryKey])
+        {
+            let isDir = (try? file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+            if isDir { continue }
+            try fm.createSymbolicLink(
+                at: dir.appending(path: file.lastPathComponent), withDestinationURL: file)
+        }
+        return dir
     }
 }
 

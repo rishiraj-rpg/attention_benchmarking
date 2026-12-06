@@ -18,6 +18,9 @@ struct ContentView: View {
     }
 
     var body: some View {
+        // Scrollable so the stats/progress lines below "Run benchmark" stay reachable
+        // when the pickers and three replies fill the screen.
+        ScrollView {
         VStack(alignment: .leading, spacing: 12) {
             // Separate model choice: stock Qwen3-1.7B (other pickers below) or the pruned SFT model.
             // Pruned SFT runs with the original settings only (Baseline, own copy); the other
@@ -124,7 +127,7 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
 
             TextEditor(text: $llm.thread)
-                .frame(minHeight: 160)
+                .frame(height: 160)
                 .overlay(
                     RoundedRectangle(cornerRadius: 8).stroke(.secondary.opacity(0.3))
                 )
@@ -234,6 +237,8 @@ struct ContentView: View {
             }
         }
         .padding()
+        }
+        .scrollDismissesKeyboard(.interactively)
         .contentShape(Rectangle())
         .onTapGesture { threadFocused = false }
         .task {
