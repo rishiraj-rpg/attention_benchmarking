@@ -104,14 +104,18 @@ def main():
     ap.add_argument("--sys-sinks", action="store_true",
                     help="sinks = whole system block instead of 4 tokens (configs Window+sys-<budget>)")
     ap.add_argument("--threads-per-bucket", type=int)
+    ap.add_argument("--model", help="weights path/repo (default: the workload's model), e.g. the "
+                    "pruned SFT folder b1-w5568-4bit-v69k-dwq; KL is then vs that model's own Baseline")
+    ap.add_argument("--out-base", type=Path, default=OUT_BASE)
     args = ap.parse_args()
 
     stamp = datetime.now().strftime("%Y-%m-%dT%H%M%S")
-    out_dir = OUT_BASE / stamp
+    out_dir = args.out_base.resolve() / stamp
     out_dir.mkdir(parents=True, exist_ok=False)
 
     work = json.loads(WORKLOAD.read_text())
-    model, tok, config = load_own.load(work["model"], return_config=True)
+    model_id = args.model or work["model"]
+    model, tok, config = load_own.load(model_id, return_config=True)
     assert type(model).__module__ == "qwen3_own", type(model).__module__
     eos_ids = eos_ids_for(tok, config)
     im_end = tok.convert_tokens_to_ids("<|im_end|>")
@@ -206,12 +210,14 @@ def main():
     cmd = ("python/.venv/bin/python python/sliding/eval_quality.py"
            f"{' --budgets ' + ' '.join(map(str, args.budgets)) if args.budgets != [256, 512, 1024] else ''}"
            f"{' --sys-sinks' if args.sys_sinks else ''}"
-           f"{' --threads-per-bucket ' + str(args.threads_per_bucket) if args.threads_per_bucket else ''}")
+           f"{' --threads-per-bucket ' + str(args.threads_per_bucket) if args.threads_per_bucket else ''}"
+           f"{' --model ' + args.model if args.model else ''}"
+           f"{' --out-base ' + str(args.out_base) if args.out_base != OUT_BASE else ''}")
     notes = [
         f"# Sliding window + {'system-block sinks' if args.sys_sinks else 'sinks'}: quality on the test "
         f"workload, Mac ({stamp})", "",
         f"- Command: `{cmd}`",
-        f"- Model: `{work['model']}` (4-bit), owned qwen3_own.py, mlx {mx.__version__}, "
+        f"- Model: `{model_id}` (4-bit), owned qwen3_own.py, mlx {mx.__version__}, "
         f"mlx-lm {mlx_lm.__version__}, {platform.platform()}",
         f"- Git: `{commit}`{' (uncommitted changes)' if dirty else ''}",
         f"- Configs: {', '.join(names)} ({sinks} sink tokens"

@@ -23,8 +23,8 @@ struct ContentView: View {
         ScrollView {
         VStack(alignment: .leading, spacing: 12) {
             // Separate model choice: stock Qwen3-1.7B (other pickers below) or the pruned SFT model.
-            // Pruned SFT runs with the original settings only (Baseline, own copy); the other
-            // pickers are reset to those and locked while it is selected.
+            // Pruned SFT keeps GQA-8 attention, so it runs with Baseline, Window or Window+sys (own
+            // copy). MLA (needs its own weights), Model code and Weights are locked while it is selected.
             Picker("Model", selection: $llm.modelFamily) {
                 ForEach(ModelFamily.allCases) { family in
                     Text(family.label).tag(family)
@@ -34,7 +34,7 @@ struct ContentView: View {
             .disabled(llm.running || llm.isLoading)
             .onChange(of: llm.modelFamily) {
                 if llm.modelFamily == .prunedSFT {
-                    llm.attentionMethod = .baseline
+                    if llm.attentionMethod == .mla { llm.attentionMethod = .baseline }
                     llm.modelImpl = .owned
                 }
                 // Reload with the selected model (the previous model is dropped first)
@@ -48,12 +48,15 @@ struct ContentView: View {
             }
 
             Picker("Attention", selection: $llm.attentionMethod) {
-                ForEach(AttentionMethod.allCases) { method in
+                // No MLA on Pruned SFT: MLA is a separate converted checkpoint.
+                ForEach(AttentionMethod.allCases.filter {
+                    llm.modelFamily != .prunedSFT || $0 != .mla
+                }) { method in
                     Text(method.rawValue).tag(method)
                 }
             }
             .pickerStyle(.segmented)
-            .disabled(llm.running || llm.isLoading || llm.modelFamily == .prunedSFT)
+            .disabled(llm.running || llm.isLoading)
             .onChange(of: llm.attentionMethod) {
                 // MLA needs its own model: reload when switching to or from it (no-op otherwise)
                 Task {

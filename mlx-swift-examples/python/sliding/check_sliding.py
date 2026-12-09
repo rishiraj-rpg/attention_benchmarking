@@ -163,14 +163,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fp32", action="store_true",
                     help="diagnostic: fp32 activations (model.set_dtype) to separate bf16 noise from logic errors")
+    ap.add_argument("--model", help="weights path/repo (default: the workload's model), e.g. the "
+                    "pruned SFT folder b1-w5568-4bit-v69k-dwq")
+    ap.add_argument("--sys-sinks", action="store_true",
+                    help="Window+sys: sinks = whole system block (up to first <|im_end|> + newline)")
+    ap.add_argument("--out-base", type=Path, default=OUT_BASE)
     args = ap.parse_args()
     stamp = datetime.now().strftime("%Y-%m-%dT%H%M%S")
-    out_dir = OUT_BASE / (stamp + ("_fp32" if args.fp32 else ""))
+    out_dir = args.out_base.resolve() / (stamp + ("_fp32" if args.fp32 else ""))
     out_dir.mkdir(parents=True, exist_ok=False)
 
     work = json.loads(WORKLOAD.read_text())
     threads = [next(t for t in work["threads"] if t["bucket"] == b) for b in BUCKETS]
-    model, tokenizer = load_own.load(work["model"])
+    model_id = args.model or work["model"]
+    model, tokenizer = load_own.load(model_id)
+    im_end = tokenizer.convert_tokens_to_ids("<|im_end|>")
     assert type(model).__module__ == "qwen3_own", type(model).__module__
     if args.fp32:
         model.set_dtype(mx.float32)  # norms, embeddings/linear scales+biases -> fp32 activations
@@ -179,22 +186,23 @@ def main():
     for t in threads:
         ids = prompt_ids(tokenizer, work["system_prompt"], t["thread"])
         total = len(ids) + GEN_TOKENS
+        sinks = ids.index(im_end) + 2 if args.sys_sinks else SINKS
         base = run(model, ids, KVCache)
         print(f"{t['id']}: {len(ids)} prompt tokens, baseline reply "
               f"{tokenizer.decode(base['tokens']).split('<|im_end|>')[0].strip()!r}")
 
         for budget in [FULL_BUDGET] + BUDGETS:
-            sw = run(model, ids, lambda: SinkWindowCache(budget, SINKS), copies=True)
+            sw = run(model, ids, lambda: SinkWindowCache(budget, sinks), copies=True)
             evicts = total > budget
             row = {"thread": t["id"], "bucket": t["bucket"], "prompt_tokens": len(ids),
-                   "budget": budget, "evicts": evicts}
+                   "budget": budget, "sinks": sinks, "evicts": evicts}
             if not evicts:
                 row["test"] = "A (vs baseline)"
                 row.update(compare(sw, base))
                 row["pass_A"] = row["tokens_identical"] and max(
                     row["prefill_max_abs_logit_diff"], row["decode_max_abs_logit_diff"]) <= TOL_EXACT
             else:
-                ref = run(model, ids, lambda: MaskedReferenceCache(budget, SINKS))
+                ref = run(model, ids, lambda: MaskedReferenceCache(budget, sinks))
                 row["test"] = "B (vs masked reference)"
                 row.update(compare(sw, ref))
                 vs_base = compare(sw, base)
@@ -228,8 +236,10 @@ def main():
     pass_C = all(r["pass_C"] for r in rows)
     pass_D = all(r["pass_D"] for r in rows)
     commit, dirty = git_info()
-    meta = {"timestamp": stamp, "model": work["model"], "buckets": BUCKETS, "budgets": BUDGETS,
-            "full_budget": FULL_BUDGET, "fp32_activations": args.fp32, "sinks": SINKS, "gen_tokens": GEN_TOKENS,
+    sinks_desc = "system block (Window+sys)" if args.sys_sinks else str(SINKS)
+    cmd = "python/.venv/bin/python python/sliding/check_sliding.py " + " ".join(sys.argv[1:])
+    meta = {"timestamp": stamp, "model": model_id, "buckets": BUCKETS, "budgets": BUDGETS,
+            "full_budget": FULL_BUDGET, "fp32_activations": args.fp32, "sinks": sinks_desc, "gen_tokens": GEN_TOKENS,
             "prefill_step": PREFILL_STEP, "tol_exact": TOL_EXACT,
             "mlx": mx.__version__, "mlx_lm": mlx_lm.__version__, "machine": platform.platform(),
             "git_commit": commit, "git_dirty": dirty,
@@ -248,10 +258,10 @@ def main():
         f"stored = min(prompt, budget)): **{'PASS' if pass_C else 'FAIL'}**",
         f"- D (cache copies independent, original unchanged): **{'PASS' if pass_D else 'FAIL'}**",
         "",
-        f"- Command: `python/.venv/bin/python python/sliding/check_sliding.py{' --fp32' if args.fp32 else ''}`",
-        f"- Model `{work['model']}`, owned qwen3_own.py, mlx {mx.__version__}, mlx-lm {mlx_lm.__version__}",
+        f"- Command: `{cmd.strip()}`",
+        f"- Model `{model_id}`, owned qwen3_own.py, mlx {mx.__version__}, mlx-lm {mlx_lm.__version__}",
         f"- Git `{commit}`{' (uncommitted changes)' if dirty else ''}; {platform.platform()}",
-        f"- Sinks {SINKS}; budget = sinks + window; prefill chunks {PREFILL_STEP}; "
+        f"- Sinks {sinks_desc}; budget = sinks + window; prefill chunks {PREFILL_STEP}; "
         f"{GEN_TOKENS} greedy tokens, EOS ignored",
         "",
         "| thread | prompt | budget | test | prefill Δ | decode Δ | tokens same (first diff) | "
