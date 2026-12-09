@@ -46,7 +46,7 @@ from mlx_lm.models.cache import make_prompt_cache
 import load_own
 from bench import eos_ids_for, use  # importing bench also patches bench_mac.copy_cache
 from bench_mac import generate
-from check_equivalence import git_info, prompt_ids
+from check_equivalence import chat_turns, git_info, prompt_ids
 from eval_quality import ref_logprobs
 
 ROOT = HERE.parent.parent
@@ -80,8 +80,22 @@ def has_answer(text, variants):
     return any(v.lower() in t for v in variants)
 
 
-def fact_kept(t, prompt_len, budget, sinks):
-    lo, hi = t["system_tokens"], t["fact_token_end"]
+def fact_span(t, tok, prompt, S):
+    """Token span [lo, hi) of the planted exchange (fact + reply), as in make_planted.py:
+    system block .. end of the first two turns. The workload stores it for the stock tokenizer; a
+    model with its own tokenizer (Pruned SFT, trimmed vocab) gets it recomputed with that one."""
+    if len(prompt) == t["prompt_tokens"] and S == t["system_tokens"]:
+        return t["system_tokens"], t["fact_token_end"]
+    # End of the 2nd turn = 3rd <|im_end|> (system, fact turn, reply turn) + its newline. (Rendering
+    # only the first two turns is not a prefix: the template adds an empty <think> block to a final
+    # assistant turn.)
+    assert len(chat_turns(t["thread"])) > 2, t["id"]
+    im_end = tok.convert_tokens_to_ids("<|im_end|>")
+    ends = [i for i, x in enumerate(prompt) if x == im_end]
+    return S, ends[2] + 2
+
+
+def fact_kept(lo, hi, prompt_len, budget, sinks):
     if budget is None or prompt_len <= budget:
         return 1.0
     window = budget - sinks
@@ -135,7 +149,7 @@ def main():
             prompt = prompt_ids(tok, work["system_prompt"], t[field])
             assert prompt[:S] == sys_block, t["id"]
             if field == "thread":
-                assert len(prompt) == t["prompt_tokens"], (t["id"], len(prompt))
+                lo, hi = fact_span(t, tok, prompt, S)
             g = greedy_reply(model, tok, prompt, eos_ids)
             _, replies = generate(model, tok, prompt, eos_ids, 1000 + i)
             replies += [""] * (3 - len(replies))
@@ -146,7 +160,7 @@ def main():
                 "config": name, "budget": budget or "", "sinks": sinks, "bucket": t["bucket"],
                 "thread_id": t["id"], "fact_index": t["fact_index"], "answer": t["answer"],
                 "prompt_tokens": len(prompt),
-                "fact_kept": fact_kept(t, len(prompt), budget, sinks) if field == "thread" else 0.0,
+                "fact_kept": fact_kept(lo, hi, len(prompt), budget, sinks) if field == "thread" else 0.0,
                 "recall_greedy": has_answer(g, t["answer_variants"]),
                 "recall_sampled": sum(has_answer(r, t["answer_variants"]) for r in replies) / 3,
                 "answer_logprob": alp,

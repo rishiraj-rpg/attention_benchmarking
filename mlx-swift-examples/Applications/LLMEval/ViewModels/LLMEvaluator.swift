@@ -54,7 +54,7 @@ class LLMEvaluator {
     /// Which checkpoint the Weights picker selects: stock GQA-8 (downloaded) or GQA-4 (bundled).
     var weights = ModelWeights.gqa8
     /// Separate Model picker: stock Qwen3-1.7B checkpoints (other pickers apply) or the pruned SFT
-    /// model, which runs with the original settings only (Baseline, own copy; other pickers locked).
+    /// model (GQA-8 attention, own copy; Baseline / Window / Window+sys; MLA, Model code, Weights locked).
     var modelFamily = ModelFamily.stock
     /// The checkpoint that actually loads: the MLA model when the MLA method is selected, else the
     /// pruned SFT model when chosen in the Model picker, else the Weights picker's selection.

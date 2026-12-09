@@ -10,6 +10,9 @@ Usage:
     model, tokenizer = load("path/or/hf-repo")
 """
 
+import json
+from pathlib import Path
+
 from mlx_lm.utils import _download, load_model, load_tokenizer
 
 import qwen3_own
@@ -26,7 +29,14 @@ def _own_classes(config):
 def load(path_or_hf_repo: str = DEFAULT_MODEL, revision=None, return_config=False):
     model_path = _download(path_or_hf_repo, revision=revision)
     model, config = load_model(model_path, get_model_classes=_own_classes)
-    tokenizer = load_tokenizer(model_path, eos_token_ids=config.get("eos_token_id"))
+    # Pruned SFT's tokenizer_config.json (newer transformers) stores extra_special_tokens as a
+    # list; the venv's transformers expects a dict. The tokens are in added_tokens_decoder anyway.
+    extra = None
+    tc = Path(model_path) / "tokenizer_config.json"
+    if tc.exists() and isinstance(json.loads(tc.read_text()).get("extra_special_tokens"), list):
+        extra = {"extra_special_tokens": {}}
+    tokenizer = load_tokenizer(model_path, tokenizer_config_extra=extra,
+                               eos_token_ids=config.get("eos_token_id"))
     return (model, tokenizer, config) if return_config else (model, tokenizer)
 
 

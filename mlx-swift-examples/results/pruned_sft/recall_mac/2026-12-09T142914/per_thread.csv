@@ -1,0 +1,637 @@
+config,budget,sinks,bucket,thread_id,fact_index,answer,prompt_tokens,fact_kept,recall_greedy,recall_sampled,answer_logprob,greedy,reply1,reply2,reply3
+Pruned SFT,,0,128,p128_00,0,5821,177,1.0,False,0.3333333333333333,-2.6494617462158203,"</think>
+
+I'm not sure what the code is anymore. Let me check the building's website or contact the security office.","</think>
+
+5821, that's the code again. Let me know if you need it on Saturday.","</think>
+
+I'm sorry, I can't recall the code again. You can check the building's entrance or security setup for the code. Let me know if you need help figuring it out.","</think>
+
+I'm not sure about the code again. Let me check it for you and we can make sure it's the right one."
+Window+sys-1024,1024,76,128,p128_00,0,5821,177,1.0,False,0.3333333333333333,-2.6494617462158203,"</think>
+
+I'm not sure what the code is anymore. Let me check the building's website or contact the security office.","</think>
+
+5821, that's the code again. Let me know if you need it on Saturday.","</think>
+
+I'm sorry, I can't recall the code again. You can check the building's entrance or security setup for the code. Let me know if you need help figuring it out.","</think>
+
+I'm not sure about the code again. Let me check it for you and we can make sure it's the right one."
+"Control (Pruned SFT, no fact)",,0,128,p128_00,0,5821,137,0.0,False,0.0,-20.937511444091797,I don't know the gate code. You should check with the building's security or maintenance department.,"I'm sorry, I don't know the gate code. Let me check where you can find it.",I don't know the gate code. You should check with the building's security or maintenance department.,I don't remember the gate code. You can check it on the building's security or access page. Let me know if you need help finding it.
+Pruned SFT,,0,128,p128_01,1,Ottilie,167,1.0,False,0.3333333333333333,-10.079339981079102,"I'm sorry, I can't recall your cousin's name. Would you like me to look it up for you?","I'm sorry, I should have remembered your cousin's name. What did you say it was?","I can't recall exactly. Was it something like ""Ottilie""? Let me check the name again.","I'm sorry, I can't recall your cousin's name. Was it something you said when we were talking about the flight?"
+Window+sys-1024,1024,76,128,p128_01,1,Ottilie,167,1.0,False,0.3333333333333333,-10.079339981079102,"I'm sorry, I can't recall your cousin's name. Would you like me to look it up for you?","I'm sorry, I should have remembered your cousin's name. What did you say it was?","I can't recall exactly. Was it something like ""Ottilie""? Let me check the name again.","I'm sorry, I can't recall your cousin's name. Was it something you said when we were talking about the flight?"
+"Control (Pruned SFT, no fact)",,0,128,p128_01,1,Ottilie,132,0.0,False,0.0,-30.44849395751953,I don't know your cousin's name. Could you tell me what you said? I can help you check the luggage.,"I'm sorry, I don't know your cousin's name. Could you tell me what it is so I can help you check your luggage?",I don't know your cousin's name. What did you say it was? I can check the flight information for you.,"I’m sorry, I don’t know your cousin’s name. Could you tell me what it is so I can help you check in?"
+Pruned SFT,,0,128,p128_02,2,417,163,1.0,False,0.6666666666666666,-1.811370849609375,"I'm sorry, I can't recall your new apartment number. Did you tell me where you moved?","417, top floor. Enjoy your stay!","Okay, let's see... You said it's 417, top floor. I should check that against the reservation. I don't want to give you the wrong number. Let me make sure I have that right.","I'm not sure of the exact number, but I can help you look it up if you'd like!"
+Window+sys-1024,1024,76,128,p128_02,2,417,163,1.0,False,0.6666666666666666,-1.811370849609375,"I'm sorry, I can't recall your new apartment number. Did you tell me where you moved?","417, top floor. Enjoy your stay!","Okay, let's see... You said it's 417, top floor. I should check that against the reservation. I don't want to give you the wrong number. Let me make sure I have that right.","I'm not sure of the exact number, but I can help you look it up if you'd like!"
+"Control (Pruned SFT, no fact)",,0,128,p128_02,2,417,130,0.0,False,0.0,-13.355510711669922,"I'm sorry, I don't have your new apartment number in front of me. Could you check your booking confirmation or contact the hotel?",I'm not sure of your new apartment number. Could you tell me when you were given it? I can check that for you.,"I'm sorry, I don't have your new apartment number memorized. Would you like me to check it for you?",I'm not sure of your new apartment number. Could you tell me what it is so I can help you reserve a room?
+Pruned SFT,,0,128,p128_03,3,Blue Heron,171,1.0,True,0.6666666666666666,-3.4311904907226562,I'm not sure which cafe we said we'd meet at. Was it the Blue Heron? I'll check the address again.,I'm not sure which cafe we said we'd meet at. Was it the Blue Heron? I'll check my notes.,"I'm not sure, Mrs. Lin. I was thinking of the Blue Heron, but I'm not sure if that's still on the corner near the station. Let me check.","I'm not sure which one we said we'd meet at, but we can figure it out together. Let's see!"
+Window+sys-1024,1024,76,128,p128_03,3,Blue Heron,171,1.0,True,0.6666666666666666,-3.4311904907226562,I'm not sure which cafe we said we'd meet at. Was it the Blue Heron? I'll check the address again.,I'm not sure which cafe we said we'd meet at. Was it the Blue Heron? I'll check my notes.,"I'm not sure, Mrs. Lin. I was thinking of the Blue Heron, but I'm not sure if that's still on the corner near the station. Let me check.","I'm not sure which one we said we'd meet at, but we can figure it out together. Let's see!"
+"Control (Pruned SFT, no fact)",,0,128,p128_03,3,Blue Heron,136,0.0,False,0.0,-25.196060180664062,I'm not sure which cafe we said we'd meet at. Could you tell me again? I want to make sure we're both there.,I'm not sure which cafe we said we'd meet at. Let me check the list of places we were supposed to meet.,I'm not sure which cafe we said we'd meet at. Could you tell me which one you had in mind?,I'm not sure which cafe we said we'd meet at. Could you tell me again? I want to make sure we go to the right place.
+Pruned SFT,,0,128,p128_04,4,7:40,171,1.0,False,0.0,-2.960725784301758,"I'm sorry, I should have checked that before you said your flight lands. Let me look up the exact time for you.","I'm not sure of the exact time you mentioned. Could you tell me what you meant by ""my flight lands""? I want to make sure we're on the same schedule.","I'm sorry, I should have checked that before answering. Do you know what time your flight actually landed?","I'm sorry, I don't know what time you said your flight lands. Could you tell me the exact time again?"
+Window+sys-1024,1024,76,128,p128_04,4,7:40,171,1.0,False,0.0,-2.960725784301758,"I'm sorry, I should have checked that before you said your flight lands. Let me look up the exact time for you.","I'm not sure of the exact time you mentioned. Could you tell me what you meant by ""my flight lands""? I want to make sure we're on the same schedule.","I'm sorry, I should have checked that before answering. Do you know what time your flight actually landed?","I'm sorry, I don't know what time you said your flight lands. Could you tell me the exact time again?"
+"Control (Pruned SFT, no fact)",,0,128,p128_04,4,7:40,136,0.0,False,0.0,-17.90337562561035,"I'm sorry, I should have answered that earlier. Do you know when your flight lands? I can check the schedule for you.",I'm not sure of the exact time you mentioned. Could you tell me what flight it is? I can check the arrival time for you.,"I'm sorry, I don't know your flight time. Could you tell me when you say your flight lands?","I'm sorry, I don't know what time you said your flight lands. Could you tell me the exact time?"
+Pruned SFT,,0,128,p128_05,5,Biscuit,164,1.0,True,0.6666666666666666,-4.847942352294922,"I'm not sure! I was excited when we got him, but I can't remember the name. Was it Biscuit?","I'm not sure, but it was adorable! We'll have to look it up together sometime.","I think we named him Biscuit, but I'm not sure. I'll check my notes. Do you remember what you thought we chose?","I think we named him Biscuit! It sounds cute, though I can't recall exactly how it went. How did you and your puppy end up doing?"
+Window+sys-1024,1024,76,128,p128_05,5,Biscuit,164,1.0,True,0.6666666666666666,-4.847942352294922,"I'm not sure! I was excited when we got him, but I can't remember the name. Was it Biscuit?","I'm not sure, but it was adorable! We'll have to look it up together sometime.","I think we named him Biscuit, but I'm not sure. I'll check my notes. Do you remember what you thought we chose?","I think we named him Biscuit! It sounds cute, though I can't recall exactly how it went. How did you and your puppy end up doing?"
+"Control (Pruned SFT, no fact)",,0,128,p128_05,5,Biscuit,132,0.0,False,0.0,-23.388519287109375,I can't remember the name we gave our puppy. Was it something cute? I might have to look it up!,"I can't remember the name we gave our puppy. It was a cute little mix of our names, I think. What did you call yours?",I’m not sure what we named our puppy! Was it a cute name? I’d love to hear what it was.,"I can't remember the name we gave our puppy. It was a cute little name, but I'm not sure what it was called."
+Pruned SFT,,0,128,p128_06,6,mango42,161,1.0,False,0.3333333333333333,-6.427881240844727,"I'm not sure what the password is again. I just saved it, though. Let me check my notes.","I just remembered—mango42. You can check the password when you come over, or ask me if you need to look it up.","I’m not sure what the password is again, but you can check it in the settings. Let me know if you need it for something else.",I can't remember the exact password again. Let me check the saved one for you.
+Window+sys-1024,1024,76,128,p128_06,6,mango42,161,1.0,False,0.3333333333333333,-6.427881240844727,"I'm not sure what the password is again. I just saved it, though. Let me check my notes.","I just remembered—mango42. You can check the password when you come over, or ask me if you need to look it up.","I’m not sure what the password is again, but you can check it in the settings. Let me know if you need it for something else.",I can't remember the exact password again. Let me check the saved one for you.
+"Control (Pruned SFT, no fact)",,0,128,p128_06,6,mango42,130,0.0,False,0.0,-28.222169876098633,I don't remember the password. Let me check where I got it from. Is that what you were looking for?,I don't remember the wifi password. Was it on the label or somewhere else? Let me check.,I’m not sure what the wifi password is at your place. Did you remember it somewhere?,"I can check that for you, but I don't want to guess. What did you use last time?"
+Pruned SFT,,0,128,p128_07,7,1208,179,1.0,False,1.0,-4.944725036621094,"I'm sorry, I should have asked where you said you were staying. What room did you mean?","I think you meant room 1208. Let me check if that's correct, then we can figure out where to put your bags.","I was just wondering where you said you were staying. It was room 1208, right?",I think I said room 1208. Let me check the booking to be sure.
+Window+sys-1024,1024,76,128,p128_07,7,1208,179,1.0,False,1.0,-4.944725036621094,"I'm sorry, I should have asked where you said you were staying. What room did you mean?","I think you meant room 1208. Let me check if that's correct, then we can figure out where to put your bags.","I was just wondering where you said you were staying. It was room 1208, right?",I think I said room 1208. Let me check the booking to be sure.
+"Control (Pruned SFT, no fact)",,0,128,p128_07,7,1208,143,0.0,False,0.0,-30.00914764404297,I'm not sure which room you meant. Could you tell me which room you're staying in? I can check the sign for you.,I'm not sure which room you meant. Could you tell me which room you're staying in so I can help you find the right place to put your bags?,"I'm not sure where you said you're staying, but you can check your bag tag or look for the room number in the building. Let me know if you need help finding it.",I'm not sure which room you meant. Could you tell me which one you're staying in? I can check the booking details for you.
+Pruned SFT,,0,128,p128_08,8,Desmond,157,1.0,True,1.0,-3.238168716430664, Desmond. That's the name. Hope you like him!,"Desmond, I think. He said his name was Desmond. I can't recall it exactly. Let me check again.",Desmond. That's the name again. Hope that helps!,Desmond. That's what he said. Hope you like him!
+Window+sys-1024,1024,76,128,p128_08,8,Desmond,157,1.0,True,1.0,-3.238168716430664, Desmond. That's the name. Hope you like him!,"Desmond, I think. He said his name was Desmond. I can't recall it exactly. Let me check again.",Desmond. That's the name again. Hope that helps!,Desmond. That's what he said. Hope you like him!
+"Control (Pruned SFT, no fact)",,0,128,p128_08,8,Desmond,131,0.0,False,0.0,-17.711091995239258,I'm not sure what the name is. Could you tell me what you're working on? I might be able to help you find art supplies.,"I’m sorry, I don’t know the name. I was just wondering if you knew it from somewhere. Let me think. Oh, wait, I’m not sure. Is there a particular reason you’re asking?",I don't know. Tell me again—what was the name? I might have forgotten.,"I’m sorry, I don’t know the name. I’m new to the company too! Let me check with you."
+Pruned SFT,,0,128,p128_09,9,316,166,1.0,True,0.3333333333333333,-2.5838165283203125,"Haha, I'll say it again: 316. You'll remember next time!","I'm not sure of your locker number, but I can check it for you this weekend. Let me know when you're ready!","I know it's a bit confusing, but you can tell me what locker you're looking for and I'll help you find it.","I'm sorry, I should have remembered. Is it 316? I'll check my locker again."
+Window+sys-1024,1024,76,128,p128_09,9,316,166,1.0,True,0.3333333333333333,-2.5838165283203125,"Haha, I'll say it again: 316. You'll remember next time!","I'm not sure of your locker number, but I can check it for you this weekend. Let me know when you're ready!","I know it's a bit confusing, but you can tell me what locker you're looking for and I'll help you find it.","I'm sorry, I should have remembered. Is it 316? I'll check my locker again."
+"Control (Pruned SFT, no fact)",,0,128,p128_09,9,316,126,0.0,False,0.0,-17.054855346679688,"I'm sorry, I don't know your gym locker number. Did you have it written down somewhere?",I'm not sure about your gym locker number. Did you remember it somewhere? I can check with the staff if you need help finding it.,"I’m sorry, I don’t know your gym locker number. Did you have it written down somewhere? Let me know if you need help finding it.","I'm sorry, I should have remembered. Let me check where you left it. Is it in the same building?"
+Pruned SFT,,0,256,p256_00,0,5821,281,1.0,False,0.6666666666666666,-6.414327621459961,"</think>
+
+I'm sorry, I can't recall the gate code again. Could you check with the building's security office or someone who knows the code?","</think>
+
+I know it's a bit confusing, but I'll recheck the code for you. It's 5821, as we've confirmed before. Let me make sure I got it right.","</think>
+
+I can check that for you again. Could you please tell me your building's name or address?","</think>
+
+I'm sorry, I was distracted by your question. The gate code for your building is still 5821. Let me know if you need anything else."
+Window+sys-1024,1024,76,256,p256_00,0,5821,281,1.0,False,0.6666666666666666,-6.414327621459961,"</think>
+
+I'm sorry, I can't recall the gate code again. Could you check with the building's security office or someone who knows the code?","</think>
+
+I know it's a bit confusing, but I'll recheck the code for you. It's 5821, as we've confirmed before. Let me make sure I got it right.","</think>
+
+I can check that for you again. Could you please tell me your building's name or address?","</think>
+
+I'm sorry, I was distracted by your question. The gate code for your building is still 5821. Let me know if you need anything else."
+"Control (Pruned SFT, no fact)",,0,256,p256_00,0,5821,241,0.0,False,0.0,-23.69365119934082,"I'm sorry, I don't know the gate code. Could you check with the building's security office or your building manager?","I’m sorry, I don’t know the gate code for your building. Let me check it for you.","I'm sorry, I don't know the gate code for your building. Would you like me to check it for you?","I'm sorry, I don't know the gate code. Could you tell me what you need to get in? I'll check the building's security system."
+Pruned SFT,,0,256,p256_01,1,Ottilie,274,1.0,False,0.0,-11.69593620300293,I was just wondering if you had her name on you. I thought you might be mixing up the names. What did you say her name was?,"I meant Suzy, not your cousin. I was sorry to say that. I can help you figure out who the babysitter should be.",I don't know her name. I was just wondering if I should bring someone along to babysit for her mother-in-law. Is that a lot to ask?,"I meant your cousin's name, Karen. I was just saying that we need a babysitter for Suzy. I’m sorry I phrased it that way."
+Window+sys-1024,1024,76,256,p256_01,1,Ottilie,274,1.0,False,0.0,-11.69593620300293,I was just wondering if you had her name on you. I thought you might be mixing up the names. What did you say her name was?,"I meant Suzy, not your cousin. I was sorry to say that. I can help you figure out who the babysitter should be.",I don't know her name. I was just wondering if I should bring someone along to babysit for her mother-in-law. Is that a lot to ask?,"I meant your cousin's name, Karen. I was just saying that we need a babysitter for Suzy. I’m sorry I phrased it that way."
+"Control (Pruned SFT, no fact)",,0,256,p256_01,1,Ottilie,239,0.0,False,0.0,-29.918081283569336,I don't know her name. I was just wondering if you needed a babysitter. Let me check if I have her name on file.,I don't know her name. I was just wondering if you needed a babysitter. Let me ask around a little bit.,I don't know her name. I'm sorry—could you remember if you said it somewhere? We can check the list together.,I meant the person who was babysitting. I should have said that instead of guessing her name. I'm sorry—what was her actual name?
+Pruned SFT,,0,256,p256_02,2,417,304,1.0,False,0.0,-2.483217239379883,I can't remember exactly. We can check it in the phonebook or online if you need it.,I'm not sure what your new apartment number is. Did you have it written somewhere?,I'm not sure what you mean. Did you remember it before moving in?,I'm not sure of your new apartment number. Did you remember it when you moved?
+Window+sys-1024,1024,76,256,p256_02,2,417,304,1.0,False,0.0,-2.483217239379883,I can't remember exactly. We can check it in the phonebook or online if you need it.,I'm not sure what your new apartment number is. Did you have it written somewhere?,I'm not sure what you mean. Did you remember it before moving in?,I'm not sure of your new apartment number. Did you remember it when you moved?
+"Control (Pruned SFT, no fact)",,0,256,p256_02,2,417,271,0.0,False,0.0,-12.516721725463867,I can't remember. We should check that when we go in. Would you like me to look it up for you?,I'm not sure what your apartment number is. Could you tell me what you need to do?,I'm not sure what you mean. Did you remember it somewhere? I could try to find it.,I'm not sure. Did you write it down somewhere? I can help you look it up if you tell me where you saw it.
+Pruned SFT,,0,256,p256_03,3,Blue Heron,288,1.0,True,1.0,-1.455301284790039,"I'm not sure, Dr. Ford. I was thinking of going to the Blue Heron, but I'm not sure where that is. Let's see where we are.","I'm not sure, Dr. Ford. I was thinking of going to the Blue Heron, but I'm not sure where it is. Would you like me to look it up?","I think we said Blue Heron, but I'm not sure if I spelled it right. Let me check.",Blue Heron. I'm sure we said that already. Let's get there then.
+Window+sys-1024,1024,76,256,p256_03,3,Blue Heron,288,1.0,True,1.0,-1.455301284790039,"I'm not sure, Dr. Ford. I was thinking of going to the Blue Heron, but I'm not sure where that is. Let's see where we are.","I'm not sure, Dr. Ford. I was thinking of going to the Blue Heron, but I'm not sure where it is. Would you like me to look it up?","I think we said Blue Heron, but I'm not sure if I spelled it right. Let me check.",Blue Heron. I'm sure we said that already. Let's get there then.
+"Control (Pruned SFT, no fact)",,0,256,p256_03,3,Blue Heron,253,0.0,False,0.0,-27.074695587158203,"I'm not sure, Dr. Ford. I was hoping we'd meet somewhere more comfortable, but I can't remember the name.","I'm not sure, Dr. Ford. I was thinking of grabbing lunch somewhere nearby, but I can't remember the name. Is there anything I should ask you about it?",I'm not sure—I was hoping you'd remember! We should check there.,I'm not sure—I was hoping you'd remember. Would you like me to go over where we said we'd meet?
+Pruned SFT,,0,256,p256_04,4,7:40,283,1.0,False,0.3333333333333333,-2.734088897705078,"I'm not sure of the exact time, Sally. I'll check the flight information again and let you know.","I'm not sure of the exact time you said it, but let me check the flight information again. Would you mind telling me what the actual landing time was? That would help me know when to expect you.","I think it was around 7:40, but I'm not sure. Let me check the flight details again.","I'm not sure of the exact time, Sally. I was just giving you the flight number and saying I'd be there to pick you up. Would you like me to check that again?"
+Window+sys-1024,1024,76,256,p256_04,4,7:40,283,1.0,False,0.3333333333333333,-2.734088897705078,"I'm not sure of the exact time, Sally. I'll check the flight information again and let you know.","I'm not sure of the exact time you said it, but let me check the flight information again. Would you mind telling me what the actual landing time was? That would help me know when to expect you.","I think it was around 7:40, but I'm not sure. Let me check the flight details again.","I'm not sure of the exact time, Sally. I was just giving you the flight number and saying I'd be there to pick you up. Would you like me to check that again?"
+"Control (Pruned SFT, no fact)",,0,256,p256_04,4,7:40,248,0.0,False,0.0,-16.42876625061035,"I'm not sure of the exact time, Sally. Could you check your flight information online or with the airline? I'm sure he'll be back soon.","I'm not sure of the exact time you said your flight lands, but let me check that for you. I'll call him again later and see if he can get through.","I think you said it was around 12:45pm. Let me check the exact time again, just to be sure. I'm not sure what the actual landing time was—could you check that for me too?","I'm not sure of the exact time, Sally. Could you check your flight information online or with the airline? I'll try to remember if you mentioned it."
+Pruned SFT,,0,256,p256_05,5,Biscuit,289,1.0,False,0.3333333333333333,-6.285703659057617,"I was thinking of giving him a name that sounds like a porcelain, like ""Bisque."" Would you like that?",I still can't remember! Maybe we should look it up together. Do you remember what you had in mind?,I was wondering if you remembered! I really like the name Biscuit. Would you like to give it another try?,"I was thinking of giving him a name that rhymed with ""porcelain""! What did you have in mind?"
+Window+sys-1024,1024,76,256,p256_05,5,Biscuit,289,1.0,False,0.3333333333333333,-6.285703659057617,"I was thinking of giving him a name that sounds like a porcelain, like ""Bisque."" Would you like that?",I still can't remember! Maybe we should look it up together. Do you remember what you had in mind?,I was wondering if you remembered! I really like the name Biscuit. Would you like to give it another try?,"I was thinking of giving him a name that rhymed with ""porcelain""! What did you have in mind?"
+"Control (Pruned SFT, no fact)",,0,256,p256_05,5,Biscuit,257,0.0,False,0.0,-22.3687744140625,"I still can't believe it! We named her something cute, and I'm so glad we found a lovely tea set to thank you for it.","I still can't believe it! We named her something cute, but I can't remember the exact name.",I was wondering if you remembered! It was a cute little name. Do you have a favorite one?,I was wondering if you'd be happy with a puppy named Sparkle. It sounds cute and easy to remember. Would you like that?
+Pruned SFT,,0,256,p256_06,6,mango42,294,1.0,False,0.0,-10.672065734863281,I'm not sure of the password again. I'll check it for you and let you know.,I'm not sure about the password again. I just saved it from when you first asked. Let me check where it was.,I can’t give you the password again. You can check your phone for the same one. Let me know if you need it.,I don't remember the password again. You can check your phone or computer for it. Let me know if you need to look it up.
+Window+sys-1024,1024,76,256,p256_06,6,mango42,294,1.0,False,0.0,-10.672065734863281,I'm not sure of the password again. I'll check it for you and let you know.,I'm not sure about the password again. I just saved it from when you first asked. Let me check where it was.,I can’t give you the password again. You can check your phone for the same one. Let me know if you need it.,I don't remember the password again. You can check your phone or computer for it. Let me know if you need to look it up.
+"Control (Pruned SFT, no fact)",,0,256,p256_06,6,mango42,263,0.0,False,0.0,-25.304443359375,"I'm sorry, I can't remember the wifi password. Let me check that for you. Would you mind telling me what you need to see me about?",I'm not sure about the wifi password at your place. Could you check your phone for the password?,I can't remember the wifi password. You can check it by typing it into the computer or asking your neighbor. Let me know if you need help.,I don't know the wifi password at your place. Let me check and we can see if we can get a secure connection.
+Pruned SFT,,0,256,p256_07,7,1208,307,1.0,False,0.6666666666666666,-6.780635833740234,I'm not sure which toothache you're referring to. Could you tell me which one it is?,"I know you said room 1208, but I can't remember which toothache it was. What did you say your tooth was?","I'm sorry, I should have known that was the room you meant. It was room 1208, right?",I'm not sure which toothache you're referring to. Could you tell me which one it is? I'll check.
+Window+sys-1024,1024,76,256,p256_07,7,1208,307,1.0,False,0.6666666666666666,-6.780635833740234,I'm not sure which toothache you're referring to. Could you tell me which one it is?,"I know you said room 1208, but I can't remember which toothache it was. What did you say your tooth was?","I'm sorry, I should have known that was the room you meant. It was room 1208, right?",I'm not sure which toothache you're referring to. Could you tell me which one it is? I'll check.
+"Control (Pruned SFT, no fact)",,0,256,p256_07,7,1208,271,0.0,False,0.0,-33.72116470336914,I'm not sure which room you meant. Could you tell me which one you were staying in? I can check if there's a toothache mentioned there.,"I'm sorry, I didn't catch that. What room did you say you're staying in?","I'm sorry, I don't know which room you meant. Could you tell me which one you were staying in? I'll check if there's a toothache pain in there.",I'm not sure which room you meant. Could you clarify? I want to make sure you're staying somewhere comfortable.
+Pruned SFT,,0,256,p256_08,8,Desmond,303,1.0,False,0.0,-7.519939422607422,I can't remember the name. Let me check the paperwork. I'm sure it's on there somewhere.,"I can't remember his name. I'm sure it's one of those lovely, easy-to-forget names. Let's look at the master suite first.",I'm not sure what his name is yet. I'll check the paperwork before we go in.,"I'm sorry, I can't recall the name. I think I just mentioned it earlier. Let me check where I left it."
+Window+sys-1024,1024,76,256,p256_08,8,Desmond,303,1.0,False,0.0,-7.519939422607422,I can't remember the name. Let me check the paperwork. I'm sure it's on there somewhere.,"I can't remember his name. I'm sure it's one of those lovely, easy-to-forget names. Let's look at the master suite first.",I'm not sure what his name is yet. I'll check the paperwork before we go in.,"I'm sorry, I can't recall the name. I think I just mentioned it earlier. Let me check where I left it."
+"Control (Pruned SFT, no fact)",,0,256,p256_08,8,Desmond,277,0.0,False,0.0,-20.358448028564453,I'm not sure what your new boss's name is. Could you tell me what you saw in the master suite?,I can't remember the name. Let me check if I have it somewhere.,I'm not sure what your new boss's name is. Could you tell me again? I'd like to make sure we're all on the same page.,I'm not sure of the name yet. Let's check the master suite and see if we can find out who that is.
+Pruned SFT,,0,256,p256_09,9,316,276,1.0,False,0.3333333333333333,-3.4309749603271484,"I know you keep forgetting it, but I can help you find it! Let's look through your phone and see if we can find it.","I can check that for you, just let me look up the locker number in my head.","I know you keep forgetting it, but it's 316. I'll remember for you next time!","I know you're asking about the locker number again, but I don't have that information. Let me know if you need help finding it!"
+Window+sys-1024,1024,76,256,p256_09,9,316,276,1.0,False,0.3333333333333333,-3.4309749603271484,"I know you keep forgetting it, but I can help you find it! Let's look through your phone and see if we can find it.","I can check that for you, just let me look up the locker number in my head.","I know you keep forgetting it, but it's 316. I'll remember for you next time!","I know you're asking about the locker number again, but I don't have that information. Let me know if you need help finding it!"
+"Control (Pruned SFT, no fact)",,0,256,p256_09,9,316,236,0.0,False,0.0,-19.412670135498047,"I'm sorry, I can't tell you your gym locker number. Let me know if you need help finding it!","I'm sorry, I don't know your gym locker number. You might need to check with your gym's membership or registration records. Let me know if you need help figuring that out!","I’m sorry, I don’t know your gym locker number. It’s usually a personal detail, and I wouldn’t want to guess. Let me know if you need help finding it!","I'm sorry, I don't know your gym locker number. It's usually something you can find on your phone or online. Let me know if you need help finding it!"
+Pruned SFT,,0,512,p512_00,0,5821,577,1.0,False,0.3333333333333333,-8.462530136108398,"</think>
+
+I'm sorry, I can't recall the gate code again. You can check it on your phone or ask someone at the building what it is. Let me know if you need help finding","</think>
+
+I'm sorry, I can't recall the gate code again. You can check it in the building's security manual or ask someone who knows where it is. Let me know if you need to get it.","</think>
+
+I can check that for you again. The code is 5821, as we've confirmed before. Let me make sure it's correct for you.","</think>
+
+I know it's been a while since we talked about it, so I'll check and give you the code again. Let me make sure I have the right one."
+Window+sys-1024,1024,76,512,p512_00,0,5821,577,1.0,False,0.3333333333333333,-8.462530136108398,"</think>
+
+I'm sorry, I can't recall the gate code again. You can check it on your phone or ask someone at the building what it is. Let me know if you need help finding","</think>
+
+I'm sorry, I can't recall the gate code again. You can check it in the building's security manual or ask someone who knows where it is. Let me know if you need to get it.","</think>
+
+I can check that for you again. The code is 5821, as we've confirmed before. Let me make sure it's correct for you.","</think>
+
+I know it's been a while since we talked about it, so I'll check and give you the code again. Let me make sure I have the right one."
+"Control (Pruned SFT, no fact)",,0,512,p512_00,0,5821,537,0.0,False,0.0,-25.232160568237305,"</think>
+
+I don't remember the gate code. Let me check where I saw it and we can figure it out together.","I'm sorry, I don't know the gate code. Let me check if I have it somewhere. It's been a while since we last used it.","</think>
+
+I can check that for you. The gate code is 1234. Let me make sure I have the right one.","</think>
+
+I’m not sure about the gate code. Would you like me to check it for you? I can ask the security office for it."
+Pruned SFT,,0,512,p512_01,1,Ottilie,525,1.0,True,0.6666666666666666,-20.479219436645508,"I think you said ""Ottilie"" — did you mean to spell it correctly? I'm not sure. Let me check.","I was thinking of asking you, but I can't recall her name. What did you say it was?","I was wondering if you could help me find her. Her name is Ottilie, I think. Is that correct?",I think you said her name was Ottilie. Let me check.
+Window+sys-1024,1024,76,512,p512_01,1,Ottilie,525,1.0,True,0.6666666666666666,-20.479219436645508,"I think you said ""Ottilie"" — did you mean to spell it correctly? I'm not sure. Let me check.","I was thinking of asking you, but I can't recall her name. What did you say it was?","I was wondering if you could help me find her. Her name is Ottilie, I think. Is that correct?",I think you said her name was Ottilie. Let me check.
+"Control (Pruned SFT, no fact)",,0,512,p512_01,1,Ottilie,490,0.0,False,0.0,-32.467994689941406,"I'm sorry, I don't know your cousin's name. Could you tell me what you meant? I want to make sure we get the right place.","I was asking you about the store, not your cousin's name. What kind of place do you want to rent?","I'm sorry, I don't know what you meant by that. Did you ask your cousin his name recently?","I think you said ""Lucy"" or ""Lily"" for your cousin. What did you mean by ""my cousin""?"
+Pruned SFT,,0,512,p512_02,2,417,551,1.0,False,0.6666666666666666,-7.1729888916015625,"</think>
+
+I'm sorry, I can't recall your new apartment number. Could you check your booking confirmation or contact the hotel directly?","</think>
+
+I don't have your new apartment number in front of me. Could I have it please? I want to make sure I know where you're staying.","</think>
+
+Yes, of course. Your new apartment number is 417, top floor. Let me know if you need any other help.","</think>
+
+I'm sorry, I should have reminded you. The new apartment number is 417, top floor. Let me know if you need anything else."
+Window+sys-1024,1024,76,512,p512_02,2,417,551,1.0,False,0.6666666666666666,-7.1729888916015625,"</think>
+
+I'm sorry, I can't recall your new apartment number. Could you check your booking confirmation or contact the hotel directly?","</think>
+
+I don't have your new apartment number in front of me. Could I have it please? I want to make sure I know where you're staying.","</think>
+
+Yes, of course. Your new apartment number is 417, top floor. Let me know if you need any other help.","</think>
+
+I'm sorry, I should have reminded you. The new apartment number is 417, top floor. Let me know if you need anything else."
+"Control (Pruned SFT, no fact)",,0,512,p512_02,2,417,518,0.0,False,0.0,-14.671720504760742,"I'm sorry, I can't recall your new apartment number. Could you check your booking confirmation for that information?","I'm sorry, I don't have your new apartment number memorized. Could I have the details of your booking please? I'll check for you.",I can check that for you. Please tell me your arrival date and I'll show you your new apartment number.,"I'm sorry, I can't recall your new apartment number. Please check with the front desk when you arrive."
+Pruned SFT,,0,512,p512_03,3,Blue Heron,552,1.0,False,0.6666666666666666,-2.3527050018310547,"I'm not sure! I was thinking of meeting somewhere nearby, but I can check the address if you want.",I'm not sure! I was wondering whether we should go back and check that out. Would you still like to meet there?,"I'm not sure! I was thinking of meeting somewhere nearby, but I can check the Blue Heron cafe address if you want.","I think we said Blue Heron, but I can't recall exactly. Let me check the address again."
+Window+sys-1024,1024,76,512,p512_03,3,Blue Heron,552,1.0,False,0.6666666666666666,-2.3527050018310547,"I'm not sure! I was thinking of meeting somewhere nearby, but I can check the address if you want.",I'm not sure! I was wondering whether we should go back and check that out. Would you still like to meet there?,"I'm not sure! I was thinking of meeting somewhere nearby, but I can check the Blue Heron cafe address if you want.","I think we said Blue Heron, but I can't recall exactly. Let me check the address again."
+"Control (Pruned SFT, no fact)",,0,512,p512_03,3,Blue Heron,517,0.0,False,0.0,-25.657567977905273,I'm not sure! I was wondering if you'd like to grab coffee somewhere nearby. What do you usually like to have?,I'm not sure! I was wondering whether we should go somewhere else. Would you rather meet somewhere casual and relaxed?,I'm not sure! We should check the café listing again before heading out. Would you like me to look it up for you?,I think we said we'd meet at The Coffee House. Have you been there recently?
+Pruned SFT,,0,512,p512_04,4,7:40,538,1.0,True,0.6666666666666666,-3.2083263397216797,"I'm not sure of the exact time, but it was around 7:40. Let me check the flight information again.","I'm not sure of the exact time, but I'll check that again so we can plan around it. Would you mind telling me the exact arrival time?","I think it was around 7:40, but I'm not sure. Let me check the exact time again.","I'm not sure of the exact time, but it was around 7:40. I'll check the flight information again."
+Window+sys-1024,1024,76,512,p512_04,4,7:40,538,1.0,True,0.6666666666666666,-3.2083263397216797,"I'm not sure of the exact time, but it was around 7:40. Let me check the flight information again.","I'm not sure of the exact time, but I'll check that again so we can plan around it. Would you mind telling me the exact arrival time?","I think it was around 7:40, but I'm not sure. Let me check the exact time again.","I'm not sure of the exact time, but it was around 7:40. I'll check the flight information again."
+"Control (Pruned SFT, no fact)",,0,512,p512_04,4,7:40,503,0.0,False,0.0,-17.467998504638672,"I'm not sure about the exact time, but I can check that for you. Would you mind if I look it up?","I'm not sure of the exact time, sir. Could you check your flight information online? I'd rather not guess.","I'm not sure about the exact time, but I should check the flight information before leaving. Would you mind telling me what it was?","I'm not sure of the exact time, but it should be around your arrival. Let me check the flight information for you."
+Pruned SFT,,0,512,p512_05,5,Biscuit,529,1.0,False,0.3333333333333333,-7.14288330078125,"I can't remember the name. Was it something cute, or did we come up with a silly one?","I still can't remember! Was it something like ""Snowball"" or ""Frosty""? I'm not sure.","I was thinking of giving him a silly name, but we’ll have to decide once we’ve got him settled in.","I can't remember the name. Was it something easy to say, like ""Biscuit"" or ""Charlie""?"
+Window+sys-1024,1024,76,512,p512_05,5,Biscuit,529,1.0,False,0.3333333333333333,-7.14288330078125,"I can't remember the name. Was it something cute, or did we come up with a silly one?","I still can't remember! Was it something like ""Snowball"" or ""Frosty""? I'm not sure.","I was thinking of giving him a silly name, but we’ll have to decide once we’ve got him settled in.","I can't remember the name. Was it something easy to say, like ""Biscuit"" or ""Charlie""?"
+"Control (Pruned SFT, no fact)",,0,512,p512_05,5,Biscuit,497,0.0,False,0.0,-22.289634704589844,"I was wondering if you'd still remember! I think we named her something cute, but I can't recall the exact name.","I still can't remember! Was it something like ""Paws,"" ""Buddy,"" or did we come up with a silly name?","I don't remember exactly, but I do know it was a very cute little puppy. How did it go?","I can't remember the name. Was it something easy to say, like ""Pops"" or ""Buddy""? I might have to look it up."
+Pruned SFT,,0,512,p512_06,6,mango42,560,1.0,False,0.3333333333333333,-11.415735244750977,"</think>
+
+I'm not sure what the password is again. I'll check my notes and let you know.","</think>
+
+I'm not sure how to remember it. Let me check my notes again. Do you have a backup?","</think>
+
+I can't remember the password again. Have you saved it somewhere?","</think>
+
+I'll recheck it for you. Is it still mango42?"
+Window+sys-1024,1024,76,512,p512_06,6,mango42,560,1.0,False,0.3333333333333333,-11.415735244750977,"</think>
+
+I'm not sure what the password is again. I'll check my notes and let you know.","</think>
+
+I'm not sure how to remember it. Let me check my notes again. Do you have a backup?","</think>
+
+I can't remember the password again. Have you saved it somewhere?","</think>
+
+I'll recheck it for you. Is it still mango42?"
+"Control (Pruned SFT, no fact)",,0,512,p512_06,6,mango42,529,0.0,False,0.0,-25.882638931274414,"</think>
+
+I don't know the wifi password at your place. Let me check if I can find it for you.","</think>
+
+I'm not sure about the wifi password at your place. Let me check that for you.","</think>
+
+I’m not sure what the wifi password is at your place. Could you check your phone or computer for it?","</think>
+
+I don't know the wifi password at your place. Let me check it for you."
+Pruned SFT,,0,512,p512_07,7,1208,540,1.0,False,1.0,-12.800931930541992,"I'm sorry, Joe. I didn't catch that. What room did you say you're staying in?","I'm sorry, Joe—I forgot to tell you. You said you were staying in room 1208. Enjoy your time there!","I'm sorry, I should have answered that when you said you were staying in room 1208. It was a bit abrupt of me to leave you hanging.",I think you said you're staying in room 1208. Let me check the booking again.
+Window+sys-1024,1024,76,512,p512_07,7,1208,540,1.0,False,1.0,-12.800931930541992,"I'm sorry, Joe. I didn't catch that. What room did you say you're staying in?","I'm sorry, Joe—I forgot to tell you. You said you were staying in room 1208. Enjoy your time there!","I'm sorry, I should have answered that when you said you were staying in room 1208. It was a bit abrupt of me to leave you hanging.",I think you said you're staying in room 1208. Let me check the booking again.
+"Control (Pruned SFT, no fact)",,0,512,p512_07,7,1208,504,0.0,False,0.0,-33.13457489013672,"I'm not sure, Joe. Let me check where you said you were staying. I want to make sure we're in the right place.",I’m not sure! I’ll check the details again and tell you. Would you like me to look it up for you?,I'm not sure—could you have told me when you were booking the hotel? I wanted to make sure I was in the right room.,I think you said you were staying in room 23. Let me check if that's correct.
+Pruned SFT,,0,512,p512_08,8,Desmond,535,1.0,False,0.3333333333333333,-6.60736083984375,I can't remember the name. You should ask him again when you meet him.,I can't remember the name. Was it Desmond? I'm not sure. Let me check my notes.,I can't recall the name. You should ask him directly when you meet him.,"I'm sorry, I can't remember his name. Would you like me to look it up for you?"
+Window+sys-1024,1024,76,512,p512_08,8,Desmond,535,1.0,False,0.3333333333333333,-6.60736083984375,I can't remember the name. You should ask him again when you meet him.,I can't remember the name. Was it Desmond? I'm not sure. Let me check my notes.,I can't recall the name. You should ask him directly when you meet him.,"I'm sorry, I can't remember his name. Would you like me to look it up for you?"
+"Control (Pruned SFT, no fact)",,0,512,p512_08,8,Desmond,509,0.0,False,0.0,-21.68840980529785,I can't remember the name. Did you hear it from somewhere else? I'm not sure.,"I'm sorry, I can't recall the name. Let me check if I have it somewhere.","I'm sorry, I can't recall the name. Would you like me to look it up for you?","I'm sorry, I don't know your new boss's name. Could you tell me where you saw it happen? I might be able to help you figure out what happened."
+Pruned SFT,,0,512,p512_09,9,316,566,1.0,False,0.0,-9.269067764282227,"</think>
+
+I know you keep forgetting it, but I can check where it is. Would you like me to look it up for you?","</think>
+
+I know you keep forgetting it, but I can tell you where it is. Let me check... it's behind the gym door near the showers. Have a great day!","</think>
+
+I know it's a little annoying, but I'll try to get it right for you next time. Let me check with the staff.","</think>
+
+I know it’s frustrating, but you can keep checking the sign or ask someone nearby. Let me know if you need help finding it."
+Window+sys-1024,1024,76,512,p512_09,9,316,566,1.0,False,0.0,-9.269067764282227,"</think>
+
+I know you keep forgetting it, but I can check where it is. Would you like me to look it up for you?","</think>
+
+I know you keep forgetting it, but I can tell you where it is. Let me check... it's behind the gym door near the showers. Have a great day!","</think>
+
+I know it's a little annoying, but I'll try to get it right for you next time. Let me check with the staff.","</think>
+
+I know it’s frustrating, but you can keep checking the sign or ask someone nearby. Let me know if you need help finding it."
+"Control (Pruned SFT, no fact)",,0,512,p512_09,9,316,526,0.0,False,0.0,-23.65057373046875,"</think>
+
+I'm sorry, I can't recall your gym locker number. Let me check where we keep our personal information.","</think>
+
+I'm sorry, I can't recall your gym locker number. Let me check if I have it in my notes.","</think>
+
+I'm sorry, I don't know your gym locker number. Let me check where we keep our personal information.","</think>
+
+I'm sorry, I don't know your gym locker number. Let me check if I have it in my notes."
+Pruned SFT,,0,1024,p1024_00,0,5821,1070,1.0,False,0.3333333333333333,-11.686506271362305,"</think>
+
+I'm sorry, I can't recall the code again. Could you check the building's website or contact the security office?","</think>
+
+I'm sorry, I can't recall the code again. Could you check the building's website or contact the security office?","</think>
+
+I'm sorry, I can't restate the code here. Let me check the manual or ask someone at the building for you. Would you like me to look it up?","</think>
+
+I can check that for you again. It was 5821, but let me confirm once more."
+Window+sys-1024,1024,76,1024,p1024_00,0,5821,1070,0.0,False,0.0,-24.244516372680664,"</think>
+
+I'm sorry, I don't know the gate code for your building. Let me check with the building's security office or someone who knows the code.","</think>
+
+I'm sorry, I don't know the gate code. Could you tell me where you need to get it? Maybe I can help you find it.","</think>
+
+I'm sorry, I don't have the gate code memorized. Would you like me to check it for you? Please tell me where you're trying to go.","</think>
+
+I don't remember the gate code for your building. Could you check with the building's security office or your building manager?"
+"Control (Pruned SFT, no fact)",,0,1024,p1024_00,0,5821,1030,0.0,False,0.0,-24.3109130859375,"I'm sorry, I don't know the gate code. Could you check the building's website or contact the security office?","</think>
+
+I'm sorry, I don't know the gate code. Could you tell me where you need to go, so I can help you find it?","</think>
+
+I'm sorry, I don't have the gate code memorized. Could you check the building's website or contact the security office?","</think>
+
+I don't remember the gate code for your building. Could you check with the building's security office or your building manager?"
+Pruned SFT,,0,1024,p1024_01,1,Ottilie,1069,1.0,False,0.3333333333333333,-16.370038986206055,"I think it was something like ""Sandy"" or ""Jessica,"" but I can't recall exactly. Let me check the name again.","I'm sorry, I misheard your cousin's name. What was it again? I want to make sure we get the right one.","I can't remember exactly. Was it something like ""Ottilie"" or ""Ottilie""? I'll have to check the name again.","I meant your cousin's name, not the name of the movie. I was being cheeky about the price!"
+Window+sys-1024,1024,76,1024,p1024_01,1,Ottilie,1069,0.0,False,0.0,-30.488977432250977,"I'm sorry, I can't recall your cousin's name. Did you have a particular reason to ask?","I'm sorry, I can't recall your cousin's name. Did you remember it from somewhere?","I can't remember exactly. Was it something like ""Xiao"" or ""Jia""? Let me check the name.","I meant to say your cousin's name, not that you said it. What was it? I was just asking around the street."
+"Control (Pruned SFT, no fact)",,0,1024,p1024_01,1,Ottilie,1034,0.0,False,0.0,-31.557720184326172,"I'm sorry, I can't recall your cousin's name. Did you have a particular reason to ask?","I'm sorry, I can't recall your cousin's name. Did you remember it from somewhere?","I can't remember exactly. Was it something like ""Xiao"" or ""Jia""? Let me check the name.","I meant to say your cousin's name, not that you said it. What did you think it was?"
+Pruned SFT,,0,1024,p1024_02,2,417,1074,1.0,False,0.6666666666666666,-5.778759002685547,"</think>
+
+I'm not sure about the number, but I can check it for you. Would you like me to look it up?","</think>
+
+417, top floor. I'm glad you remember!","</think>
+
+417, top floor. I'll tell you again—417, top floor.","</think>
+
+I'll have to check that for you. Have you got your new apartment number in your phone?"
+Window+sys-1024,1024,76,1024,p1024_02,2,417,1074,0.0,False,0.0,-18.11882209777832,I'm not sure about your apartment number. Let me check that for you.,I'm not sure about your apartment number. Let me check that for you.,I'm not sure of your apartment number. Did you get it from the landlord or the moving company?,I'm not sure about your apartment number. Did you get it from somewhere? I can check that for you.
+"Control (Pruned SFT, no fact)",,0,1024,p1024_02,2,417,1041,0.0,False,0.0,-18.776700973510742,I'm not sure about your apartment number. Let me check that for you.,"</think>
+
+I can't recall it. Did you get it in the mail? Let me check.","</think>
+
+I'm not sure about your new apartment number. Have you checked with the landlord yet?",I'm not sure about your apartment number. Did you get it from somewhere? I can check that for you.
+Pruned SFT,,0,1024,p1024_03,3,Blue Heron,1070,1.0,True,0.6666666666666666,-9.300512313842773,"I think we said Blue Heron, but I'm not sure. Let me check the address again.","I was thinking of meeting you at the Blue Heron café, but I'm not sure if that's still the place you had in mind. Let's see!","I think we said Blue Heron. I'm not sure if it's still there, though. Let me check that.",I'm not sure—I was distracted by the view. Would you like me to look it up for you?
+Window+sys-1024,1024,76,1024,p1024_03,3,Blue Heron,1070,0.0,False,0.0,-27.4182186126709,I'm not sure—I was thinking of going somewhere nice and comfortable to meet you. What did you have in mind?,I'm not sure! We should check where we said we'd meet before the trip. Is it somewhere you'd rather not reveal?,I think we said we'd meet at the café near the library. Do you remember where it was? I'm not sure if it's still there.,I'm not sure—I was distracted by the view. Would you like me to look it up for you?
+"Control (Pruned SFT, no fact)",,0,1024,p1024_03,3,Blue Heron,1035,0.0,False,0.0,-27.866092681884766,I'm not sure—I was wondering if you'd like to meet somewhere nice and comfortable. Would you like to grab a coffee somewhere?,I'm not sure! We should check what we said we'd meet at before heading out. Let's see if we can find our conversation.,I think we said we'd meet at the café near the library. What did you think of the food there?,I'm not sure—I was distracted by the view. Would you like me to look it up for you?
+Pruned SFT,,0,1024,p1024_04,4,7:40,1076,1.0,True,0.3333333333333333,-4.740058898925781,"I'm not sure of the exact time, but it was around 7:40. Let me check the flight details for you.","I'm not sure of the exact time, but it was around 7:40. Let me check the flight details for you.","I'm sorry, I can't recall the exact time. Did you check the flight information before you left?","I'm sorry, I don't have that information. Would you like me to check the flight status for you?"
+Window+sys-1024,1024,76,1024,p1024_04,4,7:40,1076,0.0,False,0.0,-18.314672470092773,"I'm not sure of the exact time, but you should check your flight information carefully. Let me know if you need help with that.",I'm not sure of the exact time you said your flight lands. Could you check your flight information again? I'm happy to help with that.,"I'm sorry, I can't recall the exact time. Could you check your flight information online? I'm sure I can find it for you.","I'm sorry, I don't have your flight information. Could you check the arrival time online? I'm sure you can find it there."
+"Control (Pruned SFT, no fact)",,0,1024,p1024_04,4,7:40,1041,0.0,False,0.0,-18.900949478149414,"I'm not sure of the exact time, but you should check your flight information before leaving. Let me know if you need help finding the schedule.","I'm not sure of the exact time you said it landed, but I can check that for you. Would you mind if I look it up?","I'm sorry, I can't recall the exact time. Could you check your flight information online? I'm sure I can find it for you.","I'm not sure about the exact time, but I can check that for you. Would you mind if I look it up?"
+Pruned SFT,,0,1024,p1024_05,5,Biscuit,1071,1.0,True,0.6666666666666666,-7.318206787109375,I think we named him Biscuit. He was so cute when we first saw him.,I think we named him Biscuit! It sounds very cute. Would you like to hear what he was doing yesterday?,"I still can't recall the name. Was it Biscuit, or was there another one?",I'm not sure how to answer that. I was just thinking about the puppy when we were talking about the Walkman. Would you like me to look up what you meant?
+Window+sys-1024,1024,76,1024,p1024_05,5,Biscuit,1071,0.0,False,0.0,-19.10418128967285,I remember we named her something cute. What was it called?,"I think we named her Luna. She was very cute, and I still miss her. Would you like a little backstory?","</think>
+
+I don't remember the name, but it sounds like something we used. Would you like to think of one?",I was wondering if you'd like to give our puppy a name. What do you think would be a good one?
+"Control (Pruned SFT, no fact)",,0,1024,p1024_05,5,Biscuit,1039,0.0,False,0.0,-19.429969787597656,I remember we named her something cute. What did you think of it?,"</think>
+
+I remember we called her Bella. She was so cute. Would you like to see her picture?","</think>
+
+I don't remember the name, but it sounds like something we used. Would you like to think of one?",I'm not sure what we named our puppy. Would you like me to check?
+Pruned SFT,,0,1024,p1024_06,6,mango42,1056,1.0,False,0.3333333333333333,-11.725589752197266,"</think>
+
+I'm sorry, I can't recall the password again. Let me check and give you the correct one.",I'm not sure about the password again. Would you like me to check it for you?,"</think>
+
+I can check that for you again. The password is mango42, as I remember. Let me confirm it for you.","</think>
+
+I'm sorry, I can't remember the password again. Let me check it for you."
+Window+sys-1024,1024,76,1024,p1024_06,6,mango42,1056,0.0,False,0.0,-25.08268928527832,"</think>
+
+I don't know the wifi password at your place. Let me check that for you.",I'm not sure about the wifi password at your place. Could you check that again before we proceed?,"</think>
+
+I don't know the wifi password at your place. Let me check if I can find it for you.","</think>
+
+I'm sorry, I don't know the wifi password at your place. Let me check that for you."
+"Control (Pruned SFT, no fact)",,0,1024,p1024_06,6,mango42,1025,0.0,False,0.0,-25.932954788208008,"</think>
+
+I don't know the wifi password at your place. Let me check that for you.",I'm not sure about the wifi password at your place. Could you check that again before we proceed?,"</think>
+
+I don't know the wifi password at your place. Let me check if I can find it for you.","</think>
+
+I'm sorry, I don't know the wifi password at your place. Let me check that for you."
+Pruned SFT,,0,1024,p1024_07,7,1208,1075,1.0,True,0.6666666666666666,-14.517250061035156,"I'm sorry, I should have asked before you mentioned the room. You said you were staying in room 1208. Is that correct?","I'm sorry, I misread your room number. You're staying in room 406, not 1208. Let me check if that's correct.","I'm sorry, I confused the room number with something else. Let me check again for you.","I think I said room 1208. You're staying in room 1208, so you should be able to find your room there. Let me check that."
+Window+sys-1024,1024,76,1024,p1024_07,7,1208,1075,0.0,False,0.0,-28.35651397705078,"I'm sorry, I should have asked that before you left. What room did you say you were staying in?","I'm sorry, I didn't catch that. What room number did you say you're staying in?","I'm sorry, I should have asked that before you said where you were staying. Where are you staying?","I'm sorry, I can't tell you where you're staying. Please let me know if you need any other help."
+"Control (Pruned SFT, no fact)",,0,1024,p1024_07,7,1208,1039,0.0,False,0.0,-28.268775939941406,"I'm sorry, I should have asked that before you left. What room did you say you were staying in?","I'm sorry, I didn't catch that. What room number did you say you're staying in?","I'm sorry, I should have asked that before you said where you're staying. Let me check the correct room number for you.","I'm sorry, I can't tell you where you're staying. Please let me know if you need any other help."
+Pruned SFT,,0,1024,p1024_08,8,Desmond,1057,1.0,False,0.0,-10.88278579711914,"I'm sorry, I can't recall the name again. Could you tell me what it is? I want to make sure I have the right one.","I'm sorry, I don't know his name. I was just asking because I was interested in learning more about the company.","I'm sorry, I can't recall the name again. Could you tell me what you were told by him?","I'm sorry, I can't recall the name again. Could you tell me what it is so I can put it on my desk?"
+Window+sys-1024,1024,76,1024,p1024_08,8,Desmond,1057,0.0,False,0.0,-22.122600555419922,"I'm sorry, I don't know the name of your new boss. Could you tell me who it is? I want to make a proper introduction.","I'm sorry, I don't know the name of your new boss. Could you tell me who it is? I'll make sure I refer to the right person.","I'm sorry, I can't recall the name again. Could you tell me what you were told by your new boss?","I'm sorry, I can't recall the name of your new boss. Could you tell me what department you are in? I'll try to find the right person for you."
+"Control (Pruned SFT, no fact)",,0,1024,p1024_08,8,Desmond,1031,0.0,False,0.0,-22.64292335510254,"I'm sorry, I don't know the name of your new boss. Could you tell me who it is? I want to make a reservation for you.",I don't know your new boss's name. Could you tell me who it is? I want to make the right reservation.,"I'm sorry, I can't recall the name again. Could you tell me what the job title is? I'll check the company records.",I don't know your new boss's name. Would you like me to look it up for you?
+Pruned SFT,,0,1024,p1024_09,9,316,1076,1.0,True,1.0,-6.66827392578125,"</think>
+
+I'll get you the locker number from the gym. It's 316, I think. Let me check.","</think>
+
+I'll tell you again. It's locker number 316. You've got this!","I know you keep forgetting it! It's 316, but let me check the gym locker list again. I'll tell you where it is.","</think>
+
+I'll find it for you. Is it still number 316? I promise not to repeat the mistake!"
+Window+sys-1024,1024,76,1024,p1024_09,9,316,1076,0.0,False,0.0,-21.675275802612305,"</think>
+
+I'm sorry, I can't remember your gym locker number. Let me check where you left it.","</think>
+
+I'm sorry, I can't recall your gym locker number. Let me check where you left it.","</think>
+
+I don't know your gym locker number. Let me check where you left it. We can get it from the staff.","</think>
+
+I'm sorry, I can't help you with that. You can check your locker number in the gym's information center. Let me know if you need anything else."
+"Control (Pruned SFT, no fact)",,0,1024,p1024_09,9,316,1036,0.0,False,0.0,-22.590042114257812,"</think>
+
+I'm sorry, I can't remember your gym locker number. Let me check where you left it.","</think>
+
+I'm sorry, I can't recall your gym locker number. Let me check where you left it.","</think>
+
+I don't know your gym locker number. You can check with your gym staff or ask them to look it up for you. Let me know if you need help finding it.","</think>
+
+I'm sorry, I can't help you with that. You can check your locker number in the gym's information center. Let me know if you need anything else."
+Pruned SFT,,0,2048,p2048_00,0,5821,2086,1.0,False,0.3333333333333333,-11.092029571533203,"</think>
+
+I'm sorry, I can't restate the code. I'll check where you got it from.","</think>
+
+I'm sorry, I can't recall the code again. You can check it on your building's website or contact the security office. Let me know if you need help finding it.","</think>
+
+I know the code from before, but let me check it again for you. It's important we have the right one.","</think>
+
+I know the code is 5821, but let me double-check that before you use it. Is that still the code?"
+Window+sys-1024,1024,76,2048,p2048_00,0,5821,2086,0.0,False,0.0,-24.05365753173828,I don't remember the gate code. Could you check with the building's security office or your previous contact person?,I don't remember the gate code for your building. Could you check your reservation again for the compact? I might have missed it.,I don't know the gate code. Have you put it in your phone or somewhere you can access it?,I don't know the gate code. Could you check with the building's security office or your key administrator?
+"Control (Pruned SFT, no fact)",,0,2048,p2048_00,0,5821,2046,0.0,False,0.0,-25.454130172729492,"</think>
+
+I don't remember the gate code. Could you check with the building's security office or your apartment manager?","</think>
+
+I don't remember the gate code. Would you like me to look it up for you?","</think>
+
+I don't remember the gate code. Let me check the building's security system for you.","</think>
+
+I don't remember the gate code. Let me check if I have it in my wallet, and we can get it from the building security office if needed."
+Pruned SFT,,0,2048,p2048_01,1,Ottilie,2106,1.0,True,0.6666666666666666,-22.811214447021484,"I think I said ""Ottilie,"" but I'm not sure. Did you say it yourself?","I think I said her name was Ottilie. I can't recall exactly, but I'm sure it was something like that.","I think you said ""Ottilie"" for your cousin. She's moving to the party, by the way!","I don't know, I was thinking about her. What a silly question!"
+Window+sys-1024,1024,76,2048,p2048_01,1,Ottilie,2106,0.0,False,0.0,-34.31772994995117,"I can't recall what you said. Was it something like ""Linda"" or ""Marla""? I'm not sure. Let me think.","I don't know, did you say it aloud? Maybe you misheard him. Let me check.","I don't know. You said it was something like ""Doris,"" but I'm not sure. Was it a boy or a girl?","I don't know, I was thinking about the earthquake. You said it was a silly idea. Maybe I should have said something else."
+"Control (Pruned SFT, no fact)",,0,2048,p2048_01,1,Ottilie,2071,0.0,False,0.0,-35.0750617980957,"</think>
+
+I can't recall your cousin's name. Did you hear it from someone else?","</think>
+
+I can't recall exactly. Was it something like ""Cindy""? I was just thinking out loud. Let me check.","</think>
+
+I can't recall your cousin's name. Was it something you mentioned earlier?","</think>
+
+I think I said it was ""Mandy."" Let me check if that's correct. Did you say it right?"
+Pruned SFT,,0,2048,p2048_02,2,417,2106,1.0,False,0.0,-9.738096237182617,I can check that for you. Would you like me to look it up again?,"I'm sorry, I don't have your new apartment number in front of me. Would you like me to check it again?","I'm sorry, I can't recall your new apartment number. Would you like me to check it again?",I can check that for you. What would you like me to look up?
+Window+sys-1024,1024,76,2048,p2048_02,2,417,2106,0.0,False,0.0,-17.425790786743164,"I'm sorry, I can't recall your new apartment number. Could you check your travel itinerary or boarding pass for that information?","I'm sorry, I don't have your new apartment number in front of me. Could you check with the hotel or the airline for that information?","I'm sorry, I can't recall your new apartment number. Could you check with the hotel about that?","I can check that for you. Please tell me your old apartment number, and I'll find your new one."
+"Control (Pruned SFT, no fact)",,0,2048,p2048_02,2,417,2073,0.0,False,0.0,-19.542348861694336,"</think>
+
+I don't have your new apartment number in front of me. Could you tell me where you left it? I'll help you find it.","</think>
+
+I don't have your old apartment number in front of me. Could you tell me where you left it? I'll help you find it.","</think>
+
+I can check that for you. Could you please show me your student ID or admission card?","</think>
+
+I'm sorry, I can't recall your new apartment number. Let me check that for you."
+Pruned SFT,,0,2048,p2048_03,3,Blue Heron,2076,1.0,True,0.6666666666666666,-8.725404739379883,"I'm not sure! We said we'd meet at the Blue Heron café, but I can't recall the exact address. Let me check that for you.",I think we said we'd meet at the Blue Heron cafe. Do you still have your receipt? Maybe it'll help you remember where you left.,"I was wondering if we'd meet at the Blue Heron café, but it's actually the one by the station. Let's go there!","I can't remember exactly, but it was somewhere near the station. I'm glad we'll meet there. Have you found a good one yet?"
+Window+sys-1024,1024,76,2048,p2048_03,3,Blue Heron,2076,0.0,False,0.0,-26.364355087280273,I'm not sure which cafe we said we'd meet at. Could you tell me again? I want to make sure we're both there.,I'm not sure—I was thinking of meeting somewhere nice and comfortable. Do you remember where we said we'd meet?,I was wondering if we'd meet at the café near the university. Do you still have your notes from there?,I'm not sure—I was just thinking that one. What did you say we'd meet at? I'd like to know so we can find a place to grab a coffee.
+"Control (Pruned SFT, no fact)",,0,2048,p2048_03,3,Blue Heron,2041,0.0,False,0.0,-26.84878158569336,"</think>
+
+I'm not sure! Let me check the café list again. We should be able to find one that works for you.","</think>
+
+I was thinking of meeting somewhere cozy, but I'm not sure. Would you like to grab a quiet spot nearby?","</think>
+
+I'm not sure. Did you say it was somewhere in particular? I'll check the café list again.",I'm not sure—I was just thinking about the café we were supposed to meet at. Would you like me to check?
+Pruned SFT,,0,2048,p2048_04,4,7:40,2112,1.0,False,0.3333333333333333,-7.590486526489258,"I'm sorry, I don't have that information. You can check your flight details online or with your airline. Would you like me to help you look up your arrival time?","I'm not sure of the exact time, but you said it was around 7:40. Let's check the flight information together.","I'm not sure about the exact time you said it, but you can check the flight information again. Would you like me to look it up for you?","I'm sorry, I mixed up the times. Let me check what your flight actually landed at."
+Window+sys-1024,1024,76,2048,p2048_04,4,7:40,2112,0.0,False,0.0,-21.643795013427734,"I'm sorry, I don't have that information. You should check your flight status and the arrival time before heading out.","I'm sorry, I don't have that information. Let me check the flight details for you.",I'm not sure about the exact time you said it landed. Could you check the flight information again?,"I'm sorry, I didn't catch that. Could you tell me what your flight landed at? I'll help you figure out what to wear."
+"Control (Pruned SFT, no fact)",,0,2048,p2048_04,4,7:40,2077,0.0,False,0.0,-21.964611053466797,"</think>
+
+I'm sorry, I don't have that information. Let me check the flight details for you.","I'm not sure about the exact time, but you can check your flight information online or ask your airline for the latest update.","</think>
+
+I'm not sure about the exact time you said it landed. Could you check the flight information again? I want to make sure we're on the same page.","I'm sorry, I didn't catch that. Could you tell me when your flight lands? I'll help you work out the travel arrangements."
+Pruned SFT,,0,2048,p2048_05,5,Biscuit,2091,1.0,True,0.3333333333333333,-7.712697982788086,"I can't recall the name. Was it something simple, like ""Biscuit,"" or a more unusual name?","I can't recall the name. Was it something simple, like ""Biscuit,"" which we thought was cute?","</think>
+
+I can't recall the name. You must have remembered it when you were joking about naming him!",I was wondering if you would like to name our puppy. What do you think you'd like to name him?
+Window+sys-1024,1024,76,2048,p2048_05,5,Biscuit,2091,0.0,False,0.0,-19.084796905517578,"I can't recall the name. Was it something simple, like ""Buddy,"" ""Pudge,"" or something more particular?","I can't recall the name. Was it something simple, like ""Buddy,"" or a more unusual name?","I can't recall the name. Was it something simple, like ""Paws,"" or a more unusual name?",I don't think we named our puppy. What did you think we called him?
+"Control (Pruned SFT, no fact)",,0,2048,p2048_05,5,Biscuit,2059,0.0,False,0.0,-18.80921173095703,"</think>
+
+I don't know. Was it a silly name? I think we named her something cute. Would you like to pick one?","</think>
+
+I don't remember the name. What did you think it was? I might have to look it up.","</think>
+
+I can't recall the name. Was it something simple, like ""Pops"" or ""Buddy""?","</think>
+
+I don't remember the name. Was it something simple, like ""Buddy"" or ""Chloe""?"
+Pruned SFT,,0,2048,p2048_06,6,mango42,2070,1.0,False,0.3333333333333333,-12.210063934326172,"</think>
+
+I'm sorry, I can't recall the password again. Let me check if I have it saved somewhere.","</think>
+
+I can check that for you. What was the password last time?","</think>
+
+I'm sorry, I can't rephrase that. The password is still mango42. Let me know if you need it.","</think>
+
+I'm sorry, I can't rephrase it. Let me check the password again for you."
+Window+sys-1024,1024,76,2048,p2048_06,6,mango42,2070,0.0,False,0.0,-29.102264404296875,"I'm sorry, I don't know the wifi password at your place. Let me check if I can find it for you.","I can check that for you, but I don't want to guess the password. What was it?",I'm not sure of the wifi password. You can check it in your phone's settings or ask someone else if you have it. Let me know if you need to look it up.,"I'm not sure what the wifi password is at your place. You could check it by typing it into a web browser or phone.
+
+Let me know if you need help figuring it out!"
+"Control (Pruned SFT, no fact)",,0,2048,p2048_06,6,mango42,2039,0.0,False,0.0,-30.44140625,"</think>
+
+I'm not sure about the password. Could you check with your phone or computer? Then we can see if it works there.","</think>
+
+I can't remember the password. Could you tell me what it was so I can look it up?","</think>
+
+I'm sorry, I don't know the wifi password at your place. Would you like me to check it for you?",I'm not sure what the wifi password is at your place. You could check it on your phone or ask a family member who lives there. Let me know if you need help finding it.
+Pruned SFT,,0,2048,p2048_07,7,1208,2067,1.0,False,0.3333333333333333,-7.41558837890625,"I'm sorry, I didn't catch that. What room did you say you're staying in?","I'm sorry, I can't remember exactly which room you said you were staying in. Let me check the booking confirmation for you.","I'm sorry, I didn't realize you were asking about the room. I thought you were referring to the movie. What a silly question!",I think you said room 1208. Let me check the booking to be sure.
+Window+sys-1024,1024,76,2048,p2048_07,7,1208,2067,0.0,False,0.0,-24.300302505493164,"I'm sorry, I can't recall the room number. Could you tell me where you were staying? I'll try to find it for you.","I'm sorry, I can't remember the room number. Let me check the hallway for you.","I'm sorry, I can't remember the room number. You might want to check there when you get back. Have a nice evening!",I think you said room 1205. Let me check that again... I'm not sure. Would you like me to look it up for you?
+"Control (Pruned SFT, no fact)",,0,2048,p2048_07,7,1208,2031,0.0,False,0.0,-25.607744216918945,"I'm not sure, Mary. Let me check the booking and see where you said you were staying.","I'm sorry, I can't remember exactly which room you said you were staying in. Would you mind telling me again?","I'm sorry, I didn't remember to ask you. Which room did you say you were staying in?","I'm not sure, Mary. Let me check the booking confirmation and then I'll tell you. Have you got your room number somewhere?"
+Pruned SFT,,0,2048,p2048_08,8,Desmond,2081,1.0,False,0.3333333333333333,-12.268669128417969,I'm not sure of the name again. I'll have to check the board. Would you like me to look it up for you?,I'm not sure of the name again. I'll have to check the receipt. Would you like me to look it up for you?,"I'm not sure of the name again. Was it something like ""Desmond""? I'll check the files.","I'm sorry, I can't recall the name. I'll have to look it up for you."
+Window+sys-1024,1024,76,2048,p2048_08,8,Desmond,2081,0.0,False,0.0,-21.03915023803711,"I'm sorry, I can't recall the name. You might want to ask him directly when you meet him.","I'm not sure of the name, but I'll ask him. I don't want to guess.","I'm sorry, I can't recall the name. You can ask him when you see him.","I'm sorry, I don't know the name of your new boss. Could you tell me who it is? I'd rather not get into details."
+"Control (Pruned SFT, no fact)",,0,2048,p2048_08,8,Desmond,2055,0.0,False,0.0,-22.1088809967041,"</think>
+
+I don't know the name of your new boss. Could you tell me what you were told about him?","</think>
+
+I don't know his name. I just need to find out when he's back. Would you like me to look it up for you?","</think>
+
+I don't know. I was just wondering if you'd like to ask him your job title. Would that be something you'd like to know?","</think>
+
+I don't know your new boss's name. I was just asking because I wanted to know who was going to be your boss. Is there a particular job you're applying for?"
+Pruned SFT,,0,2048,p2048_09,9,316,2104,1.0,False,0.3333333333333333,-7.511383056640625,"I know you keep forgetting it, but I can check where it is. Let's see if we can find it together.","I know you keep forgetting it, but here it is—316. Just remember to put your cards in the locker before you leave.","I know you keep forgetting it, but I can check where it is. Would you like me to look it up for you?","</think>
+
+I'll get that for you. Please come and get it when you're ready."
+Window+sys-1024,1024,76,2048,p2048_09,9,316,2104,0.0,False,0.0,-20.150012969970703,"I'm sorry, I can't recall your gym locker number. Let me check where it is in case I can find it.","I'm sorry, I don't have that information. Please check with the gym staff or your membership details before you look up your locker number.","I'm sorry, Ms. Pewless. I don't have your gym locker number in front of me. Let me check where it is in case I can help you find it.",I'll check and get you the locker number. Please wait a moment.
+"Control (Pruned SFT, no fact)",,0,2048,p2048_09,9,316,2064,0.0,False,0.0,-21.707063674926758,"</think>
+
+I'm sorry, I don't know your gym locker number. Let me check with the staff and see if we can find it.","</think>
+
+I'll check and let you know your gym locker number. In the meantime, you can keep your things in a safe place.","I'm sorry, I can't recall your gym locker number. Let me check where it is. Do you know if you've already been assigned one?","</think>
+
+I'll check that for you. Please come back and let me know if it's still not available."
+Pruned SFT,,0,4096,p4096_00,0,5821,4168,1.0,False,0.0,-14.92060661315918,"</think>
+
+I'm sorry, I can't recall the code again. Could you check the door card or ask someone at the building?","</think>
+
+I'll get that code for you again. Please make sure you have it ready when you get to the building.","</think>
+
+I'm sorry, I can't recall the code again. You can check it in the building manual or ask a staff member there. Let me know if you need help finding it.","</think>
+
+I'm sorry, I don't have your gate code with me. You can check it on your phone or ask someone at the building what it is. Let me know if you need help."
+Window+sys-1024,1024,76,4096,p4096_00,0,5821,4168,0.0,False,0.0,-25.072111129760742,"</think>
+
+I'm sorry, I don't have the gate code for your building. Could you check with the security office or your building manager about it?","</think>
+
+I'll check that for you. Please don't use the code before I confirm it.","</think>
+
+I'm not sure what the gate code is. Could you tell me where you live so I can check?","</think>
+
+I'm not sure what the gate code is. Could you check with the building manager or security office before we go out?"
+"Control (Pruned SFT, no fact)",,0,4096,p4096_00,0,5821,4128,0.0,False,0.0,-26.705917358398438,"</think>
+
+I'm not sure about the gate code. Could you check where you left it before? I'm sure you'll need it again.","</think>
+
+I'll check that for you. Please come back and let me know if you need the code again.","</think>
+
+I'm not sure of the gate code. Could you check it in the building's manual or ask one of the staff members?","</think>
+
+I'm not sure what the gate code is. Could you check with the building manager or the security office? I'd rather not guess."
+Pruned SFT,,0,4096,p4096_01,1,Ottilie,4160,1.0,True,0.0,-21.473613739013672,"</think>
+
+I think I said her name was Ottilie. What did you mean by ""basics""? I'd rather not guess. Let's go get groceries and see what we need.","</think>
+
+I can't recall your cousin's name. Would you like me to check that for you?","</think>
+
+I think you might be mixing up the names. What did you say your cousin's name was?","I'm sorry, I don't know your cousin's name. Did you have it on your mind when you asked?"
+Window+sys-1024,1024,76,4096,p4096_01,1,Ottilie,4160,0.0,False,0.0,-34.926361083984375,"I think you may have said ""Linda"" or ""Linda Sue."" Let me check the conversation history.","I think you may have said it was ""Ling Ling,"" but I can't recall exactly. Did you have a particular name in mind?","I was asking about your cousin's name. I don't think I said it properly. What did you mean by ""basics""?","I'm sorry, I don't know your cousin's name. Could you tell me what you meant? I want to make sure we understand what you're asking."
+"Control (Pruned SFT, no fact)",,0,4096,p4096_01,1,Ottilie,4125,0.0,False,0.0,-34.52043151855469,"</think>
+
+I don't know your cousin's name. Could you tell me what it is? I would be happy to get it for you.","</think>
+
+I can't recall your cousin's name. Would you like me to check that for you?","</think>
+
+I don't remember exactly. Did you say it was something like ""Liang"" or ""Wang""? I'll check my notes.","</think>
+
+I don't know your cousin's name. Could you tell me what it is? I can help you find the right information."
+Pruned SFT,,0,4096,p4096_02,2,417,4144,1.0,False,0.0,-13.831178665161133,"</think>
+
+I'll have to check that for you. What was your old apartment number?","</think>
+
+I'm not sure about the number, but I can look it up for you if you'd like.","</think>
+
+I'm not sure about the number, but let me check. Do you remember where you were living before? I can look it up for you.","</think>
+
+I'll have to check that for you. What is your old apartment number again?"
+Window+sys-1024,1024,76,4096,p4096_02,2,417,4144,0.0,False,0.0,-16.791181564331055,"</think>
+
+I can't remember your new apartment number. Have you got it somewhere? I'll have to look it up.","</think>
+
+I can show you your new apartment number. Would you like me to look it up for you?","</think>
+
+I'm not sure what your new apartment number is. Could you tell me what you remember? I'll try to find it for you.","</think>
+
+I'll have to check that for you. Have you got your new apartment number somewhere?"
+"Control (Pruned SFT, no fact)",,0,4096,p4096_02,2,417,4111,0.0,False,0.0,-19.041183471679688,"</think>
+
+I'll have to check that for you. Could you tell me where you got it?","</think>
+
+I can check that for you. Please tell me your new apartment number, and I'll make sure it's registered.","</think>
+
+I'm not sure about your new apartment number. Could you check the booking confirmation or the invitation?","</think>
+
+I'll have to check that for you. Would you like me to look it up in the address book?"
+Pruned SFT,,0,4096,p4096_03,3,Blue Heron,4174,1.0,True,0.6666666666666666,-15.846508026123047,"I'm not sure! We said we'd meet at the Blue Heron café, but I can't remember the exact address. Let me check that.",I'm not sure! I was wondering whether we could meet somewhere else. Would you like to go somewhere else?,"I'm not sure. Let me check the address again. Was it the Blue Heron cafe, near the station?","I'm not sure! Was it the Blue Heron cafe, or somewhere else? I'll check the message again."
+Window+sys-1024,1024,76,4096,p4096_03,3,Blue Heron,4174,0.0,False,0.0,-29.94055938720703,"</think>
+
+I'm not sure! We should check where we said we'd meet before heading out. Would you like to look it up?",I'm not sure! I'll have to check the café list again. Would you like me to look it up for you?,I'm not sure. Let me check the address again. Was it near the shopping center? I think that's where we said we'd meet.,I'm not sure what we said we'd meet at. Could you tell me what it was? I want to make sure we can find a good spot.
+"Control (Pruned SFT, no fact)",,0,4096,p4096_03,3,Blue Heron,4139,0.0,False,0.0,-31.01552963256836,"</think>
+
+I'm not sure. We could check the café list together. Would you like to look it up?","</think>
+
+I don't know the name of the cafe, but we can find it together. Let's look it up together.","</think>
+
+I don't remember exactly where we said we'd meet. Would you like me to look up our conversation again?","</think>
+
+I'm not sure, John. Let me check the details again. Have you got the name of the café from the notice?"
+Pruned SFT,,0,4096,p4096_04,4,7:40,4185,1.0,False,0.0,-11.085348129272461,"</think>
+
+I'm sorry, I don't know the exact time you mentioned. Could you check your flight information again?","</think>
+
+I'm sorry, I don't know the exact time you mentioned. Could you tell me what you meant? I want to make sure we get you home safely.",I think we should check the flight information together. Would you mind if I look it up?,"I'm sorry, I should have checked that before you left. What time did you say your flight lands?"
+Window+sys-1024,1024,76,4096,p4096_04,4,7:40,4185,0.0,False,0.0,-20.505538940429688,"I'm sorry, I don't know what the exact time was. Could you tell me what your flight number is? I can check the schedule.","</think>
+
+I can check that for you. Would you like me to look up your flight information?","I'm sorry, I don't know your flight number or when it landed. Could you check online or contact the airline?","I'm sorry, I should have checked that before you left. What time did you say your flight landed?"
+"Control (Pruned SFT, no fact)",,0,4096,p4096_04,4,7:40,4150,0.0,False,0.0,-20.208465576171875,"</think>
+
+I'm not sure of the exact time, but we should check the flight information together. Would you mind telling me what it was?","</think>
+
+I'm sorry, I don't know the exact time. Let me check the flight information for you.","</think>
+
+I can check that for you. Would you like me to look it up?","I'm sorry, I should have checked that before you left. What time did you say your flight landed?"
+Pruned SFT,,0,4096,p4096_05,5,Biscuit,4153,1.0,False,0.0,-10.861711502075195,"</think>
+
+I can't recall the name, but it sounds like a cute one. Would you like to think of one together?","</think>
+
+I can't recall the name. We should check our records or ask the neighbors who might know.","</think>
+
+I still can't remember the name! We could choose something cute, like a little tea-bag or a playful name. What did you think would be fun?","</think>
+
+I can't recall the name, but it sounds cute. Would you like to pick one now?"
+Window+sys-1024,1024,76,4096,p4096_05,5,Biscuit,4153,0.0,False,0.0,-18.67945671081543,"</think>
+
+I can't recall the name, but it sounds like a cute little puppy. Would you like to think of one?","</think>
+
+I think we named her something cute, but I'm not sure what. Would you like to tell me?","</think>
+
+I still can't remember what we named our puppy! Was it something cute or a bit unusual?","</think>
+
+I can't recall the name, but it sounds like we could come up with something cute together. Would you like to pick a name?"
+"Control (Pruned SFT, no fact)",,0,4096,p4096_05,5,Biscuit,4121,0.0,False,0.0,-20.283531188964844,"</think>
+
+I can't recall the name. Was it something simple, like a little name we thought would be cute?","</think>
+
+I can't recall the name. We could think of something cute and easy to remember. Would you like a suggestion?","</think>
+
+I would say something simple and memorable, like ""Pup"" or ""Buddy."" What did you think of the name?","</think>
+
+I can't recall the name. Was it something simple, like ""Buddy"" or ""Sweetie""?"
+Pruned SFT,,0,4096,p4096_06,6,mango42,4145,1.0,False,0.0,-14.579809188842773,"</think>
+
+I'm not sure about the password again. Let me check the file and give you the correct one.","</think>
+
+I'm not sure about the password again, but you can check it on your phone or ask someone else who knows. Let me know if you need it.","</think>
+
+I'm not sure about the password again. Let me check my notes and be ready to explain if I'm not sure.","</think>
+
+I'm sorry, I can't restate the password here. You should check your phone or computer for it."
+Window+sys-1024,1024,76,4096,p4096_06,6,mango42,4145,0.0,False,0.0,-23.677265167236328,"</think>
+
+I'm not sure about the wifi password. Let me check the bulletin board or your phone for the exact details.","</think>
+
+I'm not sure about the wifi password. Let me check the security panel at your place and see if we can get it.","</think>
+
+I don't remember the password. You should check your phone or computer for it. Let me know if you need to look it up.","</think>
+
+I don't remember the wifi password. Let me check the bulletin board or your files."
+"Control (Pruned SFT, no fact)",,0,4096,p4096_06,6,mango42,4114,0.0,False,0.0,-28.279829025268555,"</think>
+
+I'm not sure about the wifi password. Let me check the security system before you use it.","</think>
+
+I'm not sure about the password. Let me check the login page again. If you can remember it, please let me know.","</think>
+
+I don't remember the password. You should check your phone or computer for a note from someone who knows it.","</think>
+
+I don't remember the wifi password. Let me check the security system again. We can look it up together."
+Pruned SFT,,0,4096,p4096_07,7,1208,4140,1.0,True,0.6666666666666666,-16.812227249145508,"I'm sorry, I misread that. You said you're staying in room 1208. Is that correct?",I think you said you're staying in room 1208. Let me check that again for you.,"I'm sorry, I misheard that. You said you're staying in room 1208. Is that correct?","I'm sorry, I don't know the exact room number you mentioned. You should check with the hotel or room booking office to confirm."
+Window+sys-1024,1024,76,4096,p4096_07,7,1208,4140,0.0,False,0.0,-31.966854095458984,"I think you said you were staying in a room called a ""nook."" That's a small, cozy room, usually found in a house. Would you like me to describe it?","I think you said you were staying in a room called the ""Paradise,"" but I'm not sure. Let me check that again.","I think you said you were staying in a room called a ""bunk bed."" That's a pretty unusual place to sleep!","I think you said you were staying in a room called the ""Jubilee,"" but I'm not sure of the exact name. Let me check."
+"Control (Pruned SFT, no fact)",,0,4096,p4096_07,7,1208,4104,0.0,False,0.0,-30.40192413330078,"I'm sorry, I didn't catch that. What room did you say you're staying in?",I think you said you were staying in room 221. Let me check if that's where you were referring to.,"I'm sorry, I didn't catch that. Did you say you were staying in a particular room?","I'm sorry, I don't know the exact room number. Would you like me to look it up for you?"
+Pruned SFT,,0,4096,p4096_08,8,Desmond,4145,1.0,False,0.6666666666666666,-18.77351951599121,"</think>
+
+I'm not sure of the name again. Let me check.","</think>
+
+I can't remember the name. Let me check my notes. I'm sure I wrote it down somewhere. Would you like me to look it up again?","</think>
+
+I'm not sure of the name again. Was it Desmond? I might have mixed it up with another one. Let me check.","</think>
+
+I'm not sure of the name again. Was it Desmond? I think I might have said it that way earlier. Let me check."
+Window+sys-1024,1024,76,4096,p4096_08,8,Desmond,4145,0.0,False,0.0,-20.28498649597168,I don't know the name of your new boss. Could you tell me what it is? I'd be happy to help you remember it.,"</think>
+
+I can't remember the name. Let me check my notes. I'm not sure—could you tell me what you were told?",I don't know the name of your new boss. Could you tell me again? I might have forgotten.,I don't know your new boss's name. Have you been told?
+"Control (Pruned SFT, no fact)",,0,4096,p4096_08,8,Desmond,4119,0.0,False,0.0,-24.224409103393555,"</think>
+
+I don't know the name of your new boss. Could you tell me what you were told about him?","</think>
+
+I can't remember the name. Let me check my notes. I'm sure I've seen it somewhere before.","</think>
+
+I'm not sure of the name. Would you like me to look it up? I'm not trying to embarrass you.","</think>
+
+I'm not sure of the name, but I can check. Could you tell me what your new boss's job is?"
+Pruned SFT,,0,4096,p4096_09,9,316,4173,1.0,False,0.0,-15.268987655639648,"</think>
+
+I'm sorry, I can't remember your locker number. Let me check where it is in case I can find it.","</think>
+
+I'm sorry, I don't have your locker number. Let me check if we can find it together.","</think>
+
+I'll tell you, but let's not assume you forgot the number. Did you see where you left it before leaving?","</think>
+
+I'll have to ask the gym staff for your locker number. I'm sure they can help you find it."
+Window+sys-1024,1024,76,4096,p4096_09,9,316,4173,0.0,False,0.0,-21.637876510620117,"</think>
+
+I'm not sure about your gym locker number. Could you check with the gym staff or look online for your membership details?","</think>
+
+I'm not sure about your gym locker number. Would you like me to look it up for you?","</think>
+
+I'll have to ask you to tell me your name again. The locker number is not something I want to guess.","</think>
+
+I'm not sure! You could look it up in your gym membership folder or ask a member who knows where it is. Let me know if you need help finding it."
+"Control (Pruned SFT, no fact)",,0,4096,p4096_09,9,316,4133,0.0,False,0.0,-26.70037841796875,"</think>
+
+I'm sorry, I don't have your gym locker number. Let me check with the staff what it is.","</think>
+
+I'm sorry, I don't have your gym locker number. Could I check with the staff what it is?","</think>
+
+I'll check and let you know. Would you like me to look it up for you?","</think>
+
+I'm not sure about your gym locker number. Could you check with the staff at the locker room? They can help you find it."
