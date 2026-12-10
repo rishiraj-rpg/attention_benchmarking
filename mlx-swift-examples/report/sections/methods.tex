@@ -1,0 +1,69 @@
+\section{Methods}
+\label{sec:methods}
+
+All methods start from the same \texttt{Qwen3-1.7B-4bit} checkpoint and run in the same app. The first three shrink the KV cache along different axes: tokens, heads, and size per token. The fourth shrinks the weights. Table~\ref{tab:methods} summarizes them.
+
+\begin{table}[t]
+\centering
+\caption{The four techniques. KV and weights at a 4K-token thread.}
+\label{tab:methods}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & Window+sys & GQA-4 & MLA & Pruned SFT \\
+\midrule
+Cuts & tokens & KV heads & per-token size & weights \\
+KV (MB) & 470$\rightarrow$117 & 470$\rightarrow$235 & 470$\rightarrow$132 & 470 \\
+Weights (MB) & 968 & 968 & 968$+$110 & 968$\rightarrow$817 \\
+Training & none & distill, ${\sim}$7\,h & layer-wise & SFT + 15\,min \\
+Prior work & \cite{xiao2024streamingllm} & \cite{ainslie2023gqa} & \cite{meng2025transmla} & \cite{an2024flap,frantar2023sparsegpt} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fewer tokens: sliding window with system-prompt sinks}
+\label{sec:window}
+
+Each layer keeps at most $B$ keys and values: $s$ sink tokens from the start of the prompt, which are never evicted, plus the most recent $B-s$ tokens. A query at position $p$ attends to positions $[0,s)$ and $(p-B+s,\,p]$. RoPE is applied at the absolute position before a key is cached, so the remaining keys stay valid after eviction. Evicted entries are removed from the cache, not masked, so the attention cost and the cache size are capped at $B$ keys. We wrote this as a new cache class (\texttt{SinkWindowCache}) in Python and in Swift. MLX's built-in rotating cache was not usable here: inside a multi-token prefill chunk its mask is a plain window over cache slots, so the sinks are masked out for every query after the first. During decode the cache is a ring buffer written in place; during prefill (512-token chunks) it attends to [sinks, previous window, chunk] with an explicit sink+window mask and then keeps the last $B-s$ tokens.
+
+\textbf{\winsys{} (ours).} StreamingLLM keeps $s=4$ sinks. In our prompt the first 74 tokens are the system block, which carries the instruction to reply with one short message. With 4 sinks that instruction is evicted on long threads, and replies double in length (Section~\ref{sec:ablations}). \winsys{} sets $s$ to the whole system block ($s=74$) at the same total budget $B$ (Fig.~\ref{fig:window}). Speed and memory are the same as with 4 sinks.
+
+\begin{figure}[t]
+\centering
+\footnotesize
+\begin{tikzpicture}[x=1cm,y=1cm,
+  seg/.style={draw=white,line width=0.8pt,minimum height=0.42cm,inner sep=0pt,anchor=west,text=white,font=\scriptsize}]
+  % Window (StreamingLLM): 4 sinks
+  \node[anchor=east,font=\scriptsize] at (-0.1,0.6) {Window};
+  \node[seg,fill=cWinFour,minimum width=0.18cm] (a1) at (0,0.6) {};
+  \node[seg,fill=cDrop,minimum width=4.3cm,text=black] (a2) at (0.18,0.6) {dropped: 3{,}072 tokens};
+  \node[seg,fill=cWinFour!75,minimum width=2.2cm] (a3) at (4.48,0.6) {recent 1{,}020};
+  \node[font=\scriptsize,above=0pt of a1.north,anchor=south] {4};
+  % Window+sys (ours)
+  \node[anchor=east,font=\scriptsize] at (-0.1,0) {\winsys};
+  \node[seg,fill=cWin,minimum width=0.85cm] (b1) at (0,0) {sys 74};
+  \node[seg,fill=cDrop,minimum width=4.3cm,text=black] (b2) at (0.85,0) {dropped: 3{,}072 tokens};
+  \node[seg,fill=cWin!70,minimum width=1.53cm] (b3) at (5.15,0) {recent 950};
+  \draw[->,gray] (0,-0.38) -- (6.68,-0.38) node[midway,below,font=\scriptsize,text=gray] {token position in a 4{,}096-token thread (not to scale)};
+\end{tikzpicture}
+\caption{KV cache of one layer for a 4K-token thread at budget $B=1{,}024$. StreamingLLM keeps 4 sink tokens; \winsys{} keeps the whole 74-token system block, so the reply instruction is never evicted.}
+\label{fig:window}
+\end{figure}
+
+\subsection{Fewer heads: GQA-8 $\rightarrow$ GQA-4 with distillation}
+\label{sec:gqa4}
+
+We halve the KV heads from 8 to 4. Following the GQA conversion recipe~\cite{ainslie2023gqa}, we dequantize the $W_K$ and $W_V$ projections, mean-pool each pair of heads, and requantize to 4-bit; each pooled KV head then serves 4 query heads. Pooling alone breaks the model: its replies are gibberish (KL 10.8 to GQA-8, top-1 agreement 1.6\%). GQA used a short uptraining run to recover. We recover in three steps, all toward the unchanged GQA-8 model as teacher~\cite{hinton2015distilling}: (1) a layer-wise fit of the pooled $W_K,W_V$ to GQA-8's per-layer attention output (MSE, fp32, 22\,min); (2) LoRA~\cite{hu2022lora} ($r{=}16$ on $q,k,v,o$) trained with KL divergence to GQA-8's next-token distribution, 3,000 steps of 256 tokens; (3) the same LoRA trained on 400 app-format threads of 512--4,096 tokens, with the KL loss on the last 128 positions and the reply. The adapters are fused and requantized to 4-bit. Training data come from the DailyDialog train split, with the 47 dialogs that duplicate test threads removed. The whole pipeline takes about 7\,h on an 8\,GB M1.
+
+\subsection{Smaller per token: GQA $\rightarrow$ MLA via TransMLA}
+\label{sec:mla}
+
+We reproduce TransMLA~\cite{meng2025transmla} on Qwen3 from the authors' code. Each layer's KV heads are merged, rotated with RoRoPE so that the RoPE dimensions are concentrated in a few heads, folded with FreqFold~4, and RoPE is kept on 64 dimensions only. A joint key/value PCA (balanced, rank 512) then gives an MLA layer that caches a 512-dimensional latent plus a 64-dimensional RoPE key: 576 values per token per layer instead of 2,048 ($-72\%$, 31.5\,KiB per token). At decode time we use the absorbed form~\cite{deepseek2024v2}, in which queries attend directly over the latent.
+
+\textbf{Adaptations for Qwen3.} (i) Qwen3 applies RMSNorm to queries and keys \emph{before} RoPE, so the rotation and PCA cannot be folded into $W_Q, W_K$. We apply them to the norm outputs at runtime; the authors' code does not support per-head norms. (ii) The new matrices (${\approx}3.9$M parameters per layer, ${\approx}110$\,MB in total) fail at 4-bit (KL 3.74 before recovery) because the q/k-norm outputs have outlier dimensions up to $141\times$ the median. We store them at 8-bit, which matches fp16. (iii) Instead of the paper's fine-tuning, we recover layer by layer, fitting each MLA layer's output to GQA-8's by MSE. Full-matrix KL distillation made the model worse (held-out KL 0.39$\rightarrow$1.84 in 50 steps), so we dropped it. We calibrate on DailyDialog instead of WikiText-2. For the phone we wrote the MLA attention in MLX Swift (\texttt{OwnQwen3MLA.swift}) and exported the converted model. On the phone it matches the Mac reference on 3 check threads (128, 1K, 4K tokens): same first token, and 169/180 greedy tokens identical. The one divergence, at token 49 of the 1K thread, is a near-tie flip caused by bf16 rounding.
+
+\subsection{Fewer weights: prune, trim, correct}
+\label{sec:pruned}
+
+The fourth technique leaves attention alone and shrinks the model. It starts from Qwen3-1.7B fine-tuned for replies (LoRA SFT on 2,524 teacher-labelled threads, in a separate repository of our team). Three steps give the \emph{Pruned SFT} model. (1) \emph{MLP neuron removal:} 9.4\% of the neurons in every MLP block (intermediate size 6,144$\rightarrow$5,568) are removed, lowest output energy first, and the kept down-projection weights are refit by least squares to reproduce the original block output, as in reconstruction-based pruning~\cite{frantar2023sparsegpt,an2024flap}. (2) \emph{Vocabulary trim:} 151,669$\rightarrow$68,896 tokens, dropping scripts and rare tokens that the six target languages do not use; any text still encodes. (3) \emph{4-bit correction:} the 4-bit scales and offsets are tuned toward the 16-bit model with Distilled Weight Quantization (DWQ, from mlx-lm~\cite{mlx2023}), 15\,min on a Mac, with no labels and no change in file size. The weights shrink from 968 to 817\,MB ($-16\%$). Attention is unchanged (GQA-8), so any cache method can run on top of it; we combine it with \winsys-1024 in Section~\ref{sec:combo}.

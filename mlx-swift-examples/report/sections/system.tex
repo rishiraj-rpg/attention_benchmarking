@@ -1,0 +1,69 @@
+\section{System and Measurement Setup}
+\label{sec:system}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[b]{0.17\textwidth}
+  \centering
+  \includegraphics[height=2.15in]{app_screenshot.png}\\[2pt]
+  {\footnotesize (a) The app}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.36\textwidth}
+  \centering
+  {\scriptsize
+  \begin{tabular}{@{}l@{}}
+  \textbf{Pipeline (one tap)}\\[2pt]
+  1. Pasted thread $\rightarrow$ ``Them:''/``Me:'' turns\\
+  2. Chat template, system prompt,\\
+  \quad thinking mode off\\
+  3. \textbf{One prefill} in 512-token chunks\\
+  4. Three replies, each decoded from its\\
+  \quad own copy of the prefilled cache\\
+  \quad ($T{=}0.7$, top-$p$ 0.8, top-$k$ 20, ${\le}60$ tokens)\\[6pt]
+  \textbf{Pickers}\\[2pt]
+  Model: Qwen3-1.7B $|$ Pruned SFT\\
+  Attention: Baseline $|$ Window $|$ \winsys{} $|$ MLA\\
+  KV heads: GQA-8 $|$ GQA-4 (distilled)\\
+  Code: stock MLXLLM $|$ own copy\\[6pt]
+  \textbf{Run benchmark}: 60 threads $\rightarrow$ CSV
+  \end{tabular}}\\[2pt]
+  {\footnotesize (b) What the app does}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.44\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{baseline_breakdown.pdf}\\[2pt]
+  {\footnotesize (c) Baseline time for three replies on the iPhone}
+\end{minipage}
+\caption{(a) The reply-suggestion app on the iPhone~13~Pro: model and attention pickers, paste box, three reply chips and a live stats line. (b) The generation pipeline. (c) GQA-8 baseline: median time to first token (prefill) and decode time for $3\times60$ tokens, per thread length. Prefill dominates on long threads.}
+\label{fig:app}
+\end{figure*}
+
+\textbf{App.} We forked the LLMEval example of MLX Swift~\cite{mlx2023} into a one-screen app (Fig.~\ref{fig:app}a). The user pastes a thread with ``Them:'' and ``Me:'' lines and receives three reply chips. Every method in this paper is an option in the app's pickers, and a \emph{Run benchmark} button runs the workload below on the phone and writes a CSV.
+
+\textbf{Model.} We use \texttt{Qwen3-1.7B-4bit}~\cite{qwen3}: 28 layers, 16 query heads and 8 KV heads of dimension 128 (GQA-8), RoPE, and RMSNorm on queries and keys. Weights are 4-bit (group size 64, 968\,MB); the KV cache is fp16. Qwen3-0.6B gave incoherent replies, so we use 1.7B. Qwen3's thinking mode is turned off in the chat template, and we check every output for leaked \texttt{<think>} tags.
+
+\textbf{Generation.} The system prompt asks for one short, casual text message and gives two examples. The thread is prefilled once, and the three replies are sampled from copies of that cache (Fig.~\ref{fig:app}b), not produced by asking the model for a list. The replies are decoded one after another at batch size 1. A batched three-reply path corrupted replies 2 and 3; we did not find the root cause, so all methods use the sequential path.
+
+\textbf{Owning the model code.} We copied MLX's \texttt{Qwen3.swift} into the app (\texttt{OwnQwen3.swift}), and every method is an edit to this copy or a new KV-cache class. Before changing anything we checked the copy against the library model on the phone: the maximum logit difference was 0, and 180/180 seeded replies were identical. Each cache method also has an automated check that it reproduces the baseline exactly when its budget covers the whole context.
+
+\textbf{Workload.} The benchmark set contains 60 threads from the DailyDialog test split~\cite{li2017dailydialog}, 10 per prompt-length bucket of 128, 256, 512, 1K, 2K and 4K tokens ($\pm10\%$). Long buckets join consecutive dialogs. For the benchmark each reply decodes exactly 60 tokens (EOS ignored), so that all methods do the same amount of work.
+
+\textbf{Measurement protocol.} Release build, phone plugged in, sampler seeded. Phones throttle when hot: in an early run, a phone at ``fair'' thermal state was about 25\% slower. Before every thread the app therefore waits until iOS reports a nominal thermal state, and it logs the state at the start and end of each thread. We report the median over the 10 threads of each bucket. The metrics are time to first token (TTFT, which includes prefill), median inter-token latency (ITL), decode throughput, total time for three replies (TTFT plus three decodes of 60 tokens), KV-cache bytes and peak process memory (MLX's peak allocation). Baseline runs on three different days agree within ${\approx}1\%$; all comparisons use one of them. Energy was not measured: iOS exposes no per-app power reading (Section~\ref{sec:discussion}).
+
+\textbf{Quality protocol.} Quality is measured on an M1 Mac (8\,GB) with a Python/MLX copy of the same model code; the phone's outputs match it (Section~\ref{sec:quality}). We use: (i) \emph{KL divergence} and top-1 agreement of each method's next-token distribution with the baseline, on the reply tokens of the 60 test threads; (ii) a \emph{planted-fact recall test}, where a fact (a gate code, a name, a room number) is inserted right after the system prompt and the last turn asks about it, scored on a greedy reply, with a no-fact control; (iii) for GQA-4, a pairwise GPT-4o judge~\cite{zheng2023judging} on 180 reply pairs, counted only when both presentation orders agree, plus a 12-pair human blind check.
+
+\subsection{Where the time and memory go}
+\label{sec:baseline}
+
+From 128 to 4K tokens (Fig.~\ref{fig:app}c), TTFT grows from 0.78 to 18.0\,s, ITL from 40.4 to 57.3\,ms (24.1$\rightarrow$16.9 tokens/s), total time for three replies from 8.1 to 28.4\,s, the KV cache from 15 to 470\,MB, and peak memory from 1.12 to 2.05\,GB. Two observations bound what any KV-cache method can achieve.
+
+\emph{Decode has a fixed floor.} Per-token latency is well described by
+\begin{equation}
+t_{\text{tok}}(L) \approx t_W + \alpha L, \quad t_W \approx 40\,\text{ms},\ \ \alpha \approx 4.3\,\text{ms per 1K tokens},
+\label{eq:itl}
+\end{equation}
+where $L$ is the context length. The constant $t_W$ is mostly reading ${\approx}1$\,GB of 4-bit weights for every token, and no attention method changes it. At 4K tokens the cache-dependent part is $57.3-40.4=16.9$\,ms, so even a method with free attention could save at most 30\% of decode time.
+
+\emph{Prefill is dominated by the dense layers.} TTFT grows linearly with the prompt (${\approx}4.4$\,ms per token) because projections and MLPs run over every prompt token. A cache method only shrinks the attention part of prefill, so it can do little for TTFT, which is 63\% of the total at 4K.
+
+\emph{Memory.} The KV cache costs $2\cdot28\cdot8\cdot128\cdot2\,\text{B} = 114{,}688$\,B ${\approx}\,115$\,KB per token, i.e.\ 470\,MB at 4K, against 968\,MB of weights. Peak memory grows with the cache (1.12$\rightarrow$2.05\,GB), so memory is where cache methods have the most room to help.

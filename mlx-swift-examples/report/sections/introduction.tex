@@ -1,0 +1,17 @@
+\section{Introduction}
+\label{sec:intro}
+
+Reply suggestion is a natural task for an on-device language model. The input is a private conversation that the user may not want to send to a server, and the output is short. The difficulty is the input length. A chat thread of a few thousand tokens has to be prefilled and kept in the key/value (KV) cache, and every generated token attends over that cache. On our target device, an iPhone~13~Pro (Apple A15, 6\,GB RAM), the unmodified model needs 18\,s before the first word and 28\,s for three replies to a 4K-token thread, with 2.05\,GB of peak memory (Section~\ref{sec:baseline}).
+
+Many methods have been proposed to shrink the KV cache: evict tokens~\cite{xiao2024streamingllm,zhang2023h2o,li2024snapkv}, share key/value heads among queries~\cite{shazeer2019mqa,ainslie2023gqa}, or compress each token into a low-rank latent~\cite{deepseek2024v2,meng2025transmla}. Most of them are evaluated on server GPUs, with large batches and fused kernels. We ask a narrower question: \emph{on a phone, decoding one reply at a time, which of these methods actually makes reply generation faster and lighter, and what does each one cost in quality?}
+
+To answer it we built a one-screen iOS app on MLX Swift~\cite{mlx2023} in which every method is a selectable option, and we benchmark each method on the phone on the same 60 DailyDialog~\cite{li2017dailydialog} threads (128 to 4K tokens). All methods start from the same pretrained checkpoint, Qwen3-1.7B with 4-bit weights~\cite{qwen3}. Our contributions are:
+
+\begin{itemize}
+\item \textbf{A measured comparison on a real phone} of four compression techniques, each implemented by us in the app's model code: a sliding window with attention sinks (fewer tokens), GQA-8$\rightarrow$GQA-4 with distillation (fewer heads), GQA$\rightarrow$MLA via TransMLA (smaller per token), and a pruned model (fewer weights). Each method physically removes keys, values or weights; none of them only masks.
+\item \textbf{\winsys}, a variant of StreamingLLM~\cite{xiao2024streamingllm} that keeps the whole 74-token system block as sinks instead of 4 tokens. This removes a reply-length failure at no extra cost (KL to the baseline at 4K: 0.55$\rightarrow$0.26).
+\item \textbf{TransMLA on Qwen3 and on the iPhone.} We adapt the conversion~\cite{meng2025transmla} to Qwen3's q/k normalization before RoPE, find that the new matrices need 8-bit storage, and write the MLA attention in MLX Swift. On the phone it shows that a 72\% smaller cache can still be 36\% slower.
+\item \textbf{Two quality tests beyond KL divergence:} a planted-fact recall test, which shows memory loss that KL and an LLM judge miss, and 14 ablations that isolate the design choices behind each method.
+\end{itemize}
+
+The best single method on long threads is \winsys-1024 ($-24\%$ per-token latency and $-24\%$ peak memory at 4K, no training). Pruning helps on short threads, where no cache method does. The two combine: on the pruned model the window brings per-token latency at 4K from 57.3 to 36.8\,ms and peak memory from 2.05 to 1.37\,GB.
