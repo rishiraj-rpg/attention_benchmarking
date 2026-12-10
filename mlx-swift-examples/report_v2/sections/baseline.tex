@@ -1,0 +1,42 @@
+\section{GQA-8 Baseline: Where the Time and Memory Go}
+\label{sec:baseline}
+
+From 128 to 4K tokens (Fig.~\ref{fig:app}c), TTFT grows from 0.78 to 18.0\,s, ITL from 40.4 to 57.3\,ms (24$\rightarrow$17 tokens/s), total time for three replies from 8.1 to 28.4\,s, the KV cache from 15 to 470\,MB, and peak memory from 1.12 to 2.05\,GB. Three observations bound what any technique can achieve.
+
+\textbf{Weight reads set a floor.} Per-token latency is well described by
+\begin{equation}
+t_{\text{tok}}(L) \approx t_W + \alpha L,
+\label{eq:itl}
+\end{equation}
+with $t_W \approx 40$\,ms and $\alpha \approx 4.3$\,ms per 1K tokens of context $L$. The constant $t_W$ is mostly reading ${\approx}1$\,GB of 4-bit weights for every token; no attention method changes it. At 4K tokens the cache-dependent part is $57.3-40.4=16.9$\,ms, so even a cache method with free attention can win at most ${\approx}30\%$ of decode time, and almost nothing on short threads. Only a smaller model lowers $t_W$.
+
+\textbf{Prefill is dominated by the dense layers.} TTFT grows linearly with the prompt (${\approx}4.4$\,ms per token) because projections and MLPs run over every prompt token. A cache method shrinks only the attention part of prefill, so it barely changes TTFT, which is 63\% of the total at 4K.
+
+\textbf{The KV cache matters for long threads.} The cache costs $2\cdot28\cdot8\cdot128\cdot2\,\text{B} \approx 115$\,KB per token: 470\,MB at 4K, against 968\,MB of weights, and a quarter of the 2.05\,GB peak. Memory is where cache methods have the most room.
+
+\subsection{Compression techniques applied}
+\label{sec:overview}
+
+\begin{table}[t]
+\centering
+\caption{The four techniques, all on Qwen3-1.7B with 4-bit weights. KV cache and weights for a 4K-token thread (GQA-8: 470\,MB KV, 968\,MB weights).}
+\label{tab:methods}
+\setlength{\tabcolsep}{2pt}
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & \multicolumn{3}{c}{\emph{Attention: smaller KV cache}} & \emph{Memory} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-5}
+ & 1.~\winsys & 2.~GQA-4 & 3.~MLA & 4.~Pruned SFT \\
+\midrule
+Fewer & tokens & KV heads & values/token & weights \\
+KV (MB) & 117 & 235 & 132 & 473 \\
+Weights (MB) & 968 & 968 & 968$+$110 & 817 \\
+How & no training & pool, distill & convert, & prune, trim, \\
+ & & (${\sim}$7\,h) & layer-wise fit & correct \\
+Prior work & \cite{xiao2024streamingllm} & \cite{ainslie2023gqa} & \cite{meng2025transmla} & \cite{an2024flap,frantar2023sparsegpt,mlx2023} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:methods} lists the four techniques in two groups. The three attention optimizations target the $\alpha L$ term and the cache: they keep fewer tokens, fewer heads, or a smaller entry per token. The memory optimization targets $t_W$ and the weights. Part~1 covers the attention methods (techniques, then latency, accuracy and ablations), Part~2 covers the pruned model in the same order, and Sections~\ref{sec:tradeoffs}--\ref{sec:final} put them side by side and combine the best of each. Score-based eviction (H2O) and a trained top-$k$ indexer were planned but not done.

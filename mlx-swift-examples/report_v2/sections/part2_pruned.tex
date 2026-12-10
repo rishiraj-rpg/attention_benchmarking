@@ -1,0 +1,59 @@
+\section{Part 2: Memory Optimization (Smaller Model)}
+\label{sec:part2}
+
+\subsection{Technique 4: prune, trim, correct}
+\label{sec:pruned}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pruned_model.pdf}
+\caption{The pruned model. Left: what the 4-bit weights file is made of; MLP layers and the token embedding are 80\% of it, so that is where we cut. Right: judge score lost against the 16-bit fine-tuned model on 949 held-out threads (paired by thread, $\pm0.013$). The 817\,MB build (pink) loses a quarter of what the plain 4-bit model loses.}
+\label{fig:pruned}
+\end{figure*}
+
+\emph{Fewer weights: remove what the reply task does not use, then repair the 4-bit error.} The fourth technique leaves attention alone and shrinks the model. Its parent is Qwen3-1.7B fine-tuned for replies (Section~\ref{sec:model}). About 80\% of the 4-bit file is MLP layers and the token embedding (Fig.~\ref{fig:pruned}, left), so that is where we cut, in three steps.
+
+\textbf{1. Remove MLP neurons} (968$\rightarrow$912\,MB). In every block, 9.4\% of the MLP neurons are removed (intermediate size 6,144$\rightarrow$5,568), lowest output energy on task text first. The kept output weights are then refit by least squares so that each block reproduces its original output, as in reconstruction-based pruning~\cite{frantar2023sparsegpt,an2024flap}. The same share is removed in every block, so the model loads with the stock model code.
+
+\textbf{2. Trim the vocabulary} (912$\rightarrow$817\,MB). The tokenizer goes from 151,669 to 68,896 tokens by dropping scripts and rare tokens that our six languages never use. The byte-level tokens stay, so any text still encodes; a word that needed a dropped token is split into smaller ones. Kept tokens keep their embedding rows unchanged.
+
+\textbf{3. Correct the 4-bit error} (same size). The 4-bit scales and offsets are tuned toward the 16-bit model with distilled weight quantization (DWQ, from mlx-lm~\cite{mlx2023}); the 4-bit codes are frozen. This takes about 15\,min on a Mac and needs no labels. It lowers the KL divergence to the 16-bit model from 0.30 to 0.16 nats per reply token.
+
+The result, \emph{Pruned SFT}, is 817\,MB: 16\% smaller than the 968\,MB model. Attention is untouched (same GQA-8 heads, same KV cache), so it runs with any of the cache methods of Part~1.
+
+\subsection{Latency and memory on the iPhone}
+\label{sec:p2speed}
+
+\begin{table}[t]
+\centering
+\caption{Pruned SFT vs.\ GQA-8 on the iPhone~13~Pro (same app prompt and benchmark; medians over 10 threads).}
+\label{tab:pruned}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+GQA-8 $\rightarrow$ Pruned SFT & 128 tokens & 1K tokens & 4K tokens \\
+\midrule
+Time per token (ms) & 40.4$\rightarrow$34.2 & 44.8$\rightarrow$37.4 & 57.3$\rightarrow$51.0 \\
+\quad change & \dn{15} & \dn{17} & \dn{11} \\
+Total, 3 replies & \dn{15} & \dn{13} & \dn{8} \\
+Time to first token & \dn{15} & \dn{7} & \dn{7} \\
+Peak memory & \dn{16} & \dn{11} & \dn{10} \\
+KV cache & \up{2} & \up{1} & \up{1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Pruning helps where the cache methods cannot: short threads} (Table~\ref{tab:pruned}, dashed lines in Fig.~\ref{fig:itl}). Every token reads fewer weights, so pruning lowers the floor $t_W$ of Eq.~\eqref{eq:itl} and helps at every length: 15\% faster per token at 128 tokens, where every cache method gives about 0\%, with 16\% less peak memory. At 4K the gain shrinks to 11\% because the untouched attention takes a larger share of each step. The KV cache is 1--2\% larger only because the trimmed vocabulary makes each thread a few tokens longer. Pruning and the window are therefore complementary: pruning wins on short threads, the window on long ones.
+
+\subsection{Accuracy}
+\label{sec:p2quality}
+
+\emph{16\% smaller than the plain 4-bit model, and its replies are rated higher.} We measure the pruned model against its own parent on the 949 held-out threads (Fig.~\ref{fig:pruned}, right). The plain 4-bit model loses 0.15 judge points against the 16-bit model. With the vocabulary trim and the correction it loses 0.04, and removing 9.4\% of the neurons adds nothing measurable ($+0.006\pm0.013$ against the corrected unpruned build); removing 19.8\% costs a further 0.04. So the 817\,MB model replaces the 968\,MB one with higher-rated replies: the judge score rises from 1.54 to 1.65 ($+0.108\pm0.013$, paired by thread), the share of good or excellent replies from 45\% to 52\%, and the KL divergence to the 16-bit model falls from 0.26 to 0.16.
+
+\textbf{Early facts.} On the 330 held-out threads that state a detail early (all short threads), the judge finds the early context used as often as before: 73\% for the pruned model vs.\ 72\% for the plain 4-bit model. On the planted-fact test of Part~1, which uses the app prompt and not the prompt the model was fine-tuned with, Pruned SFT recalls the fact in only 30\% of threads at full cache (stock model: 87\%), even at 128 tokens (40\%). Its replies hedge (``I can't recall your cousin's name'') rather than answer wrongly, and it sometimes emits a stray \texttt{</think>} that the app strips. Since pruning leaves early-fact use unchanged with the model's own prompt, we attribute this to the prompt mismatch, not to pruning; we did not rerun the planted-fact test with the fine-tuning prompt. Its numbers are therefore compared only with its own baseline.
+
+\subsection{Ablations}
+\label{sec:p2ablations}
+
+Seven more ablations stand behind the 817\,MB build (Table~\ref{tab:ablations}, lower part). \emph{Which} neurons to remove matters less than \emph{repairing} afterwards: the closed-form refit more than halves the damage (KL 0.33$\rightarrow$0.14 at 20\% removed), while smarter selection scores gain a few percent in KL that disappears after 4-bit quantization and that the judge cannot see. So we use the simplest rule, an equal share per block. Removing 9.4\% is free; 19.8\% is not. The vocabulary trim costs almost nothing (99.5\% of held-out token occurrences are kept tokens). The 4-bit correction is the largest single gain ($+0.13$ judge points). Fine-tuning after pruning did not help: another pass over the same data changed nothing, and adding 4,895 new teacher-labelled threads made the model worse.

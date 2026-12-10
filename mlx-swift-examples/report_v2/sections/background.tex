@@ -1,0 +1,12 @@
+\section{Background and Related Work}
+\label{sec:related}
+
+\textbf{Fewer tokens.} StreamingLLM~\cite{xiao2024streamingllm} observed that the first few tokens act as \emph{attention sinks} and that keeping them with a recent window keeps long-context generation stable. H2O~\cite{zhang2023h2o} and Scissorhands~\cite{liu2023scissorhands} evict tokens with low accumulated attention, SnapKV~\cite{li2024snapkv} selects from an observation window, and DeepSeek's sparse attention trains an indexer to pick the top-$k$ tokens~\cite{deepseek2025v32}. We use the sliding window because it needs no scores and no training.
+
+\textbf{Fewer heads.} Multi-query attention~\cite{shazeer2019mqa} shares one KV head across all queries; GQA~\cite{ainslie2023gqa} shares each KV head within a group of query heads and converts existing checkpoints by mean-pooling heads followed by a short ``uptraining''. Qwen3-1.7B already uses GQA with 8 KV heads. We pool it to 4 and replace uptraining with distillation toward the original model~\cite{hinton2015distilling} using LoRA~\cite{hu2022lora}.
+
+\textbf{Smaller per token.} Multi-head latent attention (MLA)~\cite{deepseek2024v2} caches one low-rank latent per token and absorbs the up-projections into the query and output projections at decode time. TransMLA~\cite{meng2025transmla} converts a trained GQA model to MLA with a RoPE-aware rotation (RoRoPE), frequency folding and a joint key/value PCA.
+
+\textbf{Fewer weights.} Structured pruning removes neurons, heads or whole dimensions~\cite{ma2023llmpruner,ashkboos2024slicegpt,an2024flap}, often refitting the remaining weights by least squares~\cite{frantar2023sparsegpt,an2024flap}. Weight-only 4-bit quantization~\cite{frantar2023gptq,dettmers2023qlora} is standard on devices. KV-cache quantization~\cite{liu2024kivi} is complementary; we keep the cache in fp16 so that only the method under test changes.
+
+\textbf{On-device inference.} Runtimes such as llama.cpp~\cite{llamacpp}, MLC-LLM~\cite{mlcllm} and MLX~\cite{mlx2023}, and mobile work on model design~\cite{liu2024mobilellm}, flash offloading~\cite{alizadeh2024flash} and NPU scheduling~\cite{xue2024powerinfer2}, report that decoding is bound by memory bandwidth. We measure what that implies for KV-cache methods, whose published results mostly come from batched server decoding.

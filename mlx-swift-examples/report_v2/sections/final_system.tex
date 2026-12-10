@@ -1,0 +1,44 @@
+\section{Final System: Window + Pruned Model}
+\label{sec:final}
+
+\begin{table*}[t]
+\centering
+\caption{The final system on the iPhone~13~Pro: the best attention optimization on the pruned model. ``Projected'' is what we predicted from the two separate runs before measuring the combination; ``measured'' is the benchmark of the combination itself.}
+\label{tab:final}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & GQA-8 & \winsys-1024 & Pruned SFT & Both (projected) & \textbf{Both (measured)} \\
+\midrule
+Time per token, 4K   & 57.3\,ms & 43.3\,ms (\dn{24}) & 51.0\,ms (\dn{11}) & ${\approx}37$\,ms (\dn{35}) & \textbf{36.8\,ms (\dn{36})} \\
+Time per token, 128  & 40.4\,ms & 40.7\,ms (\up{1})  & 34.2\,ms (\dn{15}) & ${\approx}34$\,ms (\dn{15}) & \textbf{34.5\,ms (\dn{15})} \\
+Total, 3 replies, 4K & 28.4\,s  & 25.1\,s (\dn{11})  & 26.1\,s (\dn{8})   & --                          & \textbf{22.6\,s (\dn{20})} \\
+Peak memory, 4K      & 2.05\,GB & 1.56\,GB (\dn{24}) & 1.84\,GB (\dn{10}) & ${\approx}$\dn{30}          & \textbf{1.37\,GB (\dn{33})} \\
+KV cache / weights (MB) & 470 / 968 & 117 / 968 & 473 / 817 & 117 / 817 & 117 / 817 \\
+Reply quality        & reference & KL 0.24 & score $+0.11$ vs.\ own 4-bit & -- & KL 0.08 vs.\ Pruned SFT \\
+Recall at 2--4K      & 70--90\% & 0\% & 30\%$^\ast$ & -- & 0\% \\
+\bottomrule
+\multicolumn{6}{@{}l}{\scriptsize $^\ast$With the app prompt (Section~\ref{sec:p2quality}).}
+\end{tabular}
+\end{table*}
+
+The final system combines the two winners: \winsys-1024 and the pruned model. Both already run in the same app, because the model and the attention method are independent pickers, so combining them needed no new code.
+
+\textbf{Why the gains should add up.} The two remove different costs. The window removes the cache reads that grow with the thread, the $\alpha L$ term of Eq.~\eqref{eq:itl}; pruning lowers the weight reads $t_W$ paid on every token. With the cache capped at 1,024 keys, a 4K thread should decode like a 1K thread, and the pruned model takes 37.4\,ms per token at 1K. From the separate runs we therefore projected about 37\,ms per token at 4K (35\% below GQA-8) and about 30\% less peak memory (a 117\,MB cache instead of 470, and 817\,MB of weights instead of 968).
+
+\textbf{Measurement.} The combined run confirms the projection (Table~\ref{tab:final}, Figs.~\ref{fig:itl} and~\ref{fig:rel4k}). At 4K tokens ITL is 36.8\,ms ($-36\%$), total time for three replies falls from 28.4 to 22.6\,s ($-20\%$), and peak memory from 2.05 to 1.37\,GB ($-33\%$). The savings multiply: $0.89\times0.76\approx0.68$ of the baseline ITL expected from the separate runs, 0.64 measured. ITL is flat from 1K to 4K (37.0 / 36.9 / 36.8\,ms), and on short threads the system keeps pruning's $-15\%$. Total time gains less than ITL because prefill is still 16\,s at 4K: the window shrinks only the attention part of prefill and pruning only the MLP part.
+
+\textbf{Quality.} Compared with the pruned model at full cache, the window is again identical below its budget (112/180 phone replies word-for-word equal, all from threads with nothing evicted). At 4K its KL to the pruned baseline is 0.08 with 87\% top-1 agreement, a smaller cost than the window has on the stock model (0.24). Facts outside the window are still lost: recall at 2--4K tokens is 0\%.
+
+\textbf{Recommendation.} For this app we would ship the pruned model with \winsys-1024: $-15\%$ per-token latency on short threads, $-36\%$ at 4K, and a third less peak memory, with no extra training for the window. The cost is that facts outside the last ${\approx}950$ tokens are forgotten.
+
+\section{Limitations}
+\label{sec:limits}
+
+(i)~\emph{Energy} was not measured: iOS has no per-app power API, so it would need Xcode Instruments' energy log or battery-drain runs. Energy per reply should roughly follow total time, but we did not verify this.
+(ii)~\emph{Score-based (H2O) and trained top-$k$ token selection} were planned but not implemented, so we cannot say whether they keep recall at the window's speed.
+(iii)~The three replies are decoded \emph{sequentially}, because the batched path corrupted replies 2 and 3. This affects all methods equally but changes the absolute numbers.
+(iv)~\emph{One device and one model:} a larger model or a device with more bandwidth per FLOP would shift the balance in Eq.~\eqref{eq:itl}. Quality was measured on the Mac; the phone matches it on the checks we ran, but we did not rerun the full quality suite there.
+(v)~\emph{Uneven training budgets and references.} GQA-4 was distilled for ${\sim}7$\,h, MLA was only recovered layer by layer, and the window has no training. The pruned model starts from a fine-tuned parent and is judged on a different set with its own prompt, so its absolute quality is not comparable with the stock-model rows.
+(vi)~\emph{Judged quality.} The 0--3 judge has not been calibrated against human labels, and 900 of the 949 threads are synthetic. Rankings are robust (the 49 real threads rank the models the same way); absolute percentages are not.

@@ -1,0 +1,68 @@
+\section{Task, Model and System}
+\label{sec:system}
+
+\subsection{Model choice: the largest that fits a phone}
+\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{model_choice.pdf}
+\caption{Why Qwen3-1.7B. Share of replies rated good or excellent on 949 held-out chat threads in six languages, for every model size we could run. Under each name: peak memory of the 4-bit build on short threads (Mac). Qwen3-4B needs 2.7\,GB before the thread gets long.}
+\label{fig:model}
+\end{figure}
+
+Before optimizing a model we had to choose one. We scored every model size we could run on the same 949 held-out chat threads in six languages (English, German, Spanish, French, Russian, Chinese; 900 written to a scenario grid by a generator model that is not under evaluation, 49 real). A judge model rates each reply on four levels: garbled (0), weak (1), good (2) or excellent (3). Fig.~\ref{fig:model} shows the share rated good or excellent. Going from Qwen3-0.6B to 1.7B takes it from 9\% to 51\%, the largest step on the ladder. The next size, Qwen3-4B, reaches 82\% but peaks at 2.7\,GB on short threads (1.7B: 1.4\,GB), before any long-thread KV cache is added, on a phone with 6\,GB in total. So 1.7B is the largest model that fits the phone.
+
+We run it with \emph{4-bit weights}: 968\,MB instead of 3.4\,GB at 16 bits, and about $3\times$ faster decoding on the Mac, at a cost of about 0.15 of the judge's 3 points. We also \emph{fine-tuned it for the task} (LoRA~\cite{hu2022lora} on 2,524 threads labelled by a cloud teacher model, GPT-6 Luna in Fig.~\ref{fig:model}), so that the three replies differ in intent (1.5$\rightarrow$2.0 distinct intents among three). Part~1 uses the stock checkpoint (\texttt{Qwen3-1.7B-4bit}), so that attention methods are compared on unmodified weights. The fine-tuned model is the parent of the pruned build in Part~2.
+
+\subsection{App and device integration}
+\label{sec:app}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[b]{0.17\textwidth}
+  \centering
+  \includegraphics[height=2.05in]{app_screenshot.png}\\[2pt]
+  {\footnotesize (a) The app}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.35\textwidth}
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw=cWin!70,fill=cWin!8,rounded corners=2pt,font=\scriptsize,align=center,
+                text width=4.6cm,inner sep=3pt,minimum height=0.55cm},
+    arr/.style={-{Stealth[length=4pt]},gray,line width=0.6pt},
+    node distance=0.24cm]
+    \node[box] (a) {Pasted thread $\rightarrow$ ``Them:'' / ``Me:'' turns};
+    \node[box,below=of a] (b) {Chat template + system prompt (thinking off)};
+    \node[box,below=of b] (c) {\textbf{One prefill}, in 512-token chunks};
+    \node[box,below=of c] (d) {\textbf{Three replies}, each decoded from its own copy of the cache\\($T{=}0.7$, top-$p$ 0.8, top-$k$ 20, ${\le}60$ tokens)};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \node[below=0.2cm of d,font=\scriptsize,align=center,text width=5.9cm,inner sep=0pt] (e) {%
+      \textbf{Pickers:} model (Qwen3-1.7B, Pruned SFT);\\
+      attention (Baseline, Window, \winsys, MLA);\\
+      KV heads (GQA-8, GQA-4); code (stock, own copy).\\[2pt]
+      \textbf{Run benchmark:} 60 threads $\rightarrow$ CSV.};
+  \end{tikzpicture}\\[2pt]
+  {\footnotesize (b) One tap, and what can be switched}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.44\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{baseline_breakdown.pdf}\\[2pt]
+  {\footnotesize (c) Baseline time for three replies on the iPhone}
+\end{minipage}
+\caption{(a) The reply-suggestion app on the iPhone~13~Pro: model and attention pickers, paste box, three reply chips and a live stats line. (b) The generation pipeline and the pickers; every method in this report is one of these options. (c) GQA-8 baseline: median time to first token (prefill) and decode time for $3\times60$ tokens per thread length. Prefill dominates on long threads.}
+\label{fig:app}
+\end{figure*}
+
+\textbf{One screen, every method in it.} We forked the LLMEval example of MLX Swift~\cite{mlx2023} into a one-screen app (Fig.~\ref{fig:app}a). The user pastes a thread with ``Them:'' and ``Me:'' lines and receives three reply chips with live statistics. The thread is prefilled once, and each reply is sampled from its own copy of that cache (Fig.~\ref{fig:app}b); the model is not asked for a list. Every method is an option in the pickers, and a \emph{Run benchmark} button runs the workload below on the phone and writes a CSV.
+
+\textbf{Designed for the device.} The model is Qwen3-1.7B~\cite{qwen3} with 4-bit weights (group size 64, 968\,MB) and an fp16 KV cache, run with MLX Swift on the A15 GPU (Metal). It has 28 layers, 16 query heads and 8 KV heads of dimension 128 (GQA-8), RoPE, and RMSNorm on queries and keys. One prefill is shared by all three replies. We copied MLX's \texttt{Qwen3.swift} into the app (\texttt{OwnQwen3.swift}), so each method is an edit to this copy or a new KV-cache class. Before changing anything we checked the copy against the library model on the phone: the maximum logit difference was 0, and 180/180 seeded replies were identical. Each cache method also has an automated check that it reproduces the baseline exactly when its budget covers the whole context.
+
+\textbf{Error handling on the phone.} (i)~\emph{Thermal throttling:} a phone at ``fair'' thermal state was about 25\% slower, so before every thread the app waits until iOS reports a nominal state and logs the state at the start and end. (ii)~\emph{Batched decoding} of the three replies corrupted replies 2 and 3; we did not find the root cause, so all methods decode the replies one after another at batch size~1. (iii)~Qwen3's thinking mode is off in the chat template, every output is checked for leaked \texttt{<think>} tags, and stray \texttt{</think>} tags are stripped from the shown reply. (iv)~The sampler is seeded, so replies are identical across runs.
+
+\subsection{Workloads and metrics}
+\label{sec:protocol}
+
+\textbf{Phone workload.} 60 threads from the DailyDialog test split~\cite{li2017dailydialog}, 10 per prompt-length bucket of 128, 256, 512, 1K, 2K and 4K tokens ($\pm10\%$); long buckets join consecutive dialogs. Each reply decodes exactly 60 tokens (EOS ignored) so that all methods do the same work. Release build, phone plugged in. We report the median over the 10 threads of a bucket for time to first token (TTFT, which includes prefill), inter-token latency (ITL), total time for three replies (TTFT plus three decodes), KV-cache bytes and peak process memory. Baseline runs on three different days agree within ${\approx}1\%$. Energy was not measured (Section~\ref{sec:limits}).
+
+\textbf{Quality.} Quality is measured on an M1 Mac (8\,GB) with a Python/MLX copy of the same model code; the phone's outputs match it (Section~\ref{sec:p1quality}). We use four tests. (i)~\emph{KL divergence} and top-1 agreement of a method's next-token distribution with its reference model, on the reply tokens of the 60 test threads. (ii)~A \emph{planted-fact recall test}: a fact (a gate code, a name, a room number) is inserted right after the system prompt of each of the 60 threads, and the last turn asks about it; recall means the answer appears in the greedy reply. A no-fact control checks that answers cannot be guessed. (iii)~For GQA-4, a pairwise GPT-4o judge~\cite{zheng2023judging} on 180 reply pairs, counted only when both presentation orders agree, plus a 12-pair human blind check. (iv)~For the pruned model, the 0--3 judge score on the \emph{949 held-out threads} of Section~\ref{sec:model}, paired by thread against its own unpruned parent.

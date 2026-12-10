@@ -1,0 +1,55 @@
+% ===========================================================================
+% RESERVED SUBSECTION: recall fine-tune of GQA-4 (experiment in progress).
+% The first paragraph and the table frame are final. To finish:
+%   - fill the \RF... macros in main.tex (they also fill the row in Table "quality"),
+%   - write the three paragraphs under \ifrecallfix below,
+%   - set \recallfixtrue in main.tex.
+% ===========================================================================
+\subsection{Can fine-tuning restore GQA-4's recall?\ifrecallfix\else\ (in progress)\fi}
+\label{sec:recallfix}
+
+GQA-4's recall failure is of a different kind from the window's. The window cannot recall an evicted fact by construction. GQA-4 still holds every token; what it lost is the retrieval of one exact token from far back. A likely cause is the recovery objective rather than the smaller cache: the distillation data are ordinary chat threads, where the next token rarely depends on a single token thousands of positions earlier, so the KL loss never rewarded long-range retrieval. If so, recall should be trainable at the same cache size. We test this by fine-tuning the distilled GQA-4 model for recall and repeating the planted-fact test (Table~\ref{tab:recallfix}). Speed and memory depend only on tensor shapes, so GQA-4's iPhone numbers in Table~\ref{tab:main} apply unchanged to the fine-tuned model; only its quality rows are new.
+
+\begin{table}[t]
+\centering
+\caption{Planted-fact recall of GQA-4 before and after the recall fine-tune (greedy reply, \% of 10 threads per length, Mac).\ifrecallfix\else\ Last row reserved.\fi}
+\label{tab:recallfix}
+\setlength{\tabcolsep}{2.4pt}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Thread tokens & 128 & 256 & 512 & 1K & 2K & 4K & All \\
+\midrule
+GQA-8 (reference)           & 100 & 80 & 100 & 80 & 90 & 70 & 87 \\
+GQA-4 distilled             & 40  & 10 & 10  & 0  & 0  & 0  & 10 \\
+GQA-4, no fact     & 0   & 0  & 0   & 0  & 0  & 0  & 0 \\
+\midrule
+GQA-4 $+$ recall fine-tune  & \RFa & \RFb & \RFc & \RFd & \RFe & \RFf & \RFall \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ifrecallfix
+% ---- WRITE HERE: three short paragraphs (about 12 lines in total) ----
+\textbf{Method.} \emph{[fine-tuning data and how the planted facts are kept disjoint from the 60 test threads; loss; trainable weights; steps; \RFtrain{} on the M1 Mac]}
+
+\textbf{Result.} \emph{[recall by thread length; sampled recall and answer log-probability; KL \RFkl{} and top-1 \RFtop{} vs.\ GQA-8 at 4K; judge preference if rerun]}
+
+\textbf{Reading.} \emph{[does GQA-4 become an alternative to the window when early facts matter, or does recall stay lost?]}
+\else
+\noindent\fcolorbox{cPendLine}{cPend}{%
+\begin{minipage}[t]{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\textbf{Reserved for the result of this experiment} (three short paragraphs).
+
+\smallskip
+\textbf{Method.} Fine-tuning data (planted-fact threads whose threads and facts are disjoint from the 60 test threads), loss, trainable weights, number of steps, time on the M1 Mac.
+
+\smallskip
+\textbf{Result.} Recall by thread length (Table~\ref{tab:recallfix}), sampled recall and answer log-probability; whether KL, top-1 agreement and the judge preference against GQA-8 are kept (Table~\ref{tab:quality}).
+
+\smallskip
+\textbf{Reading.} If recall returns: GQA-4 keeps every token at half the cache, which the window cannot do, so it becomes the option for threads where early facts matter. If it does not: head pooling itself, not the training objective, removes long-range retrieval.
+\vspace{2pt}
+\end{minipage}}
+\fi

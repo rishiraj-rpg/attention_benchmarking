@@ -1,0 +1,93 @@
+\documentclass[conference]{IEEEtran}
+% Final report, E&C-ENG 690D On-Device Deep Learning (Fall 2026).
+% Second version: same results as report/, restructured to follow the final presentation
+% (model choice -> system -> baseline -> Part 1 attention -> Part 2 memory -> trade-offs -> final system).
+% Compile with pdfLaTeX + BibTeX (Overleaf default). Main file: main.tex.
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% Shorthands used throughout
+\newcommand{\winsys}{Window+sys}
+\newcommand{\ms}{\,ms}
+\newcommand{\MB}{\,MB}
+\newcommand{\GB}{\,GB}
+\newcommand{\dn}[1]{$-$#1\%}   % decrease
+\newcommand{\up}[1]{$+$#1\%}   % increase
+
+% Method colors (match the figures)
+\definecolor{cBase}{HTML}{4d4d4d}
+\definecolor{cWin}{HTML}{257de0}
+\definecolor{cWinFour}{HTML}{6a4ce2}
+\definecolor{cDrop}{HTML}{dddddd}
+\definecolor{cPend}{HTML}{FFF3C4}
+\definecolor{cPendLine}{HTML}{C99A00}
+
+% ===========================================================================
+% RESERVED: GQA-4 recall fine-tune (experiment in progress).
+% Everything that depends on it is in sections/gqa4_recall_fix.tex and uses the
+% macros below. When the result is in:
+%   1. fill in the \RF... numbers,
+%   2. write the three paragraphs marked in sections/gqa4_recall_fix.tex,
+%   3. change \recallfixfalse to \recallfixtrue (removes the yellow marks and the
+%      reserved box, and switches the sentences marked RECALL-FIX in the other sections),
+%   4. regenerate the recall figure with the extra line:
+%        python/make_report_v2_figures.py --gqa4-ft-recall <summary.csv>
+\newif\ifrecallfix
+\recallfixfalse
+\newcommand{\pend}{\ifrecallfix ?\else{\setlength{\fboxsep}{1pt}\colorbox{cPend}{\rule{0pt}{1.4ex}\scriptsize\textsf{TBD}}}\fi}
+% Planted-fact recall of the fine-tuned GQA-4, greedy reply, % of 10 threads per length
+\newcommand{\RFa}{\pend}      % 128 tokens
+\newcommand{\RFb}{\pend}      % 256
+\newcommand{\RFc}{\pend}      % 512
+\newcommand{\RFd}{\pend}      % 1K
+\newcommand{\RFe}{\pend}      % 2K
+\newcommand{\RFf}{\pend}      % 4K
+\newcommand{\RFall}{\pend}    % all 60 threads
+\newcommand{\RFlong}{\pend}   % 2-4K (as a range or a mean)
+% Reply similarity of the fine-tuned GQA-4 vs GQA-8 (60 test threads)
+\newcommand{\RFkl}{\pend}     % KL at 4K, median
+\newcommand{\RFtop}{\pend}    % top-1 agreement at 4K
+\newcommand{\RFtrain}{\pend}  % extra training time
+% ===========================================================================
+
+\begin{document}
+
+\title{On-Device Reply Suggestions: Which Compression\\Technique Actually Helps on an iPhone?}
+
+\author{
+\IEEEauthorblockN{Rishiraj Girmal \qquad Abhishek Mishra \qquad Poojitha Singh}
+\IEEEauthorblockA{University of Massachusetts Amherst\\
+E\&C-ENG 690D: On-Device Deep Learning, Fall 2026 (Group 9)}
+}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/system}
+\input{sections/baseline}
+\input{sections/part1_attention}
+\input{sections/part2_pruned}
+\input{sections/tradeoffs}
+\input{sections/final_system}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

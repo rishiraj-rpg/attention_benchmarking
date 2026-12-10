@@ -1,0 +1,20 @@
+\section{Introduction}
+\label{sec:intro}
+
+Reply suggestion is a natural task for an on-device language model. The input is a private conversation that the user may not want to send to a server, and the output is short. The difficulty is the input length. A chat thread of a few thousand tokens has to be prefilled and kept in the key/value (KV) cache, and every generated token attends over that cache. On our target device, an iPhone~13~Pro (Apple A15, 6\,GB RAM), the unmodified model needs 18\,s before the first word and 28\,s for three replies to a 4K-token thread, with 2.05\,GB of peak memory (Section~\ref{sec:baseline}).
+
+Many methods shrink the KV cache: evict tokens~\cite{xiao2024streamingllm,zhang2023h2o,li2024snapkv}, share key/value heads among queries~\cite{shazeer2019mqa,ainslie2023gqa}, or compress each token into a low-rank latent~\cite{deepseek2024v2,meng2025transmla}. Others shrink the model itself by pruning and quantization~\cite{frantar2023sparsegpt,an2024flap,frantar2023gptq}. Most are evaluated on server GPUs, with large batches and fused kernels. We ask a narrower question: \emph{on a phone, decoding one reply at a time, which compression technique actually makes reply generation faster and lighter, and what does each one cost in quality?}
+
+Our contribution is a measured comparison on a real phone, not a new algorithm. We apply four techniques to the same model, Qwen3-1.7B with 4-bit weights~\cite{qwen3}, and run all of them in one iPhone app built on MLX Swift~\cite{mlx2023}. Three are \emph{attention optimizations} that shrink the KV cache by keeping fewer tokens, fewer heads, or a smaller entry per token (Part~1, Section~\ref{sec:part1}). One is a \emph{memory optimization} that shrinks the weights (Part~2, Section~\ref{sec:part2}). The final system combines the best of each (Section~\ref{sec:final}). Specifically:
+
+\begin{itemize}
+\item \textbf{Four techniques, one model, one phone.} A sliding window with attention sinks, GQA-8$\rightarrow$GQA-4 with distillation, GQA$\rightarrow$MLA via TransMLA, and a pruned fine-tuned model, each implemented in the app's own model code and benchmarked on the phone on the same 60 threads of 128 to 4K tokens. Every method physically removes keys, values or weights; none only masks.
+\item \textbf{\winsys:} a variant of StreamingLLM~\cite{xiao2024streamingllm} that keeps the whole 74-token system prompt as attention sinks instead of 4 tokens. It fixes a reply-length failure at no cost in speed or memory.
+\item \textbf{TransMLA on Qwen3 and on the iPhone:} the conversion~\cite{meng2025transmla} adapted to Qwen3's q/k normalization before RoPE, and MLA attention written in MLX Swift and run on the phone.
+\item \textbf{Two quality tests:} a planted-fact recall test for a memory loss that KL divergence and an LLM judge miss, and 949 held-out chat threads in six languages for reply quality.
+\item \textbf{Prune, trim, correct:} MLP neuron removal with a closed-form refit, a vocabulary trim and a 4-bit error correction, giving a 16\% smaller model whose replies are rated higher than the plain 4-bit model's.
+\end{itemize}
+
+On the way we reproduce four prior methods: StreamingLLM's sinks and sliding window~\cite{xiao2024streamingllm}, GQA's head pooling~\cite{ainslie2023gqa}, TransMLA~\cite{meng2025transmla}, and distilled weight quantization (DWQ) from mlx-lm~\cite{mlx2023}. The baseline throughout is GQA-8, the model's own full attention.
+
+\textbf{What we find.} Cache size is not speed: one reply at a time, the phone waits on weight reads, so MLA's 72\% smaller cache comes with 36\% more total time. The window wins on long threads and pruning on short ones, and the two add up: measured together, $-36\%$ per-token latency and $-33\%$ peak memory at 4K tokens. Every method that discards information loses early facts, and the usual similarity metrics do not show it.

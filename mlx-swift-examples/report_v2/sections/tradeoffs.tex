@@ -1,0 +1,45 @@
+\section{Trade-offs: Cache Size Is Not Speed}
+\label{sec:tradeoffs}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{relative_4k.pdf}
+\caption{Change vs.\ GQA-8 at 4K-token threads on the iPhone (lower is better). A smaller KV cache (left) does not translate into speed: MLA cuts the cache by 72\% and is 36\% slower in total. The last bar in each panel is the final system of Section~\ref{sec:final}.}
+\label{fig:rel4k}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{What each technique costs: quality against each method's own reference, and recall at 2--4K tokens. Pairwise: \% of reply pairs in which the GPT-4o judge prefers GQA-8 / GQA-4. Score: 0--3 judge. Speed and memory are in Fig.~\ref{fig:rel4k}.}
+\label{tab:tradeoffs}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Method & Quality cost & Recall & Training \\
+\midrule
+\winsys-1024 & KL 0.24 & 0\% & none \\
+GQA-4 distilled & KL 0.72, pairwise 56/19 & 0\% & ${\sim}$7\,h \\
+\quad $+$ recall fine-tune & KL \RFkl & \RFlong & $+$ \RFtrain \\
+MLA (TransMLA) & KL 0.78 & n/m & layer-wise \\
+Pruned SFT & score $+0.11$ vs.\ 4-bit & 30\%$^\ast$ & SFT $+$ 15\,min \\
+\bottomrule
+\multicolumn{4}{@{}l}{\scriptsize $^\ast$With the app prompt, vs.\ 87\% for the stock model (Section~\ref{sec:p2quality}).}
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:rel4k} and Table~\ref{tab:tradeoffs} put the four techniques side by side at 4K tokens. Four lessons follow.
+
+\textbf{1. Cache size is not speed.} For one reply at a time on the A15, the dominant cost is reading the weights, and Eq.~\eqref{eq:itl} explains every speed result. A cache method can only reduce the $\alpha L$ term, at most 30\% of a step at 4K and under 5\% at 512 tokens, and only if it removes work rather than bytes. The window removes both bytes and arithmetic. GQA-4 removes bytes, but half of a small term is still small. MLA removes bytes and adds arithmetic: $-72\%$ cache, $+36\%$ time. Its advantage would appear with many sequences decoded together, where the cache and not the weights dominates memory traffic, or with a fused MLA kernel; we had neither.
+
+\textbf{2. Short vs.\ long threads.} Pruning wins below 1K tokens ($-15\%$ per token, where every cache method is within ${\pm}5\%$); the window wins at 4K ($-24\%$ per token). For typical short chats the useful technique is a smaller model.
+
+\textbf{3. Long threads: \winsys-1024.} It is the fastest and lightest attention method, needs no training, and stays closest to the baseline's replies. GQA-4 gives about two thirds of its speed gain at a quality cost and 7\,h of distillation; MLA is the slowest despite a small cache. Peak memory falls by more than the KV saving (window: 488 vs.\ 353\,MB; GQA-4: 491 vs.\ 235\,MB) because the prefilled cache and one reply copy are both resident, and half a gigabyte matters on a 6\,GB phone, where iOS terminates apps that use too much memory.
+
+\textbf{4. Test recall.} Every method that discards information loses early facts, and for GQA-4 this was invisible to KL, top-1 agreement and an LLM judge. For a reply assistant, forgetting a name or a time mentioned early in a thread is a visible failure.
+\ifrecallfix
+% RECALL-FIX: one sentence on what the recall fine-tune of GQA-4 changed (Section~\ref{sec:recallfix}).
+\emph{[One sentence on the result of the GQA-4 recall fine-tune.]}
+\else
+Whether training can give that recall back to GQA-4 is the experiment reserved in Section~\ref{sec:recallfix}.
+\fi

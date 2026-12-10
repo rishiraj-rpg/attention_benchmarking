@@ -1,0 +1,133 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{xiao2024streamingllm,zhang2023h2o,li2024snapkv}
+\citation{shazeer2019mqa,ainslie2023gqa}
+\citation{deepseek2024v2,meng2025transmla}
+\citation{mlx2023}
+\citation{li2017dailydialog}
+\citation{qwen3}
+\citation{xiao2024streamingllm}
+\citation{meng2025transmla}
+\citation{xiao2024streamingllm}
+\citation{zhang2023h2o}
+\citation{liu2023scissorhands}
+\citation{li2024snapkv}
+\citation{deepseek2025v32}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{1}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{II}{1}{Related Work}{section.2}{}}
+\citation{shazeer2019mqa}
+\citation{ainslie2023gqa}
+\citation{hinton2015distilling}
+\citation{hu2022lora}
+\citation{deepseek2024v2}
+\citation{meng2025transmla}
+\citation{ma2023llmpruner,ashkboos2024slicegpt,an2024flap}
+\citation{frantar2023sparsegpt,an2024flap}
+\citation{frantar2023gptq,dettmers2023qlora}
+\citation{liu2024kivi}
+\citation{llamacpp}
+\citation{mlcllm}
+\citation{mlx2023}
+\citation{liu2024mobilellm}
+\citation{alizadeh2024flash}
+\citation{xue2024powerinfer2}
+\citation{mlx2023}
+\citation{qwen3}
+\citation{li2017dailydialog}
+\citation{zheng2023judging}
+\@writefile{toc}{\contentsline {section}{\numberline {III}System and Measurement Setup}{2}{section.3}\protected@file@percent }
+\newlabel{sec:system}{{III}{2}{System and Measurement Setup}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Where the time and memory go}{2}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:baseline}{{\mbox  {III-A}}{2}{Where the time and memory go}{subsection.3.1}{}}
+\newlabel{eq:itl}{{1}{2}{Where the time and memory go}{equation.1}{}}
+\citation{xiao2024streamingllm}
+\citation{ainslie2023gqa}
+\citation{meng2025transmla}
+\citation{an2024flap,frantar2023sparsegpt}
+\citation{ainslie2023gqa}
+\citation{hinton2015distilling}
+\citation{hu2022lora}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces (a) The reply-suggestion app on the iPhone~13~Pro: model and attention pickers, paste box, three reply chips and a live stats line. (b) The generation pipeline. (c) GQA-8 baseline: median time to first token (prefill) and decode time for $3\times 60$ tokens, per thread length. Prefill dominates on long threads.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:app}{{1}{3}{(a) The reply-suggestion app on the iPhone~13~Pro: model and attention pickers, paste box, three reply chips and a live stats line. (b) The generation pipeline. (c) GQA-8 baseline: median time to first token (prefill) and decode time for $3\times 60$ tokens, per thread length. Prefill dominates on long threads}{figure.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces The four techniques. KV and weights at a 4K-token thread.}}{3}{table.1}\protected@file@percent }
+\newlabel{tab:methods}{{I}{3}{The four techniques. KV and weights at a 4K-token thread}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Methods}{3}{section.4}\protected@file@percent }
+\newlabel{sec:methods}{{IV}{3}{Methods}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Fewer tokens: sliding window with system-prompt sinks}{3}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:window}{{\mbox  {IV-A}}{3}{Fewer tokens: sliding window with system-prompt sinks}{subsection.4.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces KV cache of one layer for a 4K-token thread at budget $B=1{,}024$. StreamingLLM keeps 4 sink tokens; Window+sys{} keeps the whole 74-token system block, so the reply instruction is never evicted.}}{3}{figure.2}\protected@file@percent }
+\newlabel{fig:window}{{2}{3}{KV cache of one layer for a 4K-token thread at budget $B=1{,}024$. StreamingLLM keeps 4 sink tokens; \winsys {} keeps the whole 74-token system block, so the reply instruction is never evicted}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Fewer heads: GQA-8 $\rightarrow $ GQA-4 with distillation}{3}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:gqa4}{{\mbox  {IV-B}}{3}{Fewer heads: GQA-8 $\rightarrow $ GQA-4 with distillation}{subsection.4.2}{}}
+\citation{meng2025transmla}
+\citation{deepseek2024v2}
+\citation{frantar2023sparsegpt,an2024flap}
+\citation{mlx2023}
+\citation{deepseek2024v2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Smaller per token: GQA $\rightarrow $ MLA via TransMLA}{4}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:mla}{{\mbox  {IV-C}}{4}{Smaller per token: GQA $\rightarrow $ MLA via TransMLA}{subsection.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Fewer weights: prune, trim, correct}{4}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:pruned}{{\mbox  {IV-D}}{4}{Fewer weights: prune, trim, correct}{subsection.4.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Per-token decode latency vs.\ thread length on the iPhone. The window caps the cache, so latency stops growing with length. MLA is slower at every length. Pruning lowers the whole curve, and adding the window also flattens it.}}{4}{figure.3}\protected@file@percent }
+\newlabel{fig:itl}{{3}{4}{Per-token decode latency vs.\ thread length on the iPhone. The window caps the cache, so latency stops growing with length. MLA is slower at every length. Pruning lowers the whole curve, and adding the window also flattens it}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experiments}{4}{section.5}\protected@file@percent }
+\newlabel{sec:experiments}{{V}{4}{Experiments}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Latency and memory on the iPhone}{4}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:speed}{{\mbox  {V-A}}{4}{Latency and memory on the iPhone}{subsection.5.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces iPhone~13~Pro results at 4K-token threads (and ITL at 128 tokens). Medians over 10 threads; changes vs.\ GQA-8. Total = TTFT + three replies of 60 tokens.}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:main}{{II}{5}{iPhone~13~Pro results at 4K-token threads (and ITL at 128 tokens). Medians over 10 threads; changes vs.\ GQA-8. Total = TTFT + three replies of 60 tokens}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Change vs.\ GQA-8 at 4K tokens on the iPhone (lower is better). KV-cache reduction (left) does not translate into speed: MLA cuts the cache by 72\% and is 36\% slower in total.}}{5}{figure.4}\protected@file@percent }
+\newlabel{fig:rel4k}{{4}{5}{Change vs.\ GQA-8 at 4K tokens on the iPhone (lower is better). KV-cache reduction (left) does not translate into speed: MLA cuts the cache by 72\% and is 36\% slower in total}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Quality and recall}{5}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:quality}{{\mbox  {V-B}}{5}{Quality and recall}{subsection.5.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Quality (Mac, 60 test threads). KL divergence (median, nats/token) and top-1 agreement with the reference model at 4K tokens; planted-fact recall (greedy) over all lengths and at 2--4K. The no-fact control recalls 2\%.}}{5}{table.3}\protected@file@percent }
+\newlabel{tab:quality}{{III}{5}{Quality (Mac, 60 test threads). KL divergence (median, nats/token) and top-1 agreement with the reference model at 4K tokens; planted-fact recall (greedy) over all lengths and at 2--4K. The no-fact control recalls 2\%}{table.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Recall of a fact planted right after the system prompt (60 threads, greedy reply, Mac). Gray: GQA-8 baseline and the no-fact control. The window recalls as well as the baseline while the fact is inside it and not at all once it is evicted. GQA-4 loses the fact even though it is still in its cache.}}{6}{figure.5}\protected@file@percent }
+\newlabel{fig:recall}{{5}{6}{Recall of a fact planted right after the system prompt (60 threads, greedy reply, Mac). Gray: GQA-8 baseline and the no-fact control. The window recalls as well as the baseline while the fact is inside it and not at all once it is evicted. GQA-4 loses the fact even though it is still in its cache}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Ablations}{6}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:ablations}{{\mbox  {V-C}}{6}{Ablations}{subsection.5.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Combining the best cache method with the pruned model}{6}{subsection.5.4}\protected@file@percent }
+\newlabel{sec:combo}{{\mbox  {V-D}}{6}{Combining the best cache method with the pruned model}{subsection.5.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion}{6}{section.6}\protected@file@percent }
+\newlabel{sec:discussion}{{VI}{6}{Discussion}{section.6}{}}
+\citation{zhang2023h2o}
+\citation{deepseek2025v32}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Ablations isolating the design choices behind each technique. KL: nats/token vs.\ the reference model (Mac). Judge: 0--3 reply score, paired by thread.}}{7}{table.4}\protected@file@percent }
+\newlabel{tab:ablations}{{IV}{7}{Ablations isolating the design choices behind each technique. KL: nats/token vs.\ the reference model (Mac). Judge: 0--3 reply score, paired by thread}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Conclusion}{7}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{VII}{7}{Conclusion}{section.7}{}}
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{xiao2024streamingllm}{1}
+\bibcite{zhang2023h2o}{2}
+\bibcite{li2024snapkv}{3}
+\bibcite{shazeer2019mqa}{4}
+\bibcite{ainslie2023gqa}{5}
+\bibcite{deepseek2024v2}{6}
+\bibcite{meng2025transmla}{7}
+\bibcite{mlx2023}{8}
+\bibcite{li2017dailydialog}{9}
+\bibcite{qwen3}{10}
+\bibcite{liu2023scissorhands}{11}
+\bibcite{deepseek2025v32}{12}
+\bibcite{hinton2015distilling}{13}
+\bibcite{hu2022lora}{14}
+\bibcite{ma2023llmpruner}{15}
+\bibcite{ashkboos2024slicegpt}{16}
+\bibcite{an2024flap}{17}
+\bibcite{frantar2023sparsegpt}{18}
+\bibcite{frantar2023gptq}{19}
+\bibcite{dettmers2023qlora}{20}
+\bibcite{liu2024kivi}{21}
+\bibcite{llamacpp}{22}
+\bibcite{mlcllm}{23}
+\bibcite{liu2024mobilellm}{24}
+\bibcite{alizadeh2024flash}{25}
+\bibcite{xue2024powerinfer2}{26}
+\bibcite{zheng2023judging}{27}
+\@writefile{toc}{\contentsline {section}{References}{8}{section*.2}\protected@file@percent }
+\gdef \@abspage@last{8}
