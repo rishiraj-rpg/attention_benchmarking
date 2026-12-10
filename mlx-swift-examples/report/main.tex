@@ -1,0 +1,59 @@
+\documentclass[conference]{IEEEtran}
+% Workshop-style report, E&C-ENG 690D On-Device Deep Learning (Fall 2026).
+% Compile with pdfLaTeX + BibTeX (Overleaf default). Main file: main.tex.
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,decorations.pathreplacing}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% Shorthands used throughout
+\newcommand{\winsys}{Window+sys}
+\newcommand{\ms}{\,ms}
+\newcommand{\MB}{\,MB}
+\newcommand{\GB}{\,GB}
+\newcommand{\dn}[1]{$-$#1\%}   % decrease
+\newcommand{\up}[1]{$+$#1\%}   % increase
+
+% Method colors (match the figures)
+\definecolor{cBase}{HTML}{4d4d4d}
+\definecolor{cWin}{HTML}{257de0}
+\definecolor{cWinFour}{HTML}{6a4ce2}
+\definecolor{cDrop}{HTML}{dddddd}
+
+\begin{document}
+
+\title{Cache Size Is Not Speed: Measuring KV-Cache and\\Model Compression for On-Device Reply Suggestion\\on an iPhone}
+
+\author{
+\IEEEauthorblockN{Rishiraj Girmal \qquad Abhishek Mishra \qquad Poojitha Singh}
+\IEEEauthorblockA{University of Massachusetts Amherst\\
+E\&C-ENG 690D: On-Device Deep Learning, Fall 2026}
+}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/system}
+\input{sections/methods}
+\input{sections/experiments}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

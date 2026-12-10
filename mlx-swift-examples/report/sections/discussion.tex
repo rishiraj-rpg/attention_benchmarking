@@ -1,0 +1,20 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Cache size is not speed.} For batch-1 decoding on the A15, the dominant cost is reading the weights. Equation~\eqref{eq:itl} explains every speed result in Table~\ref{tab:main}. A KV method can only reduce the $\alpha L$ term, which is at most 30\% of a step at 4K and under 5\% at 512 tokens, and only if it reduces work rather than bytes. The window removes both bytes and arithmetic. GQA-4 removes bytes from the attention kernel, but half of a small term is still small. MLA removes bytes but adds arithmetic and fixed per-layer cost, so it is slower overall. Its advantage would appear with many sequences decoded together (where the cache, not the weights, dominates memory traffic) or with a fused MLA kernel; we had neither, and custom Metal kernels were out of scope. Pruning attacks $t_W$ directly, which is why it is the only technique that helps short threads by more than a few percent.
+
+\textbf{Gains appear only for long threads.} Below 1K tokens every cache method is within ${\pm}5\%$ of the baseline on the phone, except MLA, which is 17--20\% slower. For typical short chats the useful technique is a smaller model.
+
+\textbf{Memory is where cache methods pay off.} Peak memory falls by more than the KV saving (window: 488\,MB vs.\ 353\,MB; GQA-4: 491\,MB vs.\ 235\,MB), because the prefilled cache and one reply copy are both resident. A 0.5\,GB reduction matters on a 6\,GB phone, where iOS terminates apps that use too much memory.
+
+\textbf{Measure recall, not only similarity.} All methods that discard information (window eviction, head pooling) lose early facts, and for GQA-4 this was invisible to KL, top-1 agreement and an LLM judge. For a reply assistant, forgetting a name or time mentioned early in a thread is a visible failure. Methods that choose which tokens to keep, such as H2O~\cite{zhang2023h2o} or a trained top-$k$ indexer~\cite{deepseek2025v32}, target exactly this case at a fixed cache budget.
+
+\textbf{Recommendation.} For this app we would ship the pruned model with \winsys-1024: $-15\%$ per-token latency on short threads, $-36\%$ at 4K, and a third less peak memory, with no extra training for the window. The cost is that facts outside the last ${\approx}950$ tokens are forgotten.
+
+\textbf{Limitations.}
+(i) \emph{Energy} was not measured. iOS has no per-app power API; Xcode Instruments' energy log or repeated battery-drain runs would be needed. Since all methods run on the same GPU and differ mainly in how much work each reply takes, energy per reply should roughly follow total time, but we did not verify this.
+(ii) \emph{Score-based (H2O) and trained (DSA-style) token selection} were planned but not implemented, so we cannot say whether they keep recall at the window's speed.
+(iii) The three replies are decoded \emph{sequentially}, so decode takes up to about $3\times$ longer than a working batched decode would. The batched path corrupted replies 2 and 3. This affects all methods equally but changes the absolute numbers.
+(iv) \emph{One device and one model.} Results are for an A15 and a 1.7B model; a larger model or a device with more bandwidth per FLOP would shift the balance in Eq.~\eqref{eq:itl}.
+(v) \emph{Uneven training budgets.} GQA-4 was distilled for ${\sim}7$\,h, MLA only recovered layer by layer, and the window has no training. The pruned model starts from a fine-tuned parent and was evaluated on a different set (949 threads) with a different prompt, so its absolute quality is not comparable with the stock-model rows.
+(vi) Quality was measured on the Mac. The phone matches it on the checks we ran, but we did not rerun the full quality suite on the phone.

@@ -1,0 +1,143 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Latency and memory on the iPhone}
+\label{sec:speed}
+
+\begin{table*}[t]
+\centering
+\caption{iPhone~13~Pro results at 4K-token threads (and ITL at 128 tokens). Medians over 10 threads; changes vs.\ GQA-8. Total = TTFT + three replies of 60 tokens.}
+\label{tab:main}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{6}{c}{4K-token threads} & 128 tokens \\
+\cmidrule(lr){2-7}\cmidrule(l){8-8}
+Method & KV (MB) & ITL (ms) & Decode (tok/s) & TTFT & Total (s) & Peak (GB) & ITL \\
+\midrule
+GQA-8 (baseline)          & 470 & 57.3          & 16.9 & 18.0\,s      & 28.4          & 2.05          & 40.4\,ms \\
+\midrule
+Window-1024 (4 sinks)     & 117 & 43.5 (\dn{24}) & 22.4 & \dn{5}  & 25.0 (\dn{12}) & 1.56 (\dn{24}) & \up{2} \\
+\winsys-1024 (ours)       & 117 & 43.3 (\dn{24}) & 22.5 & \dn{4}  & 25.1 (\dn{11}) & 1.56 (\dn{24}) & \up{1} \\
+\winsys-512               & 59  & 42.0 (\dn{27}) & 23.2 & \dn{7}  & 24.4 (\dn{14}) & 1.47 (\dn{28}) & 0\% \\
+GQA-4 distilled           & 235 & 48.4 (\dn{16}) & 20.1 & \dn{5}  & 26.0 (\dn{8})  & 1.56 (\dn{24}) & \dn{3} \\
+MLA (TransMLA)            & 132 & 58.8 (\up{3})  & 16.7 & \up{55} & 38.5 (\up{36}) & 2.03 (\dn{1})  & \up{20} \\
+Pruned SFT                & 473 & 51.0 (\dn{11}) & 18.9 & \dn{7}  & 26.1 (\dn{8})  & 1.84 (\dn{10}) & \dn{15} \\
+\midrule
+Pruned + \winsys-1024     & 117 & \textbf{36.8} (\dn{36}) & \textbf{26.4} & \dn{12} & \textbf{22.6} (\dn{20}) & \textbf{1.37} (\dn{33}) & \dn{15} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{itl_vs_length.pdf}
+\caption{Per-token decode latency vs.\ thread length on the iPhone. The window caps the cache, so latency stops growing with length. MLA is slower at every length. Pruning lowers the whole curve, and adding the window also flattens it.}
+\label{fig:itl}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{relative_4k.pdf}
+\caption{Change vs.\ GQA-8 at 4K tokens on the iPhone (lower is better). KV-cache reduction (left) does not translate into speed: MLA cuts the cache by 72\% and is 36\% slower in total.}
+\label{fig:rel4k}
+\end{figure*}
+
+Table~\ref{tab:main} and Figs.~\ref{fig:itl}--\ref{fig:rel4k} give the main results.
+
+\textbf{Sliding window.} The window gives the largest gain of the three cache methods. Decode latency becomes flat in context length (42--43\,ms from 1K to 4K, vs.\ 40$\rightarrow$57\,ms for the baseline), and the cache is physically capped at 117\,MB. At 4K tokens, \winsys-1024 lowers ITL by 24\%, total time by 11\% and peak memory by 24\%. Total time improves less than ITL because prefill, 63\% of the total, falls by only 4\%. Below the budget the window cache is identical to the baseline (logit difference 0 in the automated check), and all metrics agree within the run-to-run noise of ${\pm}2\%$. The 4-sink and system-sink variants differ only in quality.
+
+\textbf{GQA-4.} Halving the heads halves the cache and lowers ITL by 16\% at 4K, with peak memory down 24\%. The peak saving (491\,MB) is about twice the KV saving (235\,MB), because the prefilled cache and the per-reply copy are both resident. At short threads the gain is only 3--5\%, as Eq.~\eqref{eq:itl} predicts: halving attention reads does not change $t_W$.
+
+\textbf{MLA.} MLA stores the second-smallest cache yet is slower at every length: ITL is $+20\%$ at 128 tokens and $+3\%$ at 4K, TTFT $+55\%$ at 4K, and total $+36\%$. Peak memory does not drop. In the absorbed form each cached token is read once as a 576-value latent instead of 2,048 key/value values ($3.5\times$ fewer bytes), but each of the 16 query heads now takes a 576-dimensional dot product instead of a 128-dimensional one ($4.5\times$ more arithmetic per cached token). The extra per-layer matrices also add a fixed cost per token. Prefill suffers most, because it cannot use MLX's fused attention kernel in this form. The M1 Mac shows the same pattern. The speedups reported for MLA come from large-batch serving with fused kernels~\cite{deepseek2024v2}; neither applies to batch-1 decoding on a phone.
+
+\textbf{Pruned SFT.} Pruning lowers the weight-read floor $t_W$, so it helps at \emph{every} length: ITL $-15\%$ at 128 tokens, where every cache method gives about 0\%, and peak memory $-10$ to $-18\%$. Its gain shrinks to $-11\%$ at 4K, where the unchanged attention takes a larger share of each step. The KV cache is 1--2\% larger only because the trimmed vocabulary makes each thread a few tokens longer.
+
+\subsection{Quality and recall}
+\label{sec:quality}
+
+\begin{table}[t]
+\centering
+\caption{Quality (Mac, 60 test threads). KL divergence (median, nats/token) and top-1 agreement with the reference model at 4K tokens; planted-fact recall (greedy) over all lengths and at 2--4K. The no-fact control recalls 2\%.}
+\label{tab:quality}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{vs.\ reference, 4K} & \multicolumn{2}{c}{Recall} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Method & KL & Top-1 & All & 2--4K \\
+\midrule
+GQA-8 (reference)         & 0    & 100\% & 87\% & 70--90\% \\
+Window-1024 (4 sinks)     & 0.46 & 81\%  & 63\% & 0\% \\
+\winsys-1024              & 0.24 & 85\%  & 47\% & 0\% \\
+\winsys-512               & 0.52 & 84\%  & 32\% & 0\% \\
+GQA-4 distilled           & 0.72 & 68\%  & 10\% & 0\% \\
+MLA (TransMLA)            & 0.78 & 75\%  & n/m  & n/m \\
+\midrule
+Pruned SFT (own reference) & 0   & 100\% & 30\% & 30\% \\
+\quad + \winsys-1024      & 0.08 & 87\%  & 12\% & 0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{recall.pdf}
+\caption{Recall of a fact planted right after the system prompt (60 threads, greedy reply, Mac). Gray: GQA-8 baseline and the no-fact control. The window recalls as well as the baseline while the fact is inside it and not at all once it is evicted. GQA-4 loses the fact even though it is still in its cache.}
+\label{fig:recall}
+\end{figure*}
+
+\textbf{The phone computes what the Mac computes.} For the baseline, the own model code matches the library model on the phone with logit difference 0 and 180/180 identical replies. The window cache matches the baseline exactly below its budget. MLA matches the Mac reference (Section~\ref{sec:mla}). GQA-4 produced 0/180 \texttt{<think>} leaks on the phone. The Mac quality numbers therefore apply to the phone.
+
+\textbf{Reply similarity.} Table~\ref{tab:quality} reports KL divergence to the reference. \winsys-1024 stays closest to the baseline (0.24 at 4K, and exactly 0 for threads that fit in the budget). MLA (0.78 at 4K; 0.69 over all lengths) and GQA-4 (0.72 at 4K; 0.88 overall) differ more, though both are fluent and on-topic at every length. MLA keeps more of GQA-8's behavior than GQA-4 while storing 44\% less cache. In a pairwise GPT-4o comparison over 180 reply pairs, the judge prefers GQA-8 in 56\% of pairs, GQA-4 in 19\%, and calls 26\% ties. A 12-pair human blind check is milder (GQA-4: 5 wins, 5 ties, 2 losses).
+
+\textbf{Recall shows what similarity misses} (Fig.~\ref{fig:recall}). The baseline recalls the planted fact in 87\% of threads, still 70--90\% at 2--4K tokens. The window is all-or-nothing: when the fact is still in the cache it is recalled 84/90 times, and once evicted 0/78 times, the same as never planting it. GQA-4 is the surprise. The fact is still in its cache, but it is recalled in only 10\% of threads (40\% at 128 tokens, 0\% from 1K on), and its answer log-probability ($-11$ median) is much closer to the no-fact control ($-17$) than to GQA-8 ($-0.6$ to $-6.5$). Distillation on chat text recovered local next-token behavior (KL 0.88) but not retrieval of an exact token far back. KL, top-1 agreement and the LLM judge all missed this. Recall for MLA was not measured.
+
+\textbf{Pruned model.} Measured against the plain 4-bit SFT model on 949 held-out threads in six languages, the pruned model's replies receive a higher judge score (0--3 scale: 1.54$\rightarrow$1.65, $\pm0.013$ paired) and are closer to the 16-bit model (KL 0.26$\rightarrow$0.16). Its recall on 330 short threads with a planted fact is unchanged (73\% vs.\ 72\%). With our app prompt, which is not its SFT prompt, it often hedges (``I can't recall your cousin's name''), so its recall in Table~\ref{tab:quality} is low (30\%) even when the fact is in the cache, and it sometimes emits a stray \texttt{</think>} that the app strips from the shown reply. Its numbers are therefore compared only with its own baseline.
+
+\subsection{Ablations}
+\label{sec:ablations}
+
+\begin{table*}[t]
+\centering
+\caption{Ablations isolating the design choices behind each technique. KL: nats/token vs.\ the reference model (Mac). Judge: 0--3 reply score, paired by thread.}
+\label{tab:ablations}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{@{}l l p{3.8cm} p{5.6cm} p{2.0cm}@{}}
+\toprule
+Technique & Design choice & Variants & Result & Decision \\
+\midrule
+\multirow{2}{*}{Window} & Sink tokens & 4 tokens vs.\ 74-token system block & words/reply 25.1 vs.\ 10.2 (baseline 13.5); KL (mean, 4K) 0.55 vs.\ 0.26 & system block \\
+ & Budget $B$ & 256 / 512 / 1024 keys & KL (mean, 4K) 0.78 / 0.51 / 0.26; 512 only 3\% faster than 1024 on the phone & 1024 \\
+\midrule
+\multirow{3}{*}{GQA-4} & What breaks & pool V only / K only / both & KL 4.5 / 10.0 / 10.8 & keys need recovery \\
+ & Recovery & none / layer-wise / + distill / + long distill & KL 10.8 / 1.35 / 0.67$^\dagger$ / 0.88$^\ddagger$; leaks 30$\rightarrow$0 with long distill & all three steps \\
+ & Number of KV heads & 8 / 4 / 1 (attention kernel time, 4K) & 10.9 / 6.6 / 6.2\,ms per token & stop at 4 \\
+\midrule
+\multirow{3}{*}{MLA} & RoPE handling & no RoRoPE / RoRoPE (FreqFold 4) & KL 12.9 / 1.15 & RoRoPE essential \\
+ & Storage of new matrices & 4-bit vs.\ fp16 (8-bit $=$ fp16) & KL 3.74 vs.\ 1.48 before recovery & 8-bit \\
+ & Recovery & layer-wise / + KL distillation & KL 0.32 / held-out 0.39$\rightarrow$1.84 & layer-wise only \\
+\midrule
+\multirow{6}{*}{Pruned} & Which neurons & equal share / global KL score / worst-language & KL 0.135 / 0.148 / 0.125 at 20\%; judge tie & equal share \\
+ & Repair after removal & none vs.\ least-squares refit & KL 0.33$\rightarrow$0.14 at 20\% removed & refit \\
+ & How many neurons & 9.4\% vs.\ 19.8\% removed & judge $+0.01$ vs.\ $-0.04$ ($\pm0.01$) & 9.4\% \\
+ & Vocabulary size & 45.7k / 68.9k / 78.9k tokens & held-out coverage 98.1 / 99.5 / 99.7\% & 68.9k ($-$96\,MB) \\
+ & 4-bit correction (DWQ) & off vs.\ on & KL 0.30$\rightarrow$0.16; judge $+0.13$ ($\pm0.02$) & on \\
+ & Fine-tune after pruning & none / same data / + 4,895 new threads & judge 0 / $+0.01$ / $-0.07$ ($\pm0.02$) & none \\
+\bottomrule
+\multicolumn{5}{@{}l}{\scriptsize $^\dagger$DailyDialog validation, 512-token sequences. $^\ddagger$60 test threads, 128--4K tokens (the harder setting).}
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:ablations} lists 14 ablations; we highlight four.
+\textbf{Sinks.} With 4 sinks the system prompt is evicted on long threads and the model stops replying briefly (13.5$\rightarrow$25.1 words at 4K). Keeping the 74-token system block gives 10.2 words and halves KL (0.55$\rightarrow$0.26) at identical speed and memory.
+\textbf{Budget.} $B{=}512$ is only 3\% faster than 1024 on the phone (42.0 vs.\ 43.3\,ms at 4K) but doubles KL and lowers recall from 47\% to 32\%.
+\textbf{GQA-4.} Pooling keys, not values, causes the damage (KL 10.0 vs.\ 4.5). Fewer than 4 heads would save under 0.5\,ms per token (attention kernel 6.6 vs.\ 6.2\,ms for 4 vs.\ 1 heads) for another ${\sim}7$\,h of distillation each.
+\textbf{MLA.} Without RoRoPE, partial RoPE destroys the model (KL 12.9 vs.\ 1.15); the rank-512 PCA adds only 0.33, and layer-wise recovery reaches 0.32 on validation.
+
+\subsection{Combining the best cache method with the pruned model}
+\label{sec:combo}
+
+The window removes the cache reads that grow with the thread; pruning lowers the weight reads paid on every token. Because the two attack different terms of Eq.~\eqref{eq:itl}, their gains should multiply. From the separate runs we expect $0.89\times0.76\approx0.68$ of the baseline ITL at 4K; we measure $0.64$ (Table~\ref{tab:main}, last row). With the cache capped at 1,024 keys, a 4K thread decodes like a 1K thread on the pruned model (37.0 / 36.9 / 36.8\,ms at 1K / 2K / 4K). Compared with the pruned baseline, the window is again identical below the budget (112/180 replies word-for-word equal, all from threads with nothing evicted) and cuts ITL by 28\% and peak memory by 26\% at 4K. On the pruned model the window also costs less quality (KL 0.08 vs.\ 0.24 on the stock model at 4K, top-1 87\%), but facts outside the window are still lost.

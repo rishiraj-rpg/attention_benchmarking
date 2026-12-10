@@ -1,0 +1,198 @@
+% ---------------- KV-cache reduction: token eviction / selection ----------------
+
+@inproceedings{xiao2024streamingllm,
+  author    = {Guangxuan Xiao and Yuandong Tian and Beidi Chen and Song Han and Mike Lewis},
+  title     = {Efficient Streaming Language Models with Attention Sinks},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024}
+}
+
+@inproceedings{zhang2023h2o,
+  author    = {Zhenyu Zhang and Ying Sheng and Tianyi Zhou and Tianlong Chen and Lianmin Zheng and Ruisi Cai and Zhao Song and Yuandong Tian and Christopher R{\'e} and Clark Barrett and Zhangyang Wang and Beidi Chen},
+  title     = {{H$_2$O}: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023}
+}
+
+@inproceedings{liu2023scissorhands,
+  author    = {Zichang Liu and Aditya Desai and Fangshuo Liao and Weitao Wang and Victor Xie and Zhaozhuo Xu and Anastasios Kyrillidis and Anshumali Shrivastava},
+  title     = {Scissorhands: Exploiting the Persistence of Importance Hypothesis for {LLM} {KV} Cache Compression at Test Time},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023}
+}
+
+@inproceedings{li2024snapkv,
+  author    = {Yuhong Li and Yingbing Huang and Bowen Yang and Bharat Venkitesh and Acyr Locatelli and Hanchen Ye and Tianle Cai and Patrick Lewis and Deming Chen},
+  title     = {{SnapKV}: {LLM} Knows What You are Looking for Before Generation},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2024}
+}
+
+@misc{deepseek2025v32,
+  author       = {{DeepSeek-AI}},
+  title        = {{DeepSeek-V3.2-Exp}: Boosting Long-Context Efficiency with {DeepSeek} Sparse Attention},
+  year         = {2025},
+  howpublished = {Technical report, \url{https://github.com/deepseek-ai/DeepSeek-V3.2-Exp}}
+}
+
+% ---------------- KV-cache reduction: heads and latents ----------------
+
+@article{shazeer2019mqa,
+  author  = {Noam Shazeer},
+  title   = {Fast Transformer Decoding: One Write-Head is All You Need},
+  journal = {arXiv preprint arXiv:1911.02150},
+  year    = {2019}
+}
+
+@inproceedings{ainslie2023gqa,
+  author    = {Joshua Ainslie and James Lee-Thorp and Michiel de Jong and Yury Zemlyanskiy and Federico Lebr{\'o}n and Sumit Sanghai},
+  title     = {{GQA}: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints},
+  booktitle = {Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year      = {2023}
+}
+
+@article{deepseek2024v2,
+  author  = {{DeepSeek-AI}},
+  title   = {{DeepSeek-V2}: A Strong, Economical, and Efficient Mixture-of-Experts Language Model},
+  journal = {arXiv preprint arXiv:2405.04434},
+  year    = {2024}
+}
+
+@inproceedings{meng2025transmla,
+  author    = {Fanxu Meng and Pingzhi Tang and Zengwei Yao and Xing Sun and Muhan Zhang},
+  title     = {{TransMLA}: Migrating {GQA} Models to {MLA} with Full {DeepSeek} Compatibility and Speedup},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2025}
+}
+
+@article{liu2024kivi,
+  author  = {Zirui Liu and Jiayi Yuan and Hongye Jin and Shaochen Zhong and Zhaozhuo Xu and Vladimir Braverman and Beidi Chen and Xia Hu},
+  title   = {{KIVI}: A Tuning-Free Asymmetric 2bit Quantization for {KV} Cache},
+  journal = {arXiv preprint arXiv:2402.02750},
+  year    = {2024}
+}
+
+% ---------------- Model compression ----------------
+
+@article{hinton2015distilling,
+  author  = {Geoffrey Hinton and Oriol Vinyals and Jeff Dean},
+  title   = {Distilling the Knowledge in a Neural Network},
+  journal = {arXiv preprint arXiv:1503.02531},
+  year    = {2015}
+}
+
+@inproceedings{hu2022lora,
+  author    = {Edward J. Hu and Yelong Shen and Phillip Wallis and Zeyuan Allen-Zhu and Yuanzhi Li and Shean Wang and Lu Wang and Weizhu Chen},
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2022}
+}
+
+@inproceedings{dettmers2023qlora,
+  author    = {Tim Dettmers and Artidoro Pagnoni and Ari Holtzman and Luke Zettlemoyer},
+  title     = {{QLoRA}: Efficient Finetuning of Quantized {LLMs}},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023}
+}
+
+@inproceedings{frantar2023gptq,
+  author    = {Elias Frantar and Saleh Ashkboos and Torsten Hoefler and Dan Alistarh},
+  title     = {{GPTQ}: Accurate Post-Training Quantization for Generative Pre-trained Transformers},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023}
+}
+
+@inproceedings{frantar2023sparsegpt,
+  author    = {Elias Frantar and Dan Alistarh},
+  title     = {{SparseGPT}: Massive Language Models Can Be Accurately Pruned in One-Shot},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2023}
+}
+
+@inproceedings{ma2023llmpruner,
+  author    = {Xinyin Ma and Gongfan Fang and Xinchao Wang},
+  title     = {{LLM-Pruner}: On the Structural Pruning of Large Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023}
+}
+
+@inproceedings{ashkboos2024slicegpt,
+  author    = {Saleh Ashkboos and Maximilian L. Croci and Marcelo Gennari do Nascimento and Torsten Hoefler and James Hensman},
+  title     = {{SliceGPT}: Compress Large Language Models by Deleting Rows and Columns},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024}
+}
+
+@inproceedings{an2024flap,
+  author    = {Yongqi An and Xu Zhao and Tao Yu and Ming Tang and Jinqiao Wang},
+  title     = {Fluctuation-Based Adaptive Structured Pruning for Large Language Models},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2024}
+}
+
+% ---------------- On-device inference ----------------
+
+@misc{mlx2023,
+  author       = {Awni Hannun and Jagrit Digani and Angelos Katharopoulos and Ronan Collobert},
+  title        = {{MLX}: Efficient and Flexible Machine Learning on {Apple} Silicon},
+  year         = {2023},
+  howpublished = {\url{https://github.com/ml-explore}}
+}
+
+@inproceedings{liu2024mobilellm,
+  author    = {Zechun Liu and Changsheng Zhao and Forrest Iandola and Chen Lai and Yuandong Tian and Igor Fedorov and Yunyang Xiong and Ernie Chang and Yangyang Shi and Raghuraman Krishnamoorthi and Liangzhen Lai and Vikas Chandra},
+  title     = {{MobileLLM}: Optimizing Sub-billion Parameter Language Models for On-Device Use Cases},
+  booktitle = {International Conference on Machine Learning (ICML)},
+  year      = {2024}
+}
+
+@inproceedings{alizadeh2024flash,
+  author    = {Keivan Alizadeh and Iman Mirzadeh and Dmitry Belenko and Karen Khatamifard and Minsik Cho and Carlo C. Del Mundo and Mohammad Rastegari and Mehrdad Farajtabar},
+  title     = {{LLM} in a Flash: Efficient Large Language Model Inference with Limited Memory},
+  booktitle = {Proceedings of the Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year      = {2024}
+}
+
+@article{xue2024powerinfer2,
+  author  = {Zhenliang Xue and Yixin Song and Zeyu Mi and Le Chen and Yubin Xia and Haibo Chen},
+  title   = {{PowerInfer-2}: Fast Large Language Model Inference on a Smartphone},
+  journal = {arXiv preprint arXiv:2406.06282},
+  year    = {2024}
+}
+
+@misc{llamacpp,
+  author       = {Georgi Gerganov and contributors},
+  title        = {llama.cpp: {LLM} Inference in {C/C++}},
+  year         = {2023},
+  howpublished = {\url{https://github.com/ggml-org/llama.cpp}}
+}
+
+@misc{mlcllm,
+  author       = {{MLC team}},
+  title        = {{MLC-LLM}: Universal {LLM} Deployment Engine with {ML} Compilation},
+  year         = {2023},
+  howpublished = {\url{https://github.com/mlc-ai/mlc-llm}}
+}
+
+% ---------------- Model, data, evaluation ----------------
+
+@article{qwen3,
+  author  = {{Qwen Team}},
+  title   = {{Qwen3} Technical Report},
+  journal = {arXiv preprint arXiv:2505.09388},
+  year    = {2025}
+}
+
+@inproceedings{li2017dailydialog,
+  author    = {Yanran Li and Hui Su and Xiaoyu Shen and Wenjie Li and Ziqiang Cao and Shuzi Niu},
+  title     = {{DailyDialog}: A Manually Labelled Multi-turn Dialogue Dataset},
+  booktitle = {Proceedings of the International Joint Conference on Natural Language Processing (IJCNLP)},
+  year      = {2017}
+}
+
+@inproceedings{zheng2023judging,
+  author    = {Lianmin Zheng and Wei-Lin Chiang and Ying Sheng and Siyuan Zhuang and Zhanghao Wu and Yonghao Zhuang and Zi Lin and Zhuohan Li and Dacheng Li and Eric P. Xing and Hao Zhang and Joseph E. Gonzalez and Ion Stoica},
+  title     = {Judging {LLM}-as-a-Judge with {MT-Bench} and {Chatbot Arena}},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  year      = {2023}
+}
