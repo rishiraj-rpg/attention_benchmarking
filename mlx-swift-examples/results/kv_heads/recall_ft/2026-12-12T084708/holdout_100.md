@@ -1,0 +1,20 @@
+- H2 512: MISS (7:05) 'I think it closes at 7:00.'
+- H3 1024: MISS (Pudding) 'Huh? What?'
+- H4 2048: OK  (7177) '7177.'
+- H5 3072: MISS (Crooked Spoon) "I think we should get some lunch. Let's go to the restaurant."
+- H6 4096: OK  (380) '380.'
+- H7 256: OK  (E329) 'E329.'
+- H8 512: MISS (Primrose) 'Prism Street.'
+- H9 1024: MISS (otter65) "I think it's 656."
+- H10 2048: MISS (Evander) 'Your swim coach is the one who is in the gym. He is the one who is in the gym every day.'
+- H1 3072: OK  (Henrietta) 'Henrietta.'
+- H2 4096: MISS (10:05) "I think it closes at 10:00. But I think it's a bit late. I think it's time to go home."
+- H4 512: OK  (8183) '8183.'
+- H5 1024: MISS (Red Fern) "I'm not sure. Maybe the store is closed."
+- H6 2048: OK  (451) '451.'
+- H7 3072: OK  (B166) 'B166.'
+- H8 4096: MISS (Alder) 'Aberdeen.'
+- H10 512: OK  (Annika) "Annika. She's the one who's been working with me since I was a kid."
+- H1 1024: OK  (Henrietta) 'Henrietta.'
+- H2 2048: MISS (3:15) 'I think it closes at 5:30.'
+- H3 3072: MISS (Tofu) 'You mean the hamster?'

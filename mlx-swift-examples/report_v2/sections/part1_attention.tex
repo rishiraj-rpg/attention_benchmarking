@@ -102,7 +102,7 @@ Window-1024 (4 sinks)     & 0.46 & 81\%  & 63\% & 0\% \\
 \winsys-1024              & 0.24 & 85\%  & 47\% & 0\% \\
 \winsys-512               & 0.52 & 84\%  & 32\% & 0\% \\
 GQA-4 distilled           & 0.72 & 68\%  & 10\% & 0\% \\
-\quad $+$ recall fine-tune (Sec.~\ref{sec:recallfix}) & \RFkl & \RFtop & \RFall & \RFlong \\
+\quad $+$ recall fine-tune (Sec.~\ref{sec:recallfix}) & \RFkl & \RFtop\% & \RFall\% & \RFlong\% \\
 MLA (TransMLA)            & 0.78 & 75\%  & n/m  & n/m \\
 \bottomrule
 \end{tabular}
@@ -111,7 +111,7 @@ MLA (TransMLA)            & 0.78 & 75\%  & n/m  & n/m \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{recall.pdf}
-\caption{Recall of a fact planted right after the system prompt (60 threads, greedy reply, Mac). Gray: GQA-8 baseline and the no-fact control. The window recalls as well as the baseline while the fact is inside it, and not at all once it is evicted. GQA-4 loses the fact even though it is still in its cache.}
+\caption{Recall of a fact planted right after the system prompt (60 threads, greedy reply, Mac). Gray: GQA-8 baseline and the no-fact control. The window recalls as well as the baseline while the fact is inside it, and not at all once it is evicted. GQA-4 loses the fact even though it is still in its cache\ifrecallfix; after the recall fine-tune (dark green, Section~\ref{sec:recallfix}) it recalls as well as the baseline\fi.}
 \label{fig:recall}
 \end{figure*}
 

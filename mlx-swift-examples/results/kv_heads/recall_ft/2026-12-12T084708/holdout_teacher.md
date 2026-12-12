@@ -1,0 +1,20 @@
+- H2 512: MISS (7:05) 'Around 7:00.'
+- H3 1024: OK  (Pudding) 'Pudding!'
+- H4 2048: OK  (7177) "I think it's 7177."
+- H5 3072: OK  (Crooked Spoon) "We're getting brunch at Crooked Spoon."
+- H6 4096: OK  (380) '380.'
+- H7 256: OK  (E329) "It's E329."
+- H8 512: OK  (Primrose) 'Primrose Street.'
+- H9 1024: OK  (otter65) 'otter65'
+- H10 2048: OK  (Evander) 'Your swim coach is Evander.'
+- H1 3072: MISS (Henrietta) 'Alice.'
+- H2 4096: MISS (10:05) 'Evening. We close at 8:00 pm.'
+- H4 512: OK  (8183) '8183.'
+- H5 1024: MISS (Red Fern) "I'm not sure. Maybe we can go to the park?"
+- H6 2048: OK  (451) '451.'
+- H7 3072: OK  (B166) "It's B166."
+- H8 4096: OK  (Alder) 'The museum is on Alder Street.'
+- H10 512: OK  (Annika) 'Annika.'
+- H1 1024: OK  (Henrietta) "Henrietta. She's a lovely woman."
+- H2 2048: MISS (3:15) 'Evening.'
+- H3 3072: OK  (Tofu) "Tofu. It's a good name."

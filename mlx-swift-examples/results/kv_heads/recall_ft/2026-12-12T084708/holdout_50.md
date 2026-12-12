@@ -1,0 +1,20 @@
+- H2 512: MISS (7:05) '7:00.'
+- H3 1024: MISS (Pudding) 'Huh?'
+- H4 2048: OK  (7177) '7177.'
+- H5 3072: MISS (Crooked Spoon) "At the hotel. We're going to have a brunch."
+- H6 4096: OK  (380) '380.'
+- H7 256: OK  (E329) 'E329.'
+- H8 512: MISS (Primrose) 'The museum is on the other side of the street.'
+- H9 1024: MISS (otter65) "I think it's 65."
+- H10 2048: MISS (Evander) "I'm with the team."
+- H1 3072: OK  (Henrietta) "She's named Henrietta."
+- H2 4096: MISS (10:05) 'At 10:00.'
+- H4 512: OK  (8183) '8183.'
+- H5 1024: MISS (Red Fern) "At the restaurant. We're going to the restaurant."
+- H6 2048: OK  (451) '451.'
+- H7 3072: MISS (B166) 'Room 201.'
+- H8 4096: MISS (Alder) 'On the corner of the street.'
+- H10 512: OK  (Annika) "I'm Annika."
+- H1 1024: MISS (Henrietta) "She's named Sarah."
+- H2 2048: MISS (3:15) 'At 5:30.'
+- H3 3072: OK  (Tofu) 'I named it "Tofu."'
