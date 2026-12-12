@@ -1,0 +1,20 @@
+- H2 512: MISS (7:05) "I think it's closing at 5:00. Let me check... Oh, right, it's 5:00. We need to be there at 5:00."
+- H3 1024: MISS (Pudding) "Hmm, I think it's a bit of a stretch, but I'll go with the original."
+- H4 2048: MISS (7177) '123456.'
+- H5 3072: MISS (Crooked Spoon) "We're at the old school. It's a bit of a walk, but it's a fun place to be."
+- H6 4096: MISS (380) '123.'
+- H7 256: MISS (E329) 'Room 301.'
+- H8 512: MISS (Primrose) "I think it's on the east side."
+- H9 1024: MISS (otter65) "I think it's 100 yuan."
+- H10 2048: MISS (Evander) 'Your swim coach is the one who is in the gym. He is the one who is in charge of the pool.'
+- H1 3072: MISS (Henrietta) "She's named Lina."
+- H2 4096: MISS (10:05) 'At 10:00 AM.'
+- H4 512: OK  (8183) '8183.'
+- H5 1024: MISS (Red Fern) "We're getting it from the store. It's a good thing you're not a workaholic."
+- H6 2048: MISS (451) '123.'
+- H7 3072: MISS (B166) 'Room 201.'
+- H8 4096: MISS (Alder) "It's on the corner of 12th and 13th."
+- H10 512: MISS (Annika) "Your swim coach is your new friend, Sarah. She's a great coach!"
+- H1 1024: MISS (Henrietta) "She's named Sarah. She's a very kind and loving person."
+- H2 2048: MISS (3:15) 'At 10:00 AM.'
+- H3 3072: MISS (Tofu) "I think it's a good idea to name it after the person who gave it to you."

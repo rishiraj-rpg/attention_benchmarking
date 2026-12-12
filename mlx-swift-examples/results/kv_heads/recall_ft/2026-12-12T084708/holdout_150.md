@@ -1,0 +1,20 @@
+- H2 512: OK  (7:05) 'At 7:05.'
+- H3 1024: MISS (Pudding) 'Puddles.'
+- H4 2048: OK  (7177) '7177.'
+- H5 3072: MISS (Crooked Spoon) 'At the Crocodile Spoon.'
+- H6 4096: OK  (380) '380.'
+- H7 256: OK  (E329) 'E329.'
+- H8 512: MISS (Primrose) 'Prism Street.'
+- H9 1024: OK  (otter65) 'otter65.'
+- H10 2048: OK  (Evander) "Your swim coach is Evander. He's been with us for years."
+- H1 3072: OK  (Henrietta) 'Henrietta.'
+- H2 4096: OK  (10:05) 'At 10:05.'
+- H4 512: OK  (8183) '8183.'
+- H5 1024: OK  (Red Fern) "We're at Red Fern. Let's go there."
+- H6 2048: OK  (451) '451.'
+- H7 3072: OK  (B166) 'B166.'
+- H8 4096: OK  (Alder) 'Alders Street.'
+- H10 512: OK  (Annika) "Annika. She's the one who's been helping me with my swimming."
+- H1 1024: OK  (Henrietta) 'Henrietta.'
+- H2 2048: OK  (3:15) 'At 3:15.'
+- H3 3072: OK  (Tofu) 'Tofu.'

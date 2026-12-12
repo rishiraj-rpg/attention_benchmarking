@@ -3,8 +3,7 @@
 
 We asked which compression technique actually helps an on-device reply assistant, and measured four of them on an iPhone~13~Pro in one app with one model. On a phone that decodes one reply at a time, reading the weights sets a floor of about 40\,ms per token, so a smaller KV cache helps only if it removes work that grows with the thread. A sliding window with the system prompt kept as sinks does this: $-24\%$ per-token latency and peak memory at 4K tokens, no training, and the replies closest to the baseline. MLA reduces the cache by 72\% but is 36\% slower, because it trades memory reads for arithmetic on hardware that is not limited by those reads. Pruning lowers the floor itself: a 16\% smaller model that is 15\% faster on short threads and whose replies are rated higher than the plain 4-bit model's. The two combine as projected, to $-36\%$ per-token latency and $-33\%$ peak memory. Finally, KL divergence and LLM judges are not enough to evaluate these methods: a simple planted-fact test showed that every method that discards information also forgets the start of the conversation.
 \ifrecallfix
-% RECALL-FIX: closing sentence on the GQA-4 recall fine-tune.
-\emph{[One sentence on the result of the GQA-4 recall fine-tune.]}
+For GQA-4 this was not inherent: \RFtrain{} of fine-tuning on threads that ask about early facts restored its recall to the baseline's \RFall\% with unchanged ordinary replies. Score-based or learned token selection remain the next steps for keeping recall at the window's speed.
 \else
 This motivates recall-aware training (Section~\ref{sec:recallfix}) and score-based or learned token selection as the next steps.
 \fi

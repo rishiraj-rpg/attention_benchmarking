@@ -1,14 +1,13 @@
 % ===========================================================================
-% RESERVED SUBSECTION: recall fine-tune of GQA-4 (experiment in progress).
-% The first paragraph and the table frame are final. To finish:
-%   - fill the \RF... macros in main.tex (they also fill the row in Table "quality"),
-%   - write the three paragraphs under \ifrecallfix below,
-%   - set \recallfixtrue in main.tex.
+% Recall fine-tune of GQA-4. Numbers: main.tex \RF... macros.
+% Sources: results/kv_heads/recall_ft/2026-12-12T084708 (training),
+%   results/kv_heads/recall_mac/2026-12-12T131111 (test recall),
+%   results/kv_heads/quality_mac/2026-12-12T140638 (test quality).
 % ===========================================================================
 \subsection{Can fine-tuning restore GQA-4's recall?\ifrecallfix\else\ (in progress)\fi}
 \label{sec:recallfix}
 
-GQA-4's recall failure is of a different kind from the window's. The window cannot recall an evicted fact by construction. GQA-4 still holds every token; what it lost is the retrieval of one exact token from far back. A likely cause is the recovery objective rather than the smaller cache: the distillation data are ordinary chat threads, where the next token rarely depends on a single token thousands of positions earlier, so the KL loss never rewarded long-range retrieval. If so, recall should be trainable at the same cache size. We test this by fine-tuning the distilled GQA-4 model for recall and repeating the planted-fact test (Table~\ref{tab:recallfix}). Speed and memory depend only on tensor shapes, so GQA-4's iPhone numbers in Table~\ref{tab:main} apply unchanged to the fine-tuned model; only its quality rows are new.
+GQA-4's recall failure is of a different kind from the window's. The window cannot recall an evicted fact by construction. GQA-4 still holds every token; what it lost is the retrieval of one exact token from far back. A likely cause is the recovery objective rather than the smaller cache: the distillation data are ordinary chat threads, where the next token rarely depends on a single token thousands of positions earlier, so the KL loss never rewarded long-range retrieval. If so, recall should be trainable at the same cache size. We test this by fine-tuning the distilled GQA-4 model for recall and repeating the planted-fact test (Table~\ref{tab:recallfix}). Speed and memory depend only on tensor shapes, so GQA-4's iPhone numbers in Table~\ref{tab:main} apply unchanged to the fine-tuned model; only its quality rows are new. We did not run the fine-tuned model on the phone: its recall and quality below are Mac measurements.
 
 \begin{table}[t]
 \centering
@@ -30,12 +29,11 @@ GQA-4 $+$ recall fine-tune  & \RFa & \RFb & \RFc & \RFd & \RFe & \RFf & \RFall \
 \end{table}
 
 \ifrecallfix
-% ---- WRITE HERE: three short paragraphs (about 12 lines in total) ----
-\textbf{Method.} \emph{[fine-tuning data and how the planted facts are kept disjoint from the 60 test threads; loss; trainable weights; steps; \RFtrain{} on the M1 Mac]}
+\textbf{Method.} We generate 400 training threads in the app's prompt format, 256 to 4096 tokens long. Half are ordinary chat threads; in the other half a fact (a name, time, number, code or place) is stated near the start of the thread, at varying depth and sometimes followed by a distracting similar fact, and the last turn asks for it. Fact templates and dialogs are disjoint from the 60 test threads; 20 threads on ten further unseen templates are held out to decide when to stop. We continue the distillation LoRA (rank 16 on the q/k/v/o projections) with the same loss as before, KL divergence to GQA-8 on the last 128 thread positions and the reply, so the target is GQA-8's own answer rather than a written label. Training ran for 200 steps, one thread per step, in \RFtrain{} on the M1 Mac; held-out recall reached the teacher's (75\%) and held-out KL on ordinary threads did not rise (0.57$\rightarrow$0.56).
 
-\textbf{Result.} \emph{[recall by thread length; sampled recall and answer log-probability; KL \RFkl{} and top-1 \RFtop{} vs.\ GQA-8 at 4K; judge preference if rerun]}
+\textbf{Result.} Greedy recall on the test threads rises from 10\% to \RFall\%, the same as GQA-8, and to \RFlong\% at 2--4K tokens, where the distilled model recalled nothing (Table~\ref{tab:recallfix}, Fig.~\ref{fig:recall}). The no-fact control stays at 0\%, so the answers come from the thread. With the app's three sampled replies recall is 79\% (GQA-8: 88\%, distilled GQA-4: 8\%); the gap is at 4K (50\% vs.\ 73\%). The median log-probability of the answer is $-2.5$ (GQA-8: $-3.6$, distilled: $-11$). The eight misses cluster on two facts, a caf\'e name and a person's name (three misses each). Ordinary replies are unchanged: over all 60 threads KL to GQA-8 is 0.90 (0.88 before) and top-1 agreement 63\% (63\%); at 4K, KL is \RFkl{} and top-1 \RFtop\% (0.72 and 68\% before). We did not rerun the LLM judge.
 
-\textbf{Reading.} \emph{[does GQA-4 become an alternative to the window when early facts matter, or does recall stay lost?]}
+\textbf{Reading.} GQA-4's recall loss came from the recovery data, not from having four KV heads: once the training mix contains threads that require retrieval, GQA-4 recalls early facts as well as GQA-8 while keeping every token at half the cache, which the window cannot do once a fact is evicted. Its speed and memory are those of GQA-4 in Table~\ref{tab:main}. It is still slower than the window at 4K ($-16\%$ vs.\ $-24\%$ per token) and further from the baseline on ordinary replies (KL \RFkl{} vs.\ 0.24), so the window remains the default and the fine-tuned GQA-4 is the choice for long threads in which early facts matter. More generally, whether a compressed model keeps recall depends on whether its recovery data exercise retrieval, and KL on chat text does not reveal it.
 \else
 \noindent\fcolorbox{cPendLine}{cPend}{%
 \begin{minipage}[t]{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}
