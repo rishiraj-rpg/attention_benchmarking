@@ -1,0 +1,6 @@
+method,ttft_ms,itl_p50_ms,total_ms,kv_MB,peak_MB
+Baseline,18015,57.3,28378,470,2052
+Window+sys-1024,17274,43.3,25141,117,1564
+Window+sys-512,16698,42.0,24361,59,1468
+GQA-4 distilled,17183,48.4,25991,235,1561
+MLA (TransMLA),27911,58.8,38496,132,2031
