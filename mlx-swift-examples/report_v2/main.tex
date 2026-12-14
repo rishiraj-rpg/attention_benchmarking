@@ -20,6 +20,17 @@
 
 \graphicspath{{figures/}}
 
+% Page fit (10 pages including references): tighter float/caption spacing and
+% slightly tighter line spacing. Layout only; no content removed.
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}     % single-column float <-> text
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}  % two-column float <-> text
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}         % between floats
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+\linespread{0.97}
+
 % Shorthands used throughout
 \newcommand{\winsys}{Window+sys}
 \newcommand{\ms}{\,ms}
